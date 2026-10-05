@@ -1,0 +1,25 @@
+{
+  "originProduct": {
+    "statusType": "SALE",
+    "name": "원목 트레이 · 목 상품",
+    "salePrice": 45000,
+    "stockQuantity": 10,
+    "detailContent": "<div><h2>원목 트레이 · 목 상품</h2><p>소재: 원목</p><p>주문 후 제작하는 상품입니다.</p><script>doNotIncludeThis()</script><img src=\"https://example.com/cmo-demo/1002-detail.jpg\"></div>",
+    "images": {
+      "representativeImage": {
+        "url": "https://example.com/cmo-demo/1002.jpg"
+      },
+      "optionalImages": []
+    },
+    "detailAttribute": {
+      "seoInfo": {
+        "pageTitle": "원목 트레이 · 목 상품",
+        "metaDescription": "원목 상품 소개"
+      }
+    }
+  },
+  "smartstoreChannelProduct": {
+    "channelProductNo": 2002,
+    "channelProductDisplayStatusType": "ON"
+  }
+}

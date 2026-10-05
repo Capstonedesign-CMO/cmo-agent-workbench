@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CMO · 출력부 Workbench</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233478f6'/%3E%3Cpath d='M22 10a9 9 0 1 0 0 12' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/workbench-assets/workbench.css">
+  <script src="/workbench-assets/service-erd.js" defer></script>
+  <script src="/workbench-assets/materials.js" defer></script>
+  <script src="/workbench-assets/workbench.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/workbench">CMO<span class="brand-divider"></span><span class="brand-sub">Output Workbench</span></a>
+    <div class="top-actions"><span id="connection" class="connection">연결 확인 중</span><a href="/docs" target="_blank" rel="noopener">Swagger ↗</a></div>
+  </header>
+  <div class="app-layout">
+    <aside class="sidebar" aria-label="입력 설정 및 실행 기록">
+      <div class="side-title"><span>입력 설정</span><span class="small-label">CONTEXT</span></div>
+      <div class="source-switch" role="group" aria-label="입력 출처">
+        <button type="button" id="source-demo" class="selected" aria-pressed="true">목 상품</button>
+        <button type="button" id="source-json" aria-pressed="false">외부 JSON</button>
+      </div>
+      <form id="context-form">
+        <div id="demo-fields">
+          <label for="product">상품</label><select id="product" name="product"><option>불러오는 중</option></select>
+          <label for="preset">판매자 조건</label><select id="preset"><option value="limited">납기 유지 · 추가 공급 어려움</option><option value="growth">주문 회복 · 추가 공급 가능</option><option value="unknown">조건 미확인</option></select>
+          <label for="goal">목표</label><input id="goal" type="text" value="납기 유지" placeholder="미확인 시 비워 두기">
+          <div class="field-pair"><div><label for="budget">추가 광고 예산 <span>원</span></label><input id="budget" type="number" min="0" step="1" value="100000" placeholder="미확인"></div><div><label for="capacity">주당 추가 공급 <span>개</span></label><input id="capacity" type="number" min="0" step="1" value="0" placeholder="미확인"></div></div>
+          <div class="field-pair"><div><label for="lead-time">제작·공급 납기 <span>일</span></label><input id="lead-time" type="number" min="0" step="1" placeholder="미확인"></div><div><label for="promotion">현재 행사</label><select id="promotion"><option value="false">없음</option><option value="true">진행 중</option><option value="">미확인</option></select></div></div>
+          <label for="notes">운영 메모</label><textarea id="notes" rows="2" placeholder="필요한 운영 조건"></textarea>
+          <div class="input-note">빈 값은 미확인, 0은 확인된 값으로 전달.</div>
+        </div>
+        <div id="json-fields" hidden>
+          <label for="external-context">입력 담당자의 Context 전체</label>
+          <textarea id="external-context" rows="13" class="code-input" spellcheck="false" placeholder="{ &quot;context_id&quot;: &quot;ctx_…&quot;, … }"></textarea>
+          <label class="file-label" for="context-file">JSON 파일 불러오기<input id="context-file" type="file" accept=".json,application/json"></label>
+        </div>
+        <button type="submit" class="button secondary wide" id="prepare-button">Context 준비 · 프롬프트 확인</button>
+      </form>
+      <div class="side-divider"></div>
+      <div class="side-title"><span>실행 기록</span><button id="refresh-history" class="text-button" type="button">새로고침</button></div>
+      <div id="history-list" class="history-list"><p class="muted">기록을 불러오는 중</p></div>
+      <button id="history-more" class="text-button more-button" type="button" hidden>이전 기록 더 보기</button>
+      <div class="side-footer">입력 API · 출력 하네스 · SQLite<br><span>실행·성과 기록은 아직 연결 전</span></div>
+    </aside>
+    <main>
+      <section class="workspace-header">
+        <div><div class="eyebrow">출력부 개발 · 검증</div><h1 id="workspace-title">상품별 대응 제안</h1><p id="workspace-description">입력과 각 처리 단계의 실제 값을 확인합니다.</p></div>
+        <div class="run-actions"><button type="button" class="button secondary" id="export-trace" disabled>기록 내보내기</button><button type="button" class="button primary" id="run-button" disabled><span class="play-icon">▶</span> 생성 실행</button></div>
+      </section>
+      <div class="workspace-modes" role="group" aria-label="워크벤치 보기">
+        <button type="button" id="view-flow" aria-pressed="true">처리 흐름</button>
+        <button type="button" id="view-database" aria-pressed="false">DB ERD</button>
+        <button type="button" id="view-materials" aria-pressed="false">상품 정보 전처리</button>
+      </div>
+      <div id="message-bar" class="message-bar" role="status" hidden></div>
+      <div id="paid-mode" class="paid-mode" hidden><label><input type="checkbox" id="paid-confirm">현재 모델의 유료 API 호출로 실행</label></div>
+      <div id="flow-view">
+      <nav class="flow-rail" aria-label="출력부 처리 단계" role="tablist">
+        <button id="tab-context" role="tab" aria-controls="panel-context" aria-selected="true" data-tab="context"><span class="step-number">01</span><span>Context<small id="state-context">대기</small></span></button>
+        <span class="flow-arrow" aria-hidden="true">›</span>
+        <button id="tab-prompt" role="tab" aria-controls="panel-prompt" aria-selected="false" tabindex="-1" data-tab="prompt"><span class="step-number">02</span><span>프롬프트<small id="state-prompt">대기</small></span></button>
+        <span class="flow-arrow" aria-hidden="true">›</span>
+        <button id="tab-response" role="tab" aria-controls="panel-response" aria-selected="false" tabindex="-1" data-tab="response"><span class="step-number">03</span><span>모델 응답<small id="state-response">대기</small></span></button>
+        <span class="flow-arrow" aria-hidden="true">›</span>
+        <button id="tab-validation" role="tab" aria-controls="panel-validation" aria-selected="false" tabindex="-1" data-tab="validation"><span class="step-number">04</span><span>출력 검증<small id="state-validation">대기</small></span></button>
+        <span class="flow-arrow" aria-hidden="true">›</span>
+        <button id="tab-rewrite" role="tab" aria-controls="panel-rewrite" aria-selected="false" tabindex="-1" data-tab="rewrite"><span class="step-number">05</span><span>재작성<small id="state-rewrite">대기</small></span></button>
+        <span class="flow-arrow" aria-hidden="true">›</span>
+        <button id="tab-storage" role="tab" aria-controls="panel-storage" aria-selected="false" tabindex="-1" data-tab="storage"><span class="step-number">06</span><span>DB 저장<small id="state-storage">대기</small></span></button>
+      </nav>
+      <div class="run-meta" id="run-meta"><span>Context 준비 후 실행할 수 있습니다.</span></div>
+      <section class="panel" id="panel-context" role="tabpanel" aria-labelledby="tab-context"><div id="context-content"></div></section>
+      <section class="panel" id="panel-prompt" role="tabpanel" aria-labelledby="tab-prompt" hidden><div id="prompt-content"></div></section>
+      <section class="panel" id="panel-response" role="tabpanel" aria-labelledby="tab-response" hidden>
+        <div class="panel-heading"><div><h2>모델 원응답</h2><p>수정한 응답은 하네스만 다시 검사할 수 있습니다.</p></div><select id="attempt-select" aria-label="응답 시도 선택" disabled></select></div>
+        <div id="response-summary"></div>
+        <div class="editor-toolbar"><span>raw_output · JSON</span><div><button type="button" class="text-button" id="restore-response" disabled>저장된 응답 복원</button><button type="button" class="text-button" id="copy-response">복사</button></div></div>
+        <textarea id="raw-output" class="response-editor" spellcheck="false" aria-label="수동 검사할 모델 원응답" placeholder="모델 응답이 여기에 표시됩니다. 직접 JSON을 입력해 검사할 수도 있습니다."></textarea>
+        <div class="editor-footer"><span id="manual-label">수동 검사는 모델을 호출하거나 DB 기록을 덮어쓰지 않습니다.</span><button type="button" class="button primary" id="validate-button" disabled>하네스만 검사</button></div>
+      </section>
+      <section class="panel" id="panel-validation" role="tabpanel" aria-labelledby="tab-validation" hidden><div id="validation-content"></div></section>
+      <section class="panel" id="panel-rewrite" role="tabpanel" aria-labelledby="tab-rewrite" hidden><div id="rewrite-content"></div></section>
+      <section class="panel" id="panel-storage" role="tabpanel" aria-labelledby="tab-storage" hidden><div id="storage-content"></div></section>
+      </div>
+      <section id="database-view" class="panel database-panel" aria-label="서비스 데이터베이스 ERD" hidden>
+        <div class="panel-heading"><div><h2 id="schema-heading">서비스 전체 ERD</h2><p id="schema-description">선택·반영 확인·성과 관찰·다음 입력까지 연결</p></div><button type="button" class="button secondary" id="refresh-schema">DB 구조 새로고침</button></div>
+        <div class="schema-mode-switch" role="group" aria-label="ERD 범위"><button type="button" data-schema-mode="service" aria-pressed="true">서비스 전체 설계</button><button type="button" data-schema-mode="actual" aria-pressed="false">현재 DB 구현</button></div>
+        <div id="database-content" aria-live="polite"></div>
+      </section>
+      <section id="materials-view" class="panel materials-panel" aria-label="상품 상세 정보 전처리" hidden><div id="materials-content" aria-live="polite"></div></section>
+      <footer class="workspace-footer"><span id="foot-mode">모델 확인 중</span><span>응답 규격 1.1 · <a href="/docs" target="_blank" rel="noopener">API 명세 ↗</a></span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

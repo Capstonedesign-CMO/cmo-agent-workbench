@@ -1,0 +1,94 @@
+{
+  "policy_version": "draft-0.1.0",
+  "ranking_basis": "확인할 변화의 임시 가중치 합. 매출 예측·대응 정답 점수가 아님.",
+  "items": [
+    {
+      "product_id": "1001",
+      "product_name": "원목 십자가 · 목 상품",
+      "score": "4",
+      "signals": [
+        {
+          "code": "ORDER_QUANTITY_DOWN",
+          "kind": "observed_change",
+          "metric_ref": "/analysis/orders/initial_quantity",
+          "evidence_refs": [
+            "E_ORDERS_1001"
+          ]
+        },
+        {
+          "code": "AD_CLICKS_DOWN",
+          "kind": "observed_change",
+          "metric_ref": "/analysis/advertising/metrics/clicks",
+          "evidence_refs": [
+            "E_ADS_1001"
+          ]
+        }
+      ],
+      "context_id": "ctx_617c5ad7b105456e7ee36e61"
+    },
+    {
+      "product_id": "1003",
+      "product_name": "원목 책꽂이 · 목 상품",
+      "score": "4",
+      "signals": [
+        {
+          "code": "ORDER_QUANTITY_DOWN",
+          "kind": "observed_change",
+          "metric_ref": "/analysis/orders/initial_quantity",
+          "evidence_refs": [
+            "E_ORDERS_1003"
+          ]
+        },
+        {
+          "code": "LARGE_ORDER_INFLUENCE",
+          "kind": "observed_change",
+          "metric_ref": "/analysis/orders/large_order",
+          "evidence_refs": [
+            "E_ORDERS_1003"
+          ]
+        },
+        {
+          "code": "AD_DATA_LIMITED",
+          "kind": "data_limitation",
+          "metric_ref": null,
+          "evidence_refs": [
+            "E_ADS_1003"
+          ]
+        }
+      ],
+      "context_id": "ctx_2f6090cdc83e33ed35fd9f0a"
+    },
+    {
+      "product_id": "1004",
+      "product_name": "원목 메모홀더 · 목 상품",
+      "score": "1",
+      "signals": [
+        {
+          "code": "LOW_BASELINE_QUANTITY",
+          "kind": "data_limitation",
+          "metric_ref": null,
+          "evidence_refs": [
+            "E_ORDERS_1004"
+          ]
+        },
+        {
+          "code": "LARGE_ORDER_INFLUENCE",
+          "kind": "observed_change",
+          "metric_ref": "/analysis/orders/large_order",
+          "evidence_refs": [
+            "E_ORDERS_1004"
+          ]
+        },
+        {
+          "code": "AD_DATA_LIMITED",
+          "kind": "data_limitation",
+          "metric_ref": null,
+          "evidence_refs": [
+            "E_ADS_1004"
+          ]
+        }
+      ],
+      "context_id": "ctx_a738cb481e276902233ed957"
+    }
+  ]
+}

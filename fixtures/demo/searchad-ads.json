@@ -1,0 +1,29 @@
+[
+  {
+    "nccAdId": "mock-ad-1",
+    "nccAdgroupId": "mock-adgroup-1",
+    "customerId": 123456,
+    "type": "SHOPPING_PRODUCT_AD",
+    "status": "ELIGIBLE",
+    "userLock": false,
+    "ad": "{}"
+  },
+  {
+    "nccAdId": "mock-ad-3",
+    "nccAdgroupId": "mock-adgroup-1",
+    "customerId": 123456,
+    "type": "SHOPPING_PRODUCT_AD",
+    "status": "ELIGIBLE",
+    "userLock": false,
+    "ad": "{}"
+  },
+  {
+    "nccAdId": "mock-ad-5",
+    "nccAdgroupId": "mock-adgroup-1",
+    "customerId": 123456,
+    "type": "SHOPPING_PRODUCT_AD",
+    "status": "ELIGIBLE",
+    "userLock": false,
+    "ad": "{}"
+  }
+]

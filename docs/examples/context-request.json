@@ -1,0 +1,18 @@
+{
+  "seller_conditions": {
+    "goal": "납기를 유지하면서 주문 회복",
+    "advertising_budget_won": "100000",
+    "additional_weekly_capacity": 0,
+    "lead_time_days": 14,
+    "promotion_active": false
+  },
+  "operation_events": [
+    {
+      "event_id": "event-1",
+      "date": "2026-09-20",
+      "kind": "supply_change",
+      "description": "판매자 확인: 추가 제작 여력 없음",
+      "source": "seller"
+    }
+  ]
+}

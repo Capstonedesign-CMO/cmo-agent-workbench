@@ -1,0 +1,72 @@
+{
+  "result": {
+    "type": "proposals",
+    "observations": [
+      {
+        "observation_id": "o1",
+        "statement": "이전 기간보다 최초 주문 수량이 감소했습니다.",
+        "context_refs": [
+          "/analysis/orders/initial_quantity"
+        ],
+        "evidence_refs": [
+          "E_ORDERS_1001"
+        ]
+      },
+      {
+        "observation_id": "o2",
+        "statement": "연결된 광고에서도 클릭 감소가 관측됐습니다.",
+        "context_refs": [
+          "/analysis/advertising/metrics/clicks"
+        ],
+        "evidence_refs": [
+          "E_ADS_1001"
+        ]
+      },
+      {
+        "observation_id": "o3",
+        "statement": "판매자는 현재 추가 공급이 어렵다고 답했습니다.",
+        "context_refs": [
+          "/seller_conditions/additional_weekly_capacity"
+        ],
+        "evidence_refs": []
+      }
+    ],
+    "hypotheses": [
+      {
+        "hypothesis_id": "h1",
+        "statement": "광고 클릭 감소가 주문 감소와 관련됐을 가능성이 있습니다.",
+        "context_refs": [
+          "/analysis/orders/initial_quantity",
+          "/analysis/advertising/metrics/clicks"
+        ],
+        "verification_needed": "같은 기간의 광고 집행 변경·행사 종료 등 운영 기록을 확인해야 합니다."
+      }
+    ],
+    "proposals": [
+      {
+        "proposal_id": "p1",
+        "action_code": "CHECK_DELIVERY_NOTICE",
+        "priority": "high",
+        "title": "제작·배송 안내와 현재 운영 조건을 먼저 확인",
+        "reason": "추가 공급이 어렵고 납기 유지가 목표이므로, 수요를 확대하는 대응에 앞서 현재 안내가 실제 운영 조건과 맞는지 확인하는 방향입니다.",
+        "context_refs": [
+          "/seller_conditions/goal",
+          "/seller_conditions/additional_weekly_capacity",
+          "/product/detail_text"
+        ],
+        "evidence_refs": [
+          "E_PRODUCT_1001"
+        ],
+        "hypothesis_refs": [],
+        "steps": [
+          "현재 제작·공급 여력과 상품에 안내된 제작·배송 조건을 대조합니다.",
+          "실제 운영 조건과 다른 안내가 있으면 확인된 조건으로 수정합니다."
+        ],
+        "intended_outcome": "실제 공급 조건과 상품 안내의 불일치를 줄이기"
+      }
+    ],
+    "limitations": [
+      "광고 클릭과 주문은 같은 구매자의 경로를 연결한 자료가 아니므로, 광고를 주문 감소의 원인으로 확정하지 않습니다."
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "version": "product-facts-0.1.0",
+  "ocr_min_confidence": 0.8,
+  "fields": [
+    {
+      "key": "material",
+      "label": "소재",
+      "kind": "keywords",
+      "keywords": [
+        "월넛",
+        "호두나무",
+        "오크",
+        "참나무",
+        "자작나무",
+        "소나무",
+        "편백",
+        "느티나무",
+        "대나무",
+        "아크릴",
+        "스테인리스",
+        "원목",
+        "아카시아",
+        "장미목",
+        "흑단",
+        "단풍나무",
+        "유리관",
+        "황동"
+      ],
+      "aliases": {
+        "호두나무": "월넛",
+        "참나무": "오크"
+      },
+      "review_policy": "always"
+    },
+    {
+      "key": "dimensions",
+      "label": "규격",
+      "kind": "dimensions",
+      "review_policy": "always"
+    },
+    {
+      "key": "production_lead_time",
+      "label": "제작 기간",
+      "kind": "duration",
+      "anchors": [
+        "제작",
+        "주문",
+        "출고"
+      ],
+      "review_policy": "always"
+    },
+    {
+      "key": "shipping_notice",
+      "label": "배송 안내",
+      "kind": "lines",
+      "anchors": [
+        "배송비",
+        "무료배송",
+        "배송 기간",
+        "배송기간",
+        "택배",
+        "출고"
+      ],
+      "review_policy": "always"
+    },
+    {
+      "key": "customization",
+      "label": "각인·맞춤 제작",
+      "kind": "lines",
+      "anchors": [
+        "각인",
+        "맞춤 제작",
+        "맞춤제작",
+        "문구 변경",
+        "문구변경"
+      ],
+      "review_policy": "always"
+    }
+  ]
+}

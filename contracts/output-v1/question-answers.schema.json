@@ -1,0 +1,85 @@
+{
+  "$defs": {
+    "QuestionAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "question_id": {
+          "title": "Question Id",
+          "type": "string"
+        },
+        "answer_status": {
+          "enum": [
+            "answered",
+            "unknown"
+          ],
+          "title": "Answer Status",
+          "type": "string"
+        },
+        "selected_option_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Selected Option Id"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "question_id",
+        "answer_status",
+        "selected_option_id",
+        "value"
+      ],
+      "title": "QuestionAnswer",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "generation_id": {
+      "title": "Generation Id",
+      "type": "string"
+    },
+    "answers": {
+      "items": {
+        "$ref": "#/$defs/QuestionAnswer"
+      },
+      "maxItems": 4,
+      "minItems": 1,
+      "title": "Answers",
+      "type": "array"
+    }
+  },
+  "required": [
+    "generation_id",
+    "answers"
+  ],
+  "title": "QuestionAnswers",
+  "type": "object"
+}

@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "generation_id": "gen_questions_demo_001",
+  "answers": [
+    {
+      "question_id": "q1",
+      "answer_status": "answered",
+      "selected_option_id": "keep_lead_time",
+      "value": "납기 유지"
+    },
+    {
+      "question_id": "q2",
+      "answer_status": "answered",
+      "selected_option_id": "none",
+      "value": 0
+    },
+    {
+      "question_id": "q3",
+      "answer_status": "answered",
+      "selected_option_id": null,
+      "value": "100000"
+    },
+    {
+      "question_id": "q4",
+      "answer_status": "answered",
+      "selected_option_id": "inactive",
+      "value": false
+    }
+  ]
+}

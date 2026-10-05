@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0.0",
+  "snapshot_id": "snap_58a8f206b5b883331c0d04c9",
+  "source_mode": "mock",
+  "items": [
+    {
+      "product_id": "1001",
+      "channel_product_ids": [
+        "2001"
+      ],
+      "name": "원목 십자가 · 목 상품",
+      "sale_status": "SALE",
+      "price": "35000",
+      "stock_quantity": "0",
+      "representative_image_url": "https://example.com/cmo-demo/1001.jpg",
+      "detail_text": "원목 십자가 · 목 상품\n소재: 원목\n주문 후 제작하는 상품입니다.",
+      "detail_image_urls": [
+        "https://example.com/cmo-demo/1001-detail.jpg"
+      ],
+      "detail_text_status": "available",
+      "options": null,
+      "seo": {
+        "pageTitle": "원목 십자가 · 목 상품",
+        "metaDescription": "원목 상품 소개"
+      },
+      "collected_at": "2026-10-03T09:00:00+09:00",
+      "evidence_refs": [
+        "E_PRODUCT_1001"
+      ]
+    },
+    {
+      "product_id": "1002",
+      "channel_product_ids": [
+        "2002"
+      ],
+      "name": "원목 트레이 · 목 상품",
+      "sale_status": "SALE",
+      "price": "45000",
+      "stock_quantity": "10",
+      "representative_image_url": "https://example.com/cmo-demo/1002.jpg",
+      "detail_text": "원목 트레이 · 목 상품\n소재: 원목\n주문 후 제작하는 상품입니다.",
+      "detail_image_urls": [
+        "https://example.com/cmo-demo/1002-detail.jpg"
+      ],
+      "detail_text_status": "available",
+      "options": null,
+      "seo": {
+        "pageTitle": "원목 트레이 · 목 상품",
+        "metaDescription": "원목 상품 소개"
+      },
+      "collected_at": "2026-10-03T09:00:00+09:00",
+      "evidence_refs": [
+        "E_PRODUCT_1002"
+      ]
+    },
+    {
+      "product_id": "1003",
+      "channel_product_ids": [
+        "2003"
+      ],
+      "name": "원목 책꽂이 · 목 상품",
+      "sale_status": "SALE",
+      "price": "55000",
+      "stock_quantity": "10",
+      "representative_image_url": "https://example.com/cmo-demo/1003.jpg",
+      "detail_text": "원목 책꽂이 · 목 상품\n소재: 원목\n주문 후 제작하는 상품입니다.",
+      "detail_image_urls": [
+        "https://example.com/cmo-demo/1003-detail.jpg"
+      ],
+      "detail_text_status": "available",
+      "options": null,
+      "seo": {
+        "pageTitle": "원목 책꽂이 · 목 상품",
+        "metaDescription": "원목 상품 소개"
+      },
+      "collected_at": "2026-10-03T09:00:00+09:00",
+      "evidence_refs": [
+        "E_PRODUCT_1003"
+      ]
+    },
+    {
+      "product_id": "1004",
+      "channel_product_ids": [
+        "2004"
+      ],
+      "name": "원목 메모홀더 · 목 상품",
+      "sale_status": "SALE",
+      "price": "65000",
+      "stock_quantity": "10",
+      "representative_image_url": "https://example.com/cmo-demo/1004.jpg",
+      "detail_text": "원목 메모홀더 · 목 상품\n소재: 원목\n주문 후 제작하는 상품입니다.",
+      "detail_image_urls": [
+        "https://example.com/cmo-demo/1004-detail.jpg"
+      ],
+      "detail_text_status": "available",
+      "options": null,
+      "seo": {
+        "pageTitle": "원목 메모홀더 · 목 상품",
+        "metaDescription": "원목 상품 소개"
+      },
+      "collected_at": "2026-10-03T09:00:00+09:00",
+      "evidence_refs": [
+        "E_PRODUCT_1004"
+      ]
+    },
+    {
+      "product_id": "1005",
+      "channel_product_ids": [
+        "2005"
+      ],
+      "name": "원목 수납함 · 목 상품",
+      "sale_status": "SALE",
+      "price": "75000",
+      "stock_quantity": "10",
+      "representative_image_url": "https://example.com/cmo-demo/1005.jpg",
+      "detail_text": "원목 수납함 · 목 상품\n소재: 원목\n주문 후 제작하는 상품입니다.",
+      "detail_image_urls": [
+        "https://example.com/cmo-demo/1005-detail.jpg"
+      ],
+      "detail_text_status": "available",
+      "options": null,
+      "seo": {
+        "pageTitle": "원목 수납함 · 목 상품",
+        "metaDescription": "원목 상품 소개"
+      },
+      "collected_at": "2026-10-03T09:00:00+09:00",
+      "evidence_refs": [
+        "E_PRODUCT_1005"
+      ]
+    }
+  ]
+}

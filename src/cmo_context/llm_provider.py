@@ -1,0 +1,141 @@
+"""Provider boundary. Default mock mode makes no network requests."""
+import json
+import os
+from dataclasses import dataclass, field
+from typing import Protocol
+
+import httpx
+
+from .decision_contract import Usage
+from .prompts import strict_schema
+
+
+class ProviderError(Exception):
+    def __init__(self, code: str, *, usage: Usage | None = None, raw_text: str | None = None,
+                 response_id: str | None = None):
+        super().__init__(code)
+        self.code = code
+        self.usage = usage or Usage()
+        self.raw_text = raw_text
+        self.response_id = response_id
+
+
+@dataclass
+class ModelReply:
+    text: str
+    usage: Usage = field(default_factory=Usage)
+    provider_response_id: str | None = None
+
+
+class DecisionModel(Protocol):
+    provider: str
+    model: str
+
+    def generate(self, messages: list[dict[str, str]]) -> ModelReply: ...
+
+
+class MockDecisionModel:
+    provider = "mock"
+    model = "fixture-decision-v1"
+
+    def generate(self, messages: list[dict[str, str]]) -> ModelReply:
+        # The first user message carries Context; rewrite feedback does not replace it.
+        payload = next(m["content"].split("\n", 1)[1] for m in messages if m["role"] == "user")
+        context = json.loads(payload)
+        conditions = context["seller_conditions"]
+        metric = context["analysis"]["orders"]["initial_quantity"]
+        metric_ref = "/analysis/orders/initial_quantity"
+        if conditions["goal"] is None:
+            result = {"type": "hold", "reason_code": "INSUFFICIENT_DATA",
+                      "message": "판매자 목표를 확인한 뒤 대응 후보를 작성합니다.",
+                      "context_refs": ["/seller_conditions/goal"], "required_information": ["판매자 목표"]}
+        else:
+            has_ad = context["analysis"]["advertising"]["status"] != "unavailable"
+            capacity_zero = conditions["additional_weekly_capacity"] == 0
+            action = "CHECK_DELIVERY_NOTICE" if capacity_zero else "REVIEW_AD_SETTINGS" if has_ad else "OBSERVE_ORDERS"
+            texts = {
+                "CHECK_DELIVERY_NOTICE": ("현재 제작·배송 안내 확인", "추가 공급이 어려운 조건이므로 현재 안내와 실제 운영 조건을 먼저 대조합니다.",
+                                          ["상품에 표시된 제작·배송 안내를 확인합니다.", "실제 운영 조건과 다른 내용이 있다면 수정 내용을 기록합니다."], "운영 조건과 안내의 불일치 줄이기"),
+                "REVIEW_AD_SETTINGS": ("광고 집행 변경 기록 확인", "광고 자료와 운영 변경 기록을 함께 확인한 뒤 대응 방향을 결정합니다.",
+                                       ["비교 기간에 광고 중지·예산 변경이 있었는지 확인합니다.", "확인한 변경 날짜와 내용을 기록합니다."], "수치 변화와 운영 변경의 관계 점검"),
+                "OBSERVE_ORDERS": ("주문 흐름과 운영 기록 확인", "확인된 주문 자료와 운영 조건을 함께 살펴봅니다.",
+                                   ["주별 주문 흐름과 자료 누락 여부를 확인합니다.", "행사·가격 변경 등 운영 기록을 보완합니다."], "비교 가능한 판매 흐름 확보"),
+            }
+            title, reason, steps, outcome = texts[action]
+            claims = [{"metric_ref": metric_ref, "field": name, "value": metric[name],
+                       "unit": "%" if name == "change_percent" else metric["unit"]}
+                      for name in ["previous", "recent", "difference", "change_percent"] if metric[name] is not None]
+            statement = "비교 기간의 최초 주문 수량과 변화량을 확인했습니다." if claims else "주문 비교에 필요한 자료가 부족합니다."
+            result = {"type": "proposals", "observations": [
+                {"observation_id": "o1", "statement": statement, "context_refs": [metric_ref],
+                 "evidence_refs": metric["evidence_refs"], "numeric_claims": claims}],
+                "hypotheses": [], "proposals": [
+                    {"proposal_id": "p1", "action_code": action, "priority": "medium", "title": title, "reason": reason,
+                     "context_refs": ["/seller_conditions/goal", "/seller_conditions/additional_weekly_capacity", metric_ref],
+                     "evidence_refs": metric["evidence_refs"], "hypothesis_refs": [], "steps": steps,
+                     "intended_outcome": outcome, "parameters": {"budget_change_won": None, "price_won": None}}],
+                "limitations": ["관측된 변화만으로 특정 대응의 효과나 주문 변화의 원인을 확정하지 않습니다."]}
+        return ModelReply(text=json.dumps({"result": result}, ensure_ascii=False))
+
+
+class OpenAIResponsesModel:
+    provider = "openai"
+
+    def __init__(self, model: str, api_key: str, transport=None, max_output_tokens: int = 3000):
+        self.model = model
+        self._api_key = api_key
+        self.transport = transport
+        self.max_output_tokens = max_output_tokens
+
+    def generate(self, messages: list[dict[str, str]]) -> ModelReply:
+        if not self._api_key or not self.model:
+            raise ProviderError("MODEL_NOT_CONFIGURED")
+        request = {"model": self.model, "input": messages, "store": False,
+                   "max_output_tokens": self.max_output_tokens,
+                   "text": {"format": {"type": "json_schema", "name": "cmo_decision", "strict": True,
+                                         "schema": strict_schema()}}}
+        try:
+            with httpx.Client(transport=self.transport, timeout=60, follow_redirects=False) as client:
+                response = client.post("https://api.openai.com/v1/responses", json=request,
+                                       headers={"Authorization": "Bearer " + self._api_key})
+                if response.status_code >= 400:
+                    # Do not persist provider error bodies, request headers, or API keys.
+                    raise ProviderError("MODEL_HTTP_" + str(response.status_code))
+                data = response.json()
+        except httpx.RequestError as exc:
+            raise ProviderError("MODEL_NETWORK_ERROR") from exc
+        except (ValueError, TypeError) as exc:
+            raise ProviderError("MODEL_INVALID_RESPONSE") from exc
+        if not isinstance(data, dict):
+            raise ProviderError("MODEL_INVALID_RESPONSE")
+        raw_usage = data.get("usage") or {}
+        details = raw_usage.get("input_tokens_details") or {}
+        usage = Usage(input_tokens=raw_usage.get("input_tokens"), output_tokens=raw_usage.get("output_tokens"),
+                      cached_input_tokens=details.get("cached_tokens"))
+        text = []
+        refused = False
+        for item in data.get("output", []):
+            if item.get("type") != "message":
+                continue
+            for part in item.get("content", []):
+                if part.get("type") == "refusal":
+                    refused = True
+                if part.get("type") == "output_text":
+                    text.append(part["text"])
+        if data.get("status") != "completed":
+            raise ProviderError("MODEL_INCOMPLETE", usage=usage, raw_text="".join(text) or None, response_id=data.get("id"))
+        if refused:
+            raise ProviderError("MODEL_REFUSAL", usage=usage, response_id=data.get("id"))
+        if not text:
+            raise ProviderError("MODEL_EMPTY_OUTPUT", usage=usage, response_id=data.get("id"))
+        return ModelReply(text="".join(text), provider_response_id=data.get("id"),
+                          usage=usage)
+
+
+def model_from_environment() -> DecisionModel:
+    provider = os.getenv("CMO_LLM_PROVIDER", "mock")
+    if provider == "mock":
+        return MockDecisionModel()
+    if provider == "openai":
+        return OpenAIResponsesModel(model=os.getenv("CMO_LLM_MODEL", ""), api_key=os.getenv("OPENAI_API_KEY", ""))
+    raise ValueError("unsupported CMO_LLM_PROVIDER; use mock or openai")

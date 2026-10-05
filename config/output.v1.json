@@ -1,0 +1,13 @@
+{
+  "version": "output-draft-0.1.0",
+  "max_rewrites": 1,
+  "actions": {
+    "CHECK_DELIVERY_NOTICE": {"required_conditions": ["goal"]},
+    "UPDATE_PRODUCT_DESCRIPTION": {"required_conditions": ["goal"]},
+    "ADJUST_PRICE": {"required_conditions": ["goal"]},
+    "REVIEW_AD_SETTINGS": {"required_conditions": ["goal"], "requires_ad_data": true},
+    "ADJUST_AD_BUDGET": {"required_conditions": ["goal"], "requires_ad_data": true},
+    "CREATE_CHANNEL_CONTENT": {"required_conditions": ["goal"]},
+    "OBSERVE_ORDERS": {"required_conditions": []}
+  }
+}

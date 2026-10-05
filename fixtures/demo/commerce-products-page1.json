@@ -1,0 +1,100 @@
+{
+  "contents": [
+    {
+      "originProductNo": 1001,
+      "channelProducts": [
+        {
+          "originProductNo": 1001,
+          "channelProductNo": 2001,
+          "channelServiceType": "STOREFARM",
+          "name": "원목 십자가 · 목 상품",
+          "statusType": "SALE",
+          "channelProductDisplayStatusType": "ON",
+          "salePrice": 35000,
+          "stockQuantity": 0,
+          "representativeImage": {
+            "url": "https://example.com/cmo-demo/1001.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "originProductNo": 1002,
+      "channelProducts": [
+        {
+          "originProductNo": 1002,
+          "channelProductNo": 2002,
+          "channelServiceType": "STOREFARM",
+          "name": "원목 트레이 · 목 상품",
+          "statusType": "SALE",
+          "channelProductDisplayStatusType": "ON",
+          "salePrice": 45000,
+          "stockQuantity": 10,
+          "representativeImage": {
+            "url": "https://example.com/cmo-demo/1002.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "originProductNo": 1003,
+      "channelProducts": [
+        {
+          "originProductNo": 1003,
+          "channelProductNo": 2003,
+          "channelServiceType": "STOREFARM",
+          "name": "원목 책꽂이 · 목 상품",
+          "statusType": "SALE",
+          "channelProductDisplayStatusType": "ON",
+          "salePrice": 55000,
+          "stockQuantity": 10,
+          "representativeImage": {
+            "url": "https://example.com/cmo-demo/1003.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "originProductNo": 1004,
+      "channelProducts": [
+        {
+          "originProductNo": 1004,
+          "channelProductNo": 2004,
+          "channelServiceType": "STOREFARM",
+          "name": "원목 메모홀더 · 목 상품",
+          "statusType": "SALE",
+          "channelProductDisplayStatusType": "ON",
+          "salePrice": 65000,
+          "stockQuantity": 10,
+          "representativeImage": {
+            "url": "https://example.com/cmo-demo/1004.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "originProductNo": 1005,
+      "channelProducts": [
+        {
+          "originProductNo": 1005,
+          "channelProductNo": 2005,
+          "channelServiceType": "STOREFARM",
+          "name": "원목 수납함 · 목 상품",
+          "statusType": "SALE",
+          "channelProductDisplayStatusType": "ON",
+          "salePrice": 75000,
+          "stockQuantity": 10,
+          "representativeImage": {
+            "url": "https://example.com/cmo-demo/1005.jpg"
+          }
+        }
+      ]
+    }
+  ],
+  "page": 1,
+  "size": 50,
+  "totalElements": 5,
+  "totalPages": 1,
+  "first": true,
+  "last": true
+}

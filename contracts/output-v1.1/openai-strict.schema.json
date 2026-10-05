@@ -1,0 +1,433 @@
+{
+  "$defs": {
+    "ActionParameters": {
+      "additionalProperties": false,
+      "properties": {
+        "budget_change_won": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                  "type": "string"
+                }
+              ],
+              "examples": [
+                "28"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Budget Change Won"
+        },
+        "price_won": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                  "type": "string"
+                }
+              ],
+              "examples": [
+                "28"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Price Won"
+        }
+      },
+      "title": "ActionParameters",
+      "type": "object",
+      "required": [
+        "budget_change_won",
+        "price_won"
+      ]
+    },
+    "DecisionObservation": {
+      "additionalProperties": false,
+      "properties": {
+        "observation_id": {
+          "pattern": "^o[1-9][0-9]*$",
+          "title": "Observation Id",
+          "type": "string"
+        },
+        "statement": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        },
+        "context_refs": {
+          "items": {
+            "examples": [
+              "/analysis/orders/initial_quantity"
+            ],
+            "pattern": "^(?:/(?:[^~/]|~0|~1)*)+$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Context Refs",
+          "type": "array"
+        },
+        "evidence_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "numeric_claims": {
+          "items": {
+            "$ref": "#/$defs/MetricClaim"
+          },
+          "maxItems": 8,
+          "title": "Numeric Claims",
+          "type": "array"
+        }
+      },
+      "required": [
+        "observation_id",
+        "statement",
+        "context_refs",
+        "evidence_refs",
+        "numeric_claims"
+      ],
+      "title": "DecisionObservation",
+      "type": "object"
+    },
+    "DecisionProposal": {
+      "additionalProperties": false,
+      "properties": {
+        "proposal_id": {
+          "pattern": "^p[1-9][0-9]*$",
+          "title": "Proposal Id",
+          "type": "string"
+        },
+        "action_code": {
+          "enum": [
+            "CHECK_DELIVERY_NOTICE",
+            "UPDATE_PRODUCT_DESCRIPTION",
+            "ADJUST_PRICE",
+            "REVIEW_AD_SETTINGS",
+            "ADJUST_AD_BUDGET",
+            "CREATE_CHANNEL_CONTENT",
+            "OBSERVE_ORDERS"
+          ],
+          "title": "Action Code",
+          "type": "string"
+        },
+        "priority": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "title": "Priority",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "context_refs": {
+          "items": {
+            "examples": [
+              "/analysis/orders/initial_quantity"
+            ],
+            "pattern": "^(?:/(?:[^~/]|~0|~1)*)+$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Context Refs",
+          "type": "array"
+        },
+        "evidence_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "hypothesis_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Hypothesis Refs",
+          "type": "array"
+        },
+        "steps": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        },
+        "intended_outcome": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Intended Outcome",
+          "type": "string"
+        },
+        "parameters": {
+          "$ref": "#/$defs/ActionParameters"
+        }
+      },
+      "required": [
+        "proposal_id",
+        "action_code",
+        "priority",
+        "title",
+        "reason",
+        "context_refs",
+        "evidence_refs",
+        "hypothesis_refs",
+        "steps",
+        "intended_outcome",
+        "parameters"
+      ],
+      "title": "DecisionProposal",
+      "type": "object"
+    },
+    "DecisionProposals": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "proposals",
+          "title": "Type",
+          "type": "string"
+        },
+        "observations": {
+          "items": {
+            "$ref": "#/$defs/DecisionObservation"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Observations",
+          "type": "array"
+        },
+        "hypotheses": {
+          "items": {
+            "$ref": "#/$defs/Hypothesis"
+          },
+          "maxItems": 3,
+          "title": "Hypotheses",
+          "type": "array"
+        },
+        "proposals": {
+          "items": {
+            "$ref": "#/$defs/DecisionProposal"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Proposals",
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5,
+          "title": "Limitations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "observations",
+        "hypotheses",
+        "proposals",
+        "limitations"
+      ],
+      "title": "DecisionProposals",
+      "type": "object"
+    },
+    "HoldResult": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "hold",
+          "title": "Type",
+          "type": "string"
+        },
+        "reason_code": {
+          "enum": [
+            "INSUFFICIENT_DATA",
+            "CONFLICTING_DATA",
+            "NO_SUPPORTED_ACTION"
+          ],
+          "title": "Reason Code",
+          "type": "string"
+        },
+        "message": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        },
+        "context_refs": {
+          "items": {
+            "examples": [
+              "/analysis/orders/initial_quantity"
+            ],
+            "pattern": "^(?:/(?:[^~/]|~0|~1)*)+$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Context Refs",
+          "type": "array"
+        },
+        "required_information": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Required Information",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "reason_code",
+        "message",
+        "context_refs",
+        "required_information"
+      ],
+      "title": "HoldResult",
+      "type": "object"
+    },
+    "Hypothesis": {
+      "additionalProperties": false,
+      "properties": {
+        "hypothesis_id": {
+          "pattern": "^h[1-9][0-9]*$",
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "statement": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        },
+        "context_refs": {
+          "items": {
+            "examples": [
+              "/analysis/orders/initial_quantity"
+            ],
+            "pattern": "^(?:/(?:[^~/]|~0|~1)*)+$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Context Refs",
+          "type": "array"
+        },
+        "verification_needed": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Verification Needed",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hypothesis_id",
+        "statement",
+        "context_refs",
+        "verification_needed"
+      ],
+      "title": "Hypothesis",
+      "type": "object"
+    },
+    "MetricClaim": {
+      "additionalProperties": false,
+      "properties": {
+        "metric_ref": {
+          "examples": [
+            "/analysis/orders/initial_quantity"
+          ],
+          "pattern": "^(?:/(?:[^~/]|~0|~1)*)+$",
+          "title": "Metric Ref",
+          "type": "string"
+        },
+        "field": {
+          "enum": [
+            "previous",
+            "recent",
+            "difference",
+            "change_percent"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "examples": [
+            "28"
+          ],
+          "title": "Value"
+        },
+        "unit": {
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "metric_ref",
+        "field",
+        "value",
+        "unit"
+      ],
+      "title": "MetricClaim",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "result": {
+      "title": "Result",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DecisionProposals"
+        },
+        {
+          "$ref": "#/$defs/HoldResult"
+        }
+      ]
+    }
+  },
+  "required": [
+    "result"
+  ],
+  "title": "DecisionLLMResult",
+  "type": "object"
+}

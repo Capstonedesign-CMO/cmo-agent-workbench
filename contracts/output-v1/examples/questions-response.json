@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.0.0",
+  "generation_id": "gen_questions_demo_001",
+  "context_id": "ctx_617c5ad7b105456e7ee36e61",
+  "store_id": "demo-store",
+  "product_id": "1001",
+  "result": {
+    "type": "questions",
+    "questions": [
+      {
+        "question_id": "q1",
+        "target_key": "goal",
+        "question": "이번 점검에서 가장 우선하는 목표는 무엇인가요?",
+        "reason": "판매자 목표에 맞춰 대응 후보를 비교하기 위해 필요합니다.",
+        "context_refs": [
+          "/seller_conditions/goal"
+        ],
+        "input_type": "single_choice",
+        "allow_unknown": true,
+        "options": [
+          {
+            "option_id": "restore_orders",
+            "label": "주문 회복",
+            "mode": "fixed",
+            "value": "주문 회복"
+          },
+          {
+            "option_id": "keep_lead_time",
+            "label": "납기 유지",
+            "mode": "fixed",
+            "value": "납기 유지"
+          },
+          {
+            "option_id": "custom",
+            "label": "직접 입력",
+            "mode": "custom",
+            "value": null
+          },
+          {
+            "option_id": "unknown",
+            "label": "아직 정하지 못했어요",
+            "mode": "unknown",
+            "value": null
+          }
+        ]
+      },
+      {
+        "question_id": "q2",
+        "target_key": "additional_weekly_capacity",
+        "question": "일주일에 추가로 제작·공급할 수 있는 수량이 있나요?",
+        "reason": "주문을 늘리는 대응이 제작·공급 여력과 충돌하는지 확인하기 위해 필요합니다.",
+        "context_refs": [
+          "/seller_conditions/additional_weekly_capacity",
+          "/analysis/orders/initial_quantity"
+        ],
+        "input_type": "single_choice",
+        "allow_unknown": true,
+        "options": [
+          {
+            "option_id": "none",
+            "label": "추가 공급은 어려워요",
+            "mode": "fixed",
+            "value": 0
+          },
+          {
+            "option_id": "custom",
+            "label": "가능한 수량 입력",
+            "mode": "custom",
+            "value": null
+          },
+          {
+            "option_id": "unknown",
+            "label": "아직 확인하지 못했어요",
+            "mode": "unknown",
+            "value": null
+          }
+        ]
+      },
+      {
+        "question_id": "q3",
+        "target_key": "advertising_budget_won",
+        "question": "이번 대응에 사용할 수 있는 추가 광고 예산은 얼마인가요?",
+        "reason": "추가 광고비를 제안하기 전에 사용 가능한 예산을 확인하기 위해 필요합니다.",
+        "context_refs": [
+          "/seller_conditions/advertising_budget_won"
+        ],
+        "input_type": "number",
+        "options": [],
+        "allow_unknown": true
+      },
+      {
+        "question_id": "q4",
+        "target_key": "promotion_active",
+        "question": "현재 진행 중인 할인이나 행사가 있나요?",
+        "reason": "주문 변화와 함께 확인할 운영 상황입니다. 행사 기간은 별도 운영 기록으로 남깁니다.",
+        "context_refs": [
+          "/seller_conditions/promotion_active",
+          "/analysis/orders/initial_quantity"
+        ],
+        "input_type": "single_choice",
+        "allow_unknown": true,
+        "options": [
+          {
+            "option_id": "active",
+            "label": "진행 중이에요",
+            "mode": "fixed",
+            "value": true
+          },
+          {
+            "option_id": "inactive",
+            "label": "진행 중인 행사는 없어요",
+            "mode": "fixed",
+            "value": false
+          },
+          {
+            "option_id": "unknown",
+            "label": "확인이 필요해요",
+            "mode": "unknown",
+            "value": null
+          }
+        ]
+      }
+    ]
+  },
+  "validation": {
+    "status": "passed",
+    "issues": []
+  }
+}

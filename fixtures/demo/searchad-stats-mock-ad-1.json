@@ -1,0 +1,513 @@
+{
+  "summary": {
+    "dateStart": "2026-08-08",
+    "dateEnd": "2026-10-02"
+  },
+  "cycleBaseTm": "202610030900",
+  "data": [
+    {
+      "dateStart": "2026-08-08",
+      "dateEnd": "2026-08-08",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 1,
+      "purchaseConvAmt": 35000
+    },
+    {
+      "dateStart": "2026-08-09",
+      "dateEnd": "2026-08-09",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-08-10",
+      "dateEnd": "2026-08-10",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-08-11",
+      "dateEnd": "2026-08-11",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 1,
+      "purchaseConvAmt": 35000
+    },
+    {
+      "dateStart": "2026-08-12",
+      "dateEnd": "2026-08-12",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-08-13",
+      "dateEnd": "2026-08-13",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-08-14",
+      "dateEnd": "2026-08-14",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 1,
+      "purchaseConvAmt": 35000
+    },
+    {
+      "dateStart": "2026-08-15",
+      "dateEnd": "2026-08-15",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-08-16",
+      "dateEnd": "2026-08-16",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-08-17",
+      "dateEnd": "2026-08-17",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 1,
+      "purchaseConvAmt": 35000
+    },
+    {
+      "dateStart": "2026-08-18",
+      "dateEnd": "2026-08-18",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-08-19",
+      "dateEnd": "2026-08-19",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-08-20",
+      "dateEnd": "2026-08-20",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 1,
+      "purchaseConvAmt": 35000
+    },
+    {
+      "dateStart": "2026-08-21",
+      "dateEnd": "2026-08-21",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-08-22",
+      "dateEnd": "2026-08-22",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-08-23",
+      "dateEnd": "2026-08-23",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 1,
+      "purchaseConvAmt": 35000
+    },
+    {
+      "dateStart": "2026-08-24",
+      "dateEnd": "2026-08-24",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-08-25",
+      "dateEnd": "2026-08-25",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-08-26",
+      "dateEnd": "2026-08-26",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 1,
+      "purchaseConvAmt": 35000
+    },
+    {
+      "dateStart": "2026-08-27",
+      "dateEnd": "2026-08-27",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-08-28",
+      "dateEnd": "2026-08-28",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-08-29",
+      "dateEnd": "2026-08-29",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 1,
+      "purchaseConvAmt": 35000
+    },
+    {
+      "dateStart": "2026-08-30",
+      "dateEnd": "2026-08-30",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-08-31",
+      "dateEnd": "2026-08-31",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-09-01",
+      "dateEnd": "2026-09-01",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 1,
+      "purchaseConvAmt": 35000
+    },
+    {
+      "dateStart": "2026-09-02",
+      "dateEnd": "2026-09-02",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-09-03",
+      "dateEnd": "2026-09-03",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-09-04",
+      "dateEnd": "2026-09-04",
+      "impCnt": 1000,
+      "clkCnt": 30,
+      "salesAmt": 3000,
+      "purchaseCcnt": 1,
+      "purchaseConvAmt": 35000
+    },
+    {
+      "dateStart": "2026-09-05",
+      "dateEnd": "2026-09-05",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-09-06",
+      "dateEnd": "2026-09-06",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-09-07",
+      "dateEnd": "2026-09-07",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 1,
+      "purchaseConvAmt": 35000
+    },
+    {
+      "dateStart": "2026-09-08",
+      "dateEnd": "2026-09-08",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-09-09",
+      "dateEnd": "2026-09-09",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-09-10",
+      "dateEnd": "2026-09-10",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 1,
+      "purchaseConvAmt": 35000
+    },
+    {
+      "dateStart": "2026-09-11",
+      "dateEnd": "2026-09-11",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-09-12",
+      "dateEnd": "2026-09-12",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-09-13",
+      "dateEnd": "2026-09-13",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 1,
+      "purchaseConvAmt": 35000
+    },
+    {
+      "dateStart": "2026-09-14",
+      "dateEnd": "2026-09-14",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-09-15",
+      "dateEnd": "2026-09-15",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-09-16",
+      "dateEnd": "2026-09-16",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 1,
+      "purchaseConvAmt": 35000
+    },
+    {
+      "dateStart": "2026-09-17",
+      "dateEnd": "2026-09-17",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-09-18",
+      "dateEnd": "2026-09-18",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-09-19",
+      "dateEnd": "2026-09-19",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 1,
+      "purchaseConvAmt": 35000
+    },
+    {
+      "dateStart": "2026-09-20",
+      "dateEnd": "2026-09-20",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-09-21",
+      "dateEnd": "2026-09-21",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-09-22",
+      "dateEnd": "2026-09-22",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 1,
+      "purchaseConvAmt": 35000
+    },
+    {
+      "dateStart": "2026-09-23",
+      "dateEnd": "2026-09-23",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-09-24",
+      "dateEnd": "2026-09-24",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-09-25",
+      "dateEnd": "2026-09-25",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 1,
+      "purchaseConvAmt": 35000
+    },
+    {
+      "dateStart": "2026-09-26",
+      "dateEnd": "2026-09-26",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-09-27",
+      "dateEnd": "2026-09-27",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-09-28",
+      "dateEnd": "2026-09-28",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 1,
+      "purchaseConvAmt": 35000
+    },
+    {
+      "dateStart": "2026-09-29",
+      "dateEnd": "2026-09-29",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-09-30",
+      "dateEnd": "2026-09-30",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    },
+    {
+      "dateStart": "2026-10-01",
+      "dateEnd": "2026-10-01",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 1,
+      "purchaseConvAmt": 35000
+    },
+    {
+      "dateStart": "2026-10-02",
+      "dateEnd": "2026-10-02",
+      "impCnt": 1000,
+      "clkCnt": 15,
+      "salesAmt": 1500,
+      "purchaseCcnt": 0,
+      "purchaseConvAmt": 0
+    }
+  ]
+}

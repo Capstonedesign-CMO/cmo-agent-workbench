@@ -1,0 +1,2310 @@
+{
+  "version": "service-erd-draft-0.1.0",
+  "title": "크모 서비스 전체 ERD",
+  "groups": [
+    {
+      "id": "source",
+      "label": "스토어·수집"
+    },
+    {
+      "id": "input",
+      "label": "입력·질문"
+    },
+    {
+      "id": "generation",
+      "label": "생성·검증"
+    },
+    {
+      "id": "execution",
+      "label": "선택·실행"
+    },
+    {
+      "id": "performance",
+      "label": "성과·사례"
+    },
+    {
+      "id": "evaluation",
+      "label": "응답 평가"
+    }
+  ],
+  "tables": [
+    {
+      "name": "stores",
+      "label": "스토어",
+      "group": "source",
+      "fields": [
+        {
+          "name": "store_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "store_url",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "brand_profile_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "상품·운영 조건·실행 기록의 스토어 범위",
+      "note": "브랜드 소개·말투·금지 표현은 프로필에 보관. 생성 당시 사용한 내용은 Context에도 복사.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": []
+    },
+    {
+      "name": "api_connections",
+      "label": "API 연결",
+      "group": "source",
+      "fields": [
+        {
+          "name": "connection_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "store_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "provider",
+          "type": "ENUM",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "credential_ref",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "connection_status",
+          "type": "ENUM",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "last_success_at",
+          "type": "DATETIME",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "커머스·검색광고 연결과 수집 상태",
+      "note": "키 원문을 ERD·로그·프롬프트에 저장하지 않고 별도 보관 위치의 참조값만 저장.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": [
+        "provider: commerce / searchad",
+        "실패·권한 부족·활성 상태와 마지막 성공 시각을 구분"
+      ]
+    },
+    {
+      "name": "products",
+      "label": "상품",
+      "group": "source",
+      "fields": [
+        {
+          "name": "store_id",
+          "type": "TEXT",
+          "key": "PK·FK",
+          "description": ""
+        },
+        {
+          "name": "product_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "representative_image_url",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "sale_status",
+          "type": "ENUM",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "last_collected_at",
+          "type": "DATETIME",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "상품 선택·전체 목록의 현재 상품 정보",
+      "note": "상품 연결은 (store_id, product_id) 복합 키. 현재는 입력 API·Context에 포함.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": [
+        "product_id는 기존 원상품 ID 유지",
+        "채널상품 ID와 원상품 ID를 혼용하지 않음"
+      ]
+    },
+    {
+      "name": "snapshots",
+      "label": "수집 묶음",
+      "group": "source",
+      "fields": [
+        {
+          "name": "snapshot_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "store_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "collected_at",
+          "type": "DATETIME",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "source_refs_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "manifest_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "quality_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "원자료 위치·수집 범위·누락 상태 고정",
+      "note": "API 원자료 파일이나 객체 저장소의 위치를 참조. 고객 식별 정보는 분석 입력에서 제외.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": []
+    },
+    {
+      "name": "product_snapshots",
+      "label": "상품 사실 이력",
+      "group": "source",
+      "fields": [
+        {
+          "name": "snapshot_id",
+          "type": "TEXT",
+          "key": "PK·FK",
+          "description": ""
+        },
+        {
+          "name": "store_id",
+          "type": "TEXT",
+          "key": "PK·FK",
+          "description": ""
+        },
+        {
+          "name": "product_id",
+          "type": "TEXT",
+          "key": "PK·FK",
+          "description": ""
+        },
+        {
+          "name": "facts_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "가격·상세 설명·판매 상태 등 시점별 상품 사실",
+      "note": "수집 시점의 가격·HTML 추출 텍스트·이미지 주소·옵션을 유지. API 변경 확인의 전후 근거. 현재 OCR·대조·확인한 상품 사실은 var/materials/artifacts의 버전 JSON으로 저장. 이 SQL 테이블은 미생성.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": [
+        "이미지 URL 확보와 이미지 내용 해석은 별도"
+      ]
+    },
+    {
+      "name": "metric_observations",
+      "label": "주문·광고 관측값",
+      "group": "source",
+      "fields": [
+        {
+          "name": "observation_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "snapshot_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "store_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "product_id",
+          "type": "TEXT",
+          "key": "FK · nullable",
+          "description": ""
+        },
+        {
+          "name": "observed_date",
+          "type": "DATE",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "metric_code",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "scope_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "DECIMAL · nullable",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "unit",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "quality_status",
+          "type": "ENUM",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "날짜별 주문·광고 지표와 출처",
+      "note": "지표 범위에 광고 소재·기간·집계 기준을 기록. 광고 클릭을 전체 방문으로 처리하지 않음.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": [
+        "미확보 null과 확인된 0 구분",
+        "변경 주문·지연 전환을 반영한 새 관측은 새 snapshot과 함께 보관"
+      ]
+    },
+    {
+      "name": "ad_product_links",
+      "label": "상품·광고 연결",
+      "group": "source",
+      "fields": [
+        {
+          "name": "link_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "store_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "product_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "ad_id",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "valid_from",
+          "type": "DATE",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "valid_to",
+          "type": "DATE · nullable",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "verification_status",
+          "type": "ENUM",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "광고 실적을 상품에 연결하는 적용 기간과 확인 상태",
+      "note": "광고가 어느 상품에 해당하는지 확인한 연결만 상품 광고 분석에 사용.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": []
+    },
+    {
+      "name": "tasks",
+      "label": "사용자 요청",
+      "group": "input",
+      "fields": [
+        {
+          "name": "task_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "store_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "product_id",
+          "type": "TEXT",
+          "key": "FK · nullable",
+          "description": ""
+        },
+        {
+          "name": "task_type",
+          "type": "ENUM",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "subject_scope",
+          "type": "ENUM",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "channel",
+          "type": "ENUM · nullable",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "brief_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "운영 점검·상품 홍보·가게 홍보의 요청",
+      "note": "가게 홍보는 product_id 없이 진행. 현재 생성 API는 상품 운영 점검만 지원.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": [
+        "task_type: decision / content",
+        "subject_scope: product / store",
+        "channel: blog / threads / x / daangn — 채널 각각 구분"
+      ]
+    },
+    {
+      "name": "seller_conditions",
+      "label": "판매자 조건 이력",
+      "group": "input",
+      "fields": [
+        {
+          "name": "condition_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "store_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "product_id",
+          "type": "TEXT",
+          "key": "FK · nullable",
+          "description": ""
+        },
+        {
+          "name": "answer_id",
+          "type": "TEXT",
+          "key": "FK · nullable",
+          "description": ""
+        },
+        {
+          "name": "conditions_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "valid_from",
+          "type": "DATETIME",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "valid_to",
+          "type": "DATETIME · nullable",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "목표·추가 예산·제작 여력·납기·혜택의 적용 기간",
+      "note": "답변 또는 직접 입력으로 갱신하되 생성에 사용한 조건은 Context에 고정.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": [
+        "알고 있는 값과 미확인 값을 구분",
+        "스토어 공통 조건과 상품별 조건의 우선순위 합의 필요"
+      ]
+    },
+    {
+      "name": "operation_events",
+      "label": "운영 변경 이력",
+      "group": "input",
+      "fields": [
+        {
+          "name": "event_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "store_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "product_id",
+          "type": "TEXT",
+          "key": "FK · nullable",
+          "description": ""
+        },
+        {
+          "name": "execution_id",
+          "type": "TEXT",
+          "key": "FK · nullable",
+          "description": ""
+        },
+        {
+          "name": "occurred_at",
+          "type": "DATETIME",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "kind",
+          "type": "ENUM",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "change_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "source",
+          "type": "ENUM",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "가격·광고·행사·공급 조건 등 함께 바뀐 내용",
+      "note": "크모 밖에서 진행한 변경도 기록해 성과 비교의 조건으로 사용.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": []
+    },
+    {
+      "name": "question_sets",
+      "label": "추가 질문 묶음",
+      "group": "input",
+      "fields": [
+        {
+          "name": "question_set_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "task_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "context_id",
+          "type": "TEXT",
+          "key": "ID 참조",
+          "description": ""
+        },
+        {
+          "name": "questions_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "policy_version",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "초기 분석에서 부족한 조건을 확인하는 정형 질문",
+      "note": "질문·판매자 답변은 LLM 호출 전에 처리.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": []
+    },
+    {
+      "name": "question_answers",
+      "label": "판매자 답변",
+      "group": "input",
+      "fields": [
+        {
+          "name": "answer_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "question_set_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "question_key",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "value_json",
+          "type": "JSON · nullable",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "answered_at",
+          "type": "DATETIME",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "추가 질문에 대한 응답 원본",
+      "note": "답변을 seller_conditions와 갱신된 Context에 반영. 미확인 선택도 그대로 저장.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": []
+    },
+    {
+      "name": "contexts",
+      "label": "입력 Context",
+      "group": "input",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "body",
+          "type": "TEXT · JSON",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "실제 생성에 사용한 상품·지표·조건·근거의 입력 묶음",
+      "note": "현재 물리 구조 유지. task_id·조건 이력 연결은 body 또는 연결 테이블 확장 대상으로 구분.",
+      "status": "implemented",
+      "current_table_id": "input.contexts",
+      "rules": [
+        "같은 ID의 입력은 덮어쓰지 않음",
+        "현재 snapshot_id·상품·분석·조건·과거 사례는 body 내부 JSON"
+      ]
+    },
+    {
+      "name": "generations",
+      "label": "생성 결과",
+      "group": "generation",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "context_id",
+          "type": "TEXT",
+          "key": "ID 참조",
+          "description": ""
+        },
+        {
+          "name": "body",
+          "type": "TEXT · JSON",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "검증된 제안·보류·호출 상태·모델 버전 저장",
+      "note": "현재 상품 운영 점검 생성 구현. task_id·홍보 생성 타입 지원은 확장 범위.",
+      "status": "implemented",
+      "current_table_id": "output.generations",
+      "rules": [
+        "completed 결과만 판매자에게 표시",
+        "검증 실패·호출 실패도 생성 기록으로 보관"
+      ]
+    },
+    {
+      "name": "generation_attempts",
+      "label": "호출·재작성",
+      "group": "generation",
+      "fields": [
+        {
+          "name": "generation_id",
+          "type": "TEXT",
+          "key": "PK·FK",
+          "description": ""
+        },
+        {
+          "name": "attempt",
+          "type": "INTEGER",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "body",
+          "type": "TEXT · JSON",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "호출 시도별 입력 메시지·원응답·검증 저장",
+      "note": "입출력 하네스 버전·출력 정책 스냅샷과 사용량도 body에 저장.",
+      "status": "implemented",
+      "current_table_id": "output.generation_attempts",
+      "rules": []
+    },
+    {
+      "name": "proposals",
+      "label": "대응 후보",
+      "group": "generation",
+      "fields": [
+        {
+          "name": "proposal_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "generation_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "local_proposal_id",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "action_code",
+          "type": "ENUM",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "payload_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "여러 제안 중 판매자가 선택한 대응 식별",
+      "note": "현재 generations.body.result.proposals[]에 들어 있음. 선택·실행 연결용 별도 테이블은 예정.",
+      "status": "embedded",
+      "current_table_id": null,
+      "rules": [
+        "UNIQUE(generation_id, local_proposal_id)",
+        "LLM의 p1은 응답 내부 ID. 다른 생성의 p1과 구분할 전역 proposal_id 필요"
+      ]
+    },
+    {
+      "name": "content_versions",
+      "label": "홍보 문안 버전",
+      "group": "generation",
+      "fields": [
+        {
+          "name": "content_version_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "generation_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "parent_version_id",
+          "type": "TEXT",
+          "key": "FK · nullable",
+          "description": ""
+        },
+        {
+          "name": "channel",
+          "type": "ENUM",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "content_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "author_type",
+          "type": "ENUM",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "채널별 초안·판매자 수정본·최종 게시본 구분",
+      "note": "블로그·Threads·X·당근의 실제 출력 폼을 각각 보관.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": [
+        "기존 초안을 덮어쓰지 않고 새 버전 생성",
+        "author_type: model / seller"
+      ]
+    },
+    {
+      "name": "decisions",
+      "label": "판매자 선택",
+      "group": "execution",
+      "fields": [
+        {
+          "name": "decision_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "generation_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": "선택 대상이 생성된 호출 기록"
+        },
+        {
+          "name": "proposal_id",
+          "type": "TEXT",
+          "key": "FK · nullable",
+          "description": "운영 대응 후보 식별값. 홍보 문안 선택이면 null"
+        },
+        {
+          "name": "content_version_id",
+          "type": "TEXT",
+          "key": "FK · nullable",
+          "description": "판매자가 검토한 문안 버전. 운영 대응 선택이면 null"
+        },
+        {
+          "name": "choice",
+          "type": "ENUM",
+          "key": "",
+          "description": "accept 수락 / reject 거절 / defer 보류"
+        },
+        {
+          "name": "reason",
+          "type": "TEXT · nullable",
+          "key": "",
+          "description": "판매자의 선택 이유. 성과의 정답·오답으로 취급하지 않음"
+        },
+        {
+          "name": "decided_at",
+          "type": "DATETIME",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "제안·문안의 수락·거절·보류와 이유",
+      "note": "수락은 실제 반영 완료를 의미하지 않음.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": [
+        "choice: accept / reject / defer",
+        "proposal_id와 content_version_id 중 하나만 선택",
+        "선택 대상이 같은 generation에 속하는지 검증"
+      ]
+    },
+    {
+      "name": "executions",
+      "label": "실제 반영",
+      "group": "execution",
+      "fields": [
+        {
+          "name": "execution_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "decision_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "state",
+          "type": "ENUM",
+          "key": "",
+          "description": "planned 예정 / in_progress 진행 / reported 반영 신고 / confirmed 확인 / cancelled 취소"
+        },
+        {
+          "name": "planned_change_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "actual_change_json",
+          "type": "JSON · nullable",
+          "key": "",
+          "description": "실제로 바꾼 가격·설명·광고 설정·게시 내용"
+        },
+        {
+          "name": "executed_at",
+          "type": "DATETIME · nullable",
+          "key": "",
+          "description": "실제 변경·게시 시각. 수락만 한 상태에서는 null"
+        },
+        {
+          "name": "verification_mode",
+          "type": "ENUM",
+          "key": "",
+          "description": "API 확인 / 판매자 확인 / 혼합 경로"
+        }
+      ],
+      "purpose": "선택한 대응을 실제로 언제·어떻게 반영했는지",
+      "note": "수락 → 실행 예정 → 실행 보고 → 확인 완료를 별도 상태로 관리.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": [
+        "state: planned / in_progress / reported / confirmed / cancelled",
+        "수락만 한 경우 executed_at은 null",
+        "같은 결정도 여러 실행 기록으로 나눌 수 있음",
+        "실행 기록은 수락된 선택에 연결. 거절·보류는 실행으로 취급하지 않음."
+      ]
+    },
+    {
+      "name": "execution_verifications",
+      "label": "반영 확인 근거",
+      "group": "execution",
+      "fields": [
+        {
+          "name": "verification_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "execution_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "before_snapshot_id",
+          "type": "TEXT",
+          "key": "FK · nullable",
+          "description": ""
+        },
+        {
+          "name": "after_snapshot_id",
+          "type": "TEXT",
+          "key": "FK · nullable",
+          "description": ""
+        },
+        {
+          "name": "method",
+          "type": "ENUM",
+          "key": "",
+          "description": "api / seller / mixed"
+        },
+        {
+          "name": "result",
+          "type": "ENUM",
+          "key": "",
+          "description": "matched 일치 / mismatched 불일치 / inconclusive 확인 불가"
+        },
+        {
+          "name": "evidence_json",
+          "type": "JSON",
+          "key": "",
+          "description": "전후 데이터·변경 항목·수동 확인 응답. 조회 성공만으로 반영 완료 처리하지 않음"
+        },
+        {
+          "name": "checked_at",
+          "type": "DATETIME",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "API 대조 또는 판매자 확인으로 실제 변경 검증",
+      "note": "상품 설명·가격처럼 조회 가능한 값은 수집 전후 자료로 비교. 외부 게시·오프라인 대응은 판매자 확인.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": [
+        "method: api / seller / mixed",
+        "result: matched / mismatched / inconclusive",
+        "API 값 변화만으로 크모가 실행했다고 판단하지 않고 실행 기록과 대조"
+      ]
+    },
+    {
+      "name": "publications",
+      "label": "채널 게시 기록",
+      "group": "execution",
+      "fields": [
+        {
+          "name": "publication_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "execution_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "content_version_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "channel",
+          "type": "ENUM",
+          "key": "",
+          "description": "blog / threads / x / daangn을 개별 채널로 기록"
+        },
+        {
+          "name": "post_url",
+          "type": "TEXT · nullable",
+          "key": "",
+          "description": "실제 게시 URL. 미게시 상태이면 null"
+        },
+        {
+          "name": "published_at",
+          "type": "DATETIME · nullable",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "tracking_ref",
+          "type": "TEXT · nullable",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "confirmation_status",
+          "type": "ENUM",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "최종 문안·채널·게시 URL·게시 날짜 연결",
+      "note": "상품·가게 홍보 모두 execution을 통해 요청에 연결. 추적 링크는 채널에서 지원하는 경우만 사용.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": []
+    },
+    {
+      "name": "channel_observations",
+      "label": "게시 반응",
+      "group": "performance",
+      "fields": [
+        {
+          "name": "channel_observation_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "publication_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "metric_code",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "DECIMAL · nullable",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "unit",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "window_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "source",
+          "type": "ENUM",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "collected_at",
+          "type": "DATETIME",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "게시물의 조회·반응·확보 가능한 클릭 등",
+      "note": "초기에는 판매자 입력·내보내기 자료. 채널별 API 지원을 확인한 뒤 자동 수집.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": [
+        "source: seller / import / channel_api",
+        "네이버 광고 클릭과 외부 게시 반응은 별개",
+        "누적 반응인지 기간 반응인지 window에 기록"
+      ]
+    },
+    {
+      "name": "performance_reviews",
+      "label": "실행 이후 평가",
+      "group": "performance",
+      "fields": [
+        {
+          "name": "review_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "execution_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "method",
+          "type": "ENUM",
+          "key": "",
+          "description": "before_after_observation 전후 관찰 / randomized_experiment 무작위 실험"
+        },
+        {
+          "name": "comparison_windows_json",
+          "type": "JSON",
+          "key": "",
+          "description": "실행 시각 기준 전후 비교 기간·측정 지표·집계 범위"
+        },
+        {
+          "name": "concurrent_event_ids_json",
+          "type": "JSON",
+          "key": "",
+          "description": "같은 기간의 가격·광고·행사 등 다른 변화"
+        },
+        {
+          "name": "experiment_design_json",
+          "type": "JSON · nullable",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "assessment_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "status",
+          "type": "ENUM",
+          "key": "",
+          "description": "waiting 관측 대기 / ready 집계 가능 / reviewed 검토 / insufficient_data 자료 부족"
+        }
+      ],
+      "purpose": "실행 날짜 기준으로 성과 비교를 설계·보관",
+      "note": "가격·광고·행사 등 동시 변경과 자료 누락도 평가에 포함.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": [
+        "method: before_after_observation / randomized_experiment",
+        "무작위 배정·실험군·대조군을 확보한 경우만 실험으로 분류",
+        "status: waiting / ready / reviewed / insufficient_data",
+        "실행 전후 변화 자체를 인과 효과로 저장하지 않음"
+      ]
+    },
+    {
+      "name": "metric_comparisons",
+      "label": "성과 지표 비교",
+      "group": "performance",
+      "fields": [
+        {
+          "name": "comparison_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "review_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "metric_code",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "scope_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "baseline_value",
+          "type": "DECIMAL · nullable",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "followup_value",
+          "type": "DECIMAL · nullable",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "difference",
+          "type": "DECIMAL · nullable",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "change_percent",
+          "type": "DECIMAL · nullable",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "unit",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "evidence_refs_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "quality_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "같은 범위·기간 기준의 실행 전후 지표 계산 결과",
+      "note": "코드로 주문·광고·게시 반응의 비교값을 계산. 원자료 연결값과 계산 버전을 유지.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": [
+        "evidence_refs는 metric_observations 또는 channel_observations의 ID 참조",
+        "분모 0·미확보는 비율 null과 이유 기록",
+        "LLM-as-a-Judge 점수를 실제 매출 성과로 쓰지 않음"
+      ]
+    },
+    {
+      "name": "cases",
+      "label": "재사용 실행 사례",
+      "group": "performance",
+      "fields": [
+        {
+          "name": "case_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "execution_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "review_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "source_context_id",
+          "type": "TEXT",
+          "key": "ID 참조",
+          "description": ""
+        },
+        {
+          "name": "situation_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "action_summary",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "outcome_kind",
+          "type": "ENUM",
+          "key": "",
+          "description": "관찰과 무작위 실험 결과 구분"
+        },
+        {
+          "name": "review_status",
+          "type": "ENUM",
+          "key": "",
+          "description": "검토 상태에 따라 다음 입력에 사용할 사례 선택"
+        },
+        {
+          "name": "case_version",
+          "type": "INTEGER",
+          "key": "",
+          "description": "다음 Context에 사용된 사례 버전 고정"
+        }
+      ],
+      "purpose": "당시 상황·선택·실행·관측 결과를 다음 제안에 제공",
+      "note": "관련성·현재 운영 조건을 확인한 검토 사례만 다음 입력에 전달.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": [
+        "outcome_kind: observational / randomized_experiment",
+        "review_status: unreviewed / reviewed / excluded",
+        "수락률을 대응의 정답률로 처리하지 않음"
+      ]
+    },
+    {
+      "name": "context_cases",
+      "label": "입력에 재사용한 사례",
+      "group": "input",
+      "fields": [
+        {
+          "name": "context_id",
+          "type": "TEXT",
+          "key": "PK · ID 참조",
+          "description": ""
+        },
+        {
+          "name": "case_id",
+          "type": "TEXT",
+          "key": "PK·FK",
+          "description": ""
+        },
+        {
+          "name": "case_version",
+          "type": "INTEGER",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "selection_reason",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "case_snapshot_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "어떤 과거 사례가 다음 생성에 실제 사용됐는지",
+      "note": "현재 Context.body.past_cases[]에 사례가 포함됨. 조회·평가용 연결 테이블은 예정.",
+      "status": "embedded",
+      "current_table_id": null,
+      "rules": [
+        "당시 제공한 사례 본문을 고정해 이후 수정과 구분",
+        "과거 사례 있음/없음 비교 실험에도 사용"
+      ]
+    },
+    {
+      "name": "eval_cases",
+      "label": "응답 평가 사례",
+      "group": "evaluation",
+      "fields": [
+        {
+          "name": "eval_case_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "context_id",
+          "type": "TEXT",
+          "key": "ID 참조",
+          "description": ""
+        },
+        {
+          "name": "dataset_version",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "split",
+          "type": "ENUM",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "expected_checks_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "정답 수치·필요 조건·허용 대응 범위가 있는 고정 사례",
+      "note": "학습 데이터와 평가 데이터를 구분. 원자료 A·구조화 B·조건 C의 변형을 같은 사례에 연결.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": []
+    },
+    {
+      "name": "eval_runs",
+      "label": "비교 실험 실행",
+      "group": "evaluation",
+      "fields": [
+        {
+          "name": "eval_run_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "dataset_version",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "condition",
+          "type": "ENUM",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "model_version",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "judge_config_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "started_at",
+          "type": "DATETIME",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "A·B·C·D와 하네스·과거 사례 유무 비교",
+      "note": "D는 같은 기반 모델의 학습 전후 비교. 실제 마케팅 성과 평가와 별도.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": [
+        "condition: A / B / C / D 및 개별 제거 실험"
+      ]
+    },
+    {
+      "name": "eval_results",
+      "label": "응답 평가 결과",
+      "group": "evaluation",
+      "fields": [
+        {
+          "name": "eval_result_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "eval_run_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "eval_case_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "generation_id",
+          "type": "TEXT",
+          "key": "FK",
+          "description": ""
+        },
+        {
+          "name": "code_checks_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "judge_scores_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "human_review_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "efficiency_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "수치 정답 대조·LLM 평가·사람 검토·시간·비용 기록",
+      "note": "응답 적절성은 LLM-as-a-Judge와 표본 검토, 수치·형식은 코드 정답과 대조.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": []
+    },
+    {
+      "name": "domain_documents",
+      "label": "마케팅 근거 문서",
+      "group": "input",
+      "fields": [
+        {
+          "name": "document_id",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "version",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "topic",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "channel",
+          "type": "ENUM · nullable",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "source_url",
+          "type": "TEXT · nullable",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "content_ref",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "review_status",
+          "type": "ENUM",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "reviewed_at",
+          "type": "DATETIME · nullable",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "지표 정의·대응 적용 조건·채널 지침과 출처·검토 이력",
+      "note": "현재 공통 JSON 정책을 사용. 문서 검색·버전 관리 테이블은 예정.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": [
+        "검토한 문서와 적용 범위를 기준으로 입력 근거 선택"
+      ]
+    },
+    {
+      "name": "policy_versions",
+      "label": "공통 도메인·하네스 정책",
+      "group": "input",
+      "fields": [
+        {
+          "name": "policy_version",
+          "type": "TEXT",
+          "key": "PK",
+          "description": ""
+        },
+        {
+          "name": "policy_kind",
+          "type": "ENUM",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "rules_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "document_refs_json",
+          "type": "JSON",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "digest",
+          "type": "TEXT",
+          "key": "",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "key": "",
+          "description": ""
+        }
+      ],
+      "purpose": "계산·질문·제안·출력 검사·평가 기준을 버전별 고정",
+      "note": "현재 config/domain.v1.json과 output.v1.json 파일 사용. 정책 DB 보관은 예정.",
+      "status": "planned",
+      "current_table_id": null,
+      "rules": [
+        "생성 시 사용한 정책 내용·버전은 현재 호출 기록에 고정 저장"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "parent": "stores",
+      "child": "api_connections",
+      "parent_column": "store_id",
+      "child_column": "store_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "stores",
+      "child": "products",
+      "parent_column": "store_id",
+      "child_column": "store_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "stores",
+      "child": "snapshots",
+      "parent_column": "store_id",
+      "child_column": "store_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "stores",
+      "child": "tasks",
+      "parent_column": "store_id",
+      "child_column": "store_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "stores",
+      "child": "seller_conditions",
+      "parent_column": "store_id",
+      "child_column": "store_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "stores",
+      "child": "operation_events",
+      "parent_column": "store_id",
+      "child_column": "store_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "stores",
+      "child": "ad_product_links",
+      "parent_column": "store_id",
+      "child_column": "store_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "products",
+      "child": "product_snapshots",
+      "parent_column": "store_id, product_id",
+      "child_column": "store_id, product_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": "상품 사실 이력은 스토어·상품 복합 키로 연결. 상품 식별값 필수."
+    },
+    {
+      "parent": "products",
+      "child": "metric_observations",
+      "parent_column": "store_id, product_id",
+      "child_column": "store_id, product_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": "상품 범위일 때 복합 키로 연결. 스토어 범위는 product_id null 허용."
+    },
+    {
+      "parent": "products",
+      "child": "ad_product_links",
+      "parent_column": "store_id, product_id",
+      "child_column": "store_id, product_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": "상품 범위일 때 복합 키로 연결. 스토어 범위는 product_id null 허용."
+    },
+    {
+      "parent": "products",
+      "child": "tasks",
+      "parent_column": "store_id, product_id",
+      "child_column": "store_id, product_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": "상품 범위일 때 복합 키로 연결. 스토어 범위는 product_id null 허용."
+    },
+    {
+      "parent": "products",
+      "child": "seller_conditions",
+      "parent_column": "store_id, product_id",
+      "child_column": "store_id, product_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": "상품 범위일 때 복합 키로 연결. 스토어 범위는 product_id null 허용."
+    },
+    {
+      "parent": "products",
+      "child": "operation_events",
+      "parent_column": "store_id, product_id",
+      "child_column": "store_id, product_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": "상품 범위일 때 복합 키로 연결. 스토어 범위는 product_id null 허용."
+    },
+    {
+      "parent": "snapshots",
+      "child": "product_snapshots",
+      "parent_column": "snapshot_id",
+      "child_column": "snapshot_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "snapshots",
+      "child": "metric_observations",
+      "parent_column": "snapshot_id",
+      "child_column": "snapshot_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "tasks",
+      "child": "question_sets",
+      "parent_column": "task_id",
+      "child_column": "task_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "question_sets",
+      "child": "question_answers",
+      "parent_column": "question_set_id",
+      "child_column": "question_set_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "question_answers",
+      "child": "seller_conditions",
+      "parent_column": "answer_id",
+      "child_column": "answer_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "contexts",
+      "child": "question_sets",
+      "parent_column": "id",
+      "child_column": "context_id",
+      "kind": "planned_reference",
+      "cardinality": "1 : N",
+      "note": "질문을 만든 초기 Context"
+    },
+    {
+      "parent": "tasks",
+      "child": "generations",
+      "parent_column": "task_id",
+      "child_column": "body.task_id",
+      "kind": "planned_reference",
+      "cardinality": "1 : N",
+      "note": "생성 요청 유형·상품/가게 범위 연결 확장"
+    },
+    {
+      "parent": "snapshots",
+      "child": "contexts",
+      "parent_column": "snapshot_id",
+      "child_column": "body.snapshot_id",
+      "kind": "application_reference",
+      "cardinality": "1 : N",
+      "note": "현재 Context에 수집 묶음 ID 포함. snapshot 테이블은 예정."
+    },
+    {
+      "parent": "seller_conditions",
+      "child": "contexts",
+      "parent_column": "condition_id",
+      "child_column": "body.condition_ids",
+      "kind": "planned_reference",
+      "cardinality": "1 : N",
+      "note": "답변 반영 후 새 Context에 조건 값과 연결값 고정"
+    },
+    {
+      "parent": "contexts",
+      "child": "generations",
+      "parent_column": "id",
+      "child_column": "context_id",
+      "kind": "application_reference",
+      "cardinality": "1 : N",
+      "note": "현재 별도 SQLite 파일. ID 참조이며 물리 FK 없음"
+    },
+    {
+      "parent": "generations",
+      "child": "generation_attempts",
+      "parent_column": "id",
+      "child_column": "generation_id",
+      "kind": "foreign_key",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "generations",
+      "child": "proposals",
+      "parent_column": "id",
+      "child_column": "generation_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "generations",
+      "child": "content_versions",
+      "parent_column": "id",
+      "child_column": "generation_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "generations",
+      "child": "decisions",
+      "parent_column": "id",
+      "child_column": "generation_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "content_versions",
+      "child": "content_versions",
+      "parent_column": "content_version_id",
+      "child_column": "parent_version_id",
+      "kind": "planned_fk",
+      "cardinality": "0..1 : N",
+      "note": "판매자 수정본의 이전 버전"
+    },
+    {
+      "parent": "proposals",
+      "child": "decisions",
+      "parent_column": "proposal_id",
+      "child_column": "proposal_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "content_versions",
+      "child": "decisions",
+      "parent_column": "content_version_id",
+      "child_column": "content_version_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "decisions",
+      "child": "executions",
+      "parent_column": "decision_id",
+      "child_column": "decision_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "executions",
+      "child": "execution_verifications",
+      "parent_column": "execution_id",
+      "child_column": "execution_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "snapshots",
+      "child": "execution_verifications",
+      "parent_column": "snapshot_id",
+      "child_column": "before_snapshot_id, after_snapshot_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "executions",
+      "child": "operation_events",
+      "parent_column": "execution_id",
+      "child_column": "execution_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "executions",
+      "child": "publications",
+      "parent_column": "execution_id",
+      "child_column": "execution_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "content_versions",
+      "child": "publications",
+      "parent_column": "content_version_id",
+      "child_column": "content_version_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "publications",
+      "child": "channel_observations",
+      "parent_column": "publication_id",
+      "child_column": "publication_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "executions",
+      "child": "performance_reviews",
+      "parent_column": "execution_id",
+      "child_column": "execution_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "performance_reviews",
+      "child": "metric_comparisons",
+      "parent_column": "review_id",
+      "child_column": "review_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "metric_observations",
+      "child": "metric_comparisons",
+      "parent_column": "observation_id",
+      "child_column": "evidence_refs_json",
+      "kind": "planned_reference",
+      "cardinality": "N : N",
+      "note": "주문·광고 관측 원본 ID. 집계에 여러 관측값 사용."
+    },
+    {
+      "parent": "channel_observations",
+      "child": "metric_comparisons",
+      "parent_column": "channel_observation_id",
+      "child_column": "evidence_refs_json",
+      "kind": "planned_reference",
+      "cardinality": "N : N",
+      "note": "게시 반응 원본 ID"
+    },
+    {
+      "parent": "operation_events",
+      "child": "performance_reviews",
+      "parent_column": "event_id",
+      "child_column": "concurrent_event_ids_json",
+      "kind": "planned_reference",
+      "cardinality": "N : N",
+      "note": "성과 관측 기간의 동시 변경"
+    },
+    {
+      "parent": "executions",
+      "child": "cases",
+      "parent_column": "execution_id",
+      "child_column": "execution_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "performance_reviews",
+      "child": "cases",
+      "parent_column": "review_id",
+      "child_column": "review_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "contexts",
+      "child": "cases",
+      "parent_column": "id",
+      "child_column": "source_context_id",
+      "kind": "planned_reference",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "cases",
+      "child": "context_cases",
+      "parent_column": "case_id",
+      "child_column": "case_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "contexts",
+      "child": "context_cases",
+      "parent_column": "id",
+      "child_column": "context_id",
+      "kind": "planned_reference",
+      "cardinality": "1 : N",
+      "note": "다음 입력에 제공한 과거 사례"
+    },
+    {
+      "parent": "contexts",
+      "child": "eval_cases",
+      "parent_column": "id",
+      "child_column": "context_id",
+      "kind": "planned_reference",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "eval_runs",
+      "child": "eval_results",
+      "parent_column": "eval_run_id",
+      "child_column": "eval_run_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "eval_cases",
+      "child": "eval_results",
+      "parent_column": "eval_case_id",
+      "child_column": "eval_case_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "generations",
+      "child": "eval_results",
+      "parent_column": "id",
+      "child_column": "generation_id",
+      "kind": "planned_fk",
+      "cardinality": "1 : N",
+      "note": ""
+    },
+    {
+      "parent": "domain_documents",
+      "child": "policy_versions",
+      "parent_column": "document_id",
+      "child_column": "document_refs_json",
+      "kind": "planned_reference",
+      "cardinality": "N : N",
+      "note": "정책이 참조한 문서 버전"
+    },
+    {
+      "parent": "policy_versions",
+      "child": "contexts",
+      "parent_column": "policy_version",
+      "child_column": "body.policy_version",
+      "kind": "planned_reference",
+      "cardinality": "1 : N",
+      "note": "입력 계산·질문 정책 버전"
+    },
+    {
+      "parent": "policy_versions",
+      "child": "generation_attempts",
+      "parent_column": "policy_version",
+      "child_column": "body.output_policy",
+      "kind": "planned_reference",
+      "cardinality": "1 : N",
+      "note": "시도별 실제 출력 정책 내용·버전 고정"
+    }
+  ],
+  "focuses": [
+    {
+      "id": "lifecycle",
+      "label": "의사결정·반영·재사용",
+      "tables": [
+        "contexts",
+        "generations",
+        "proposals",
+        "decisions",
+        "executions",
+        "execution_verifications",
+        "performance_reviews",
+        "metric_comparisons",
+        "cases",
+        "context_cases"
+      ]
+    },
+    {
+      "id": "content",
+      "label": "홍보·게시·성과",
+      "tables": [
+        "tasks",
+        "contexts",
+        "generations",
+        "content_versions",
+        "decisions",
+        "executions",
+        "publications",
+        "channel_observations",
+        "performance_reviews",
+        "cases"
+      ]
+    },
+    {
+      "id": "input",
+      "label": "수집·추가 질문",
+      "tables": [
+        "stores",
+        "api_connections",
+        "products",
+        "snapshots",
+        "product_snapshots",
+        "metric_observations",
+        "ad_product_links",
+        "tasks",
+        "seller_conditions",
+        "operation_events",
+        "question_sets",
+        "question_answers",
+        "contexts",
+        "domain_documents",
+        "policy_versions"
+      ]
+    },
+    {
+      "id": "evaluation",
+      "label": "응답 평가",
+      "tables": [
+        "contexts",
+        "generations",
+        "generation_attempts",
+        "context_cases",
+        "eval_cases",
+        "eval_runs",
+        "eval_results"
+      ]
+    },
+    {
+      "id": "all",
+      "label": "전체 테이블",
+      "tables": [
+        "stores",
+        "api_connections",
+        "products",
+        "snapshots",
+        "product_snapshots",
+        "metric_observations",
+        "ad_product_links",
+        "tasks",
+        "seller_conditions",
+        "operation_events",
+        "question_sets",
+        "question_answers",
+        "contexts",
+        "generations",
+        "generation_attempts",
+        "proposals",
+        "content_versions",
+        "decisions",
+        "executions",
+        "execution_verifications",
+        "publications",
+        "channel_observations",
+        "performance_reviews",
+        "metric_comparisons",
+        "cases",
+        "context_cases",
+        "eval_cases",
+        "eval_runs",
+        "eval_results",
+        "domain_documents",
+        "policy_versions"
+      ]
+    }
+  ],
+  "decision_example": [
+    {
+      "table": "proposals",
+      "value": "proposal_id = prop_001",
+      "meaning": "상세 설명에 규격 안내 추가 제안"
+    },
+    {
+      "table": "decisions",
+      "value": "choice = accept",
+      "meaning": "판매자 수락 · 아직 반영 전"
+    },
+    {
+      "table": "executions",
+      "value": "state = reported / executed_at",
+      "meaning": "판매자가 수정 완료와 실행 날짜 입력"
+    },
+    {
+      "table": "execution_verifications",
+      "value": "method = api / result = matched",
+      "meaning": "상품 상세 전후 자료와 신고한 변경 대조"
+    },
+    {
+      "table": "performance_reviews",
+      "value": "method = before_after_observation",
+      "meaning": "실행일 기준 주문·광고 지표 비교"
+    },
+    {
+      "table": "cases → context_cases",
+      "value": "reviewed → 다음 Context",
+      "meaning": "검토한 실행 사례를 다음 제안 입력으로 재사용"
+    }
+  ]
+}
