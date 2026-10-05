@@ -16,6 +16,7 @@ from .decision_contract import GenerationRecord, GenerationRequest, ManualValida
 from .generation_service import GenerationService
 from .generation_storage import GenerationArchive
 from .llm_provider import DecisionModel, model_from_environment
+from .gemini_contract import gemini_schema
 from .output_harness import check_output, load_output_policy
 from .prompts import PROMPT_VERSION, build_messages, strict_schema
 from .database_schema import database_schema
@@ -116,7 +117,8 @@ def create_app(data_dir: Path | None = None, policy_path: Path | None = None,
                 "provider": generations.model.provider, "model": generations.model.model,
                 "prompt_version": PROMPT_VERSION, "messages": build_messages(context, policy),
                 "output_policy": policy.model_dump(mode="json"), "output_policy_digest": digest,
-                "output_schema": strict_schema()}
+                "output_schema": gemini_schema() if generations.model.provider == "gemini" else strict_schema(),
+                "validation_schema": strict_schema()}
 
     @app.get("/output/service-schema", tags=["output-debug"])
     def output_service_schema():

@@ -45,7 +45,7 @@ flowchart LR
 
 추가 질문은 LLM 호출 전에 정형 질문으로 받는 흐름입니다. 이 API는 `missing_information`에 **부족한 정보 키·이유·관련 신호**를 전달합니다. 질문에 답한 뒤 Context API에 조건을 넣어 다시 요청하면 새 `context_id`를 반환합니다. 질문 화면과 답변 이력 저장은 아직 구현하지 않았습니다.
 
-출력부 기본 모드는 **mock**입니다. 예시 응답으로 검증·재작성·SQLite 적재를 확인하며 실제 LLM 추론이나 유료 API 호출은 없습니다. OpenAI Responses 어댑터는 교체 가능한 별도 모듈로 준비했고, 실제 API 키로 호출하지 않았습니다.
+로컬 기본 모드는 **mock**입니다. Gemini와 OpenAI 어댑터를 선택할 수 있으며, Gemini는 같은 출력 하네스·재작성·저장 경로를 사용합니다. 클라우드 데모는 Gemini를 사용하고, 주문·광고 입력은 합성 자료입니다. 모델·시도별 원문·검증 결과·토큰·처리 시간을 워크벤치에서 확인할 수 있습니다.
 
 ## 제공 API
 
@@ -237,3 +237,14 @@ http://localhost:8010/workbench#materials 에서 **본문·이미지 → 이미�
 ## Cloudflare 배포
 
 맥과 무관하게 실행하는 배포 구성은 [배포 안내](deploy/cloudflare/README.md)를 참고하세요. 화면·JavaScript API·D1 DB와 브라우저 OCR을 연결합니다. 지표는 기존 Python 코드로 집계한 고정 목 자료를 사용합니다.
+
+## Gemini 데모 연결
+
+로컬에서는 실행 전 환경변수 `CMO_LLM_PROVIDER=gemini`, `CMO_LLM_MODEL=gemini-3.1-flash-lite`, `GEMINI_API_KEY`를 설정합니다. `.env` 파일을 자동으로 읽지 않습니다. API 키는 서버에서만 사용하고 브라우저·프롬프트·DB·Git에 저장하지 않습니다. 클라우드 설정은 [배포 안내](deploy/cloudflare/README.md)를 따릅니다.
+
+Gemini 요청은 공통 출력 DTO에서 만든 간소화 JSON Schema를 사용합니다. API가 거절하는 복잡한 제약은 설명 지침으로 전달하고, 정식 DTO·필드 제한은 호출 뒤 공통 검증기로 확인합니다. 수치는 문자열로 유지하고, 응답을 공통 검증기로 검사합니다. 검증 실패 시 정책의 `max_rewrites`에 따라 재작성하며, 호출 실패·거절·토큰 한도·잘린 응답은 `provider_failed`로 기록합니다. 호출 실패를 목 응답으로 대체하지 않습니다. 출력 검사 통과가 마케팅 제안의 효과를 보증하지는 않습니다.
+
+무료 테스트는 Google AI Studio에서 **Free tier**인 프로젝트의 키로 진행합니다. 키 자체로 과금을 차단할 수 없으므로 프로젝트 요금 상태를 확인합니다. 모델·일별/분당 호출 한도는 Google 정책과 키의 프로젝트에 따라 달라집니다. 429 오류 시 자동 반복 호출하지 않습니다. 합성 주문·광고 자료로 데모를 검증합니다.
+
+- [Gemini REST 출력 형식](https://ai.google.dev/api/generate-content#TextResponseFormat)
+- [Gemini 요금·무료 티어](https://ai.google.dev/gemini-api/docs/pricing)

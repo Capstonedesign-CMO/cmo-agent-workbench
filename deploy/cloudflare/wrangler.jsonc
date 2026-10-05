@@ -19,5 +19,9 @@
       "database_id": "35090480-be1e-4299-92e2-79f77b6fa130",
       "migrations_dir": "migrations"
     }
-  ]
+  ],
+  "vars": {
+    "CMO_LLM_PROVIDER": "gemini",
+    "CMO_LLM_MODEL": "gemini-3.1-flash-lite"
+  }
 }

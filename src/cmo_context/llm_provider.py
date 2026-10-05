@@ -1,6 +1,7 @@
 """Provider boundary. Default mock mode makes no network requests."""
 import json
 import os
+import re
 from dataclasses import dataclass, field
 from typing import Protocol
 
@@ -8,6 +9,7 @@ import httpx
 
 from .decision_contract import Usage
 from .prompts import strict_schema
+from .gemini_contract import DEFAULT_GEMINI_MODEL, gemini_request
 
 
 class ProviderError(Exception):
@@ -132,10 +134,71 @@ class OpenAIResponsesModel:
                           usage=usage)
 
 
+class GeminiGenerateContentModel:
+    provider = "gemini"
+
+    def __init__(self, model: str, api_key: str, transport=None, max_output_tokens: int = 4096):
+        self.model = model
+        self._api_key = api_key
+        self.transport = transport
+        self.max_output_tokens = max_output_tokens
+
+    def generate(self, messages: list[dict[str, str]]) -> ModelReply:
+        if not self._api_key or not re.fullmatch(r"[a-zA-Z0-9._-]+", self.model):
+            raise ProviderError("MODEL_NOT_CONFIGURED")
+        try:
+            with httpx.Client(transport=self.transport, timeout=45, follow_redirects=False) as client:
+                response = client.post(
+                    "https://generativelanguage.googleapis.com/v1beta/models/" + self.model + ":generateContent",
+                    json=gemini_request(messages, self.max_output_tokens),
+                    headers={"x-goog-api-key": self._api_key})
+                if response.status_code >= 400:
+                    raise ProviderError("MODEL_HTTP_" + str(response.status_code))
+                if len(response.content) > 250000:
+                    raise ProviderError("MODEL_INVALID_RESPONSE")
+                data = response.json()
+        except httpx.TimeoutException as exc:
+            raise ProviderError("MODEL_TIMEOUT") from exc
+        except httpx.RequestError as exc:
+            raise ProviderError("MODEL_NETWORK_ERROR") from exc
+        except (ValueError, TypeError) as exc:
+            raise ProviderError("MODEL_INVALID_RESPONSE") from exc
+        try:
+            metadata = data.get("usageMetadata") or {}
+            output = metadata.get("candidatesTokenCount")
+            if output is not None: output += metadata.get("thoughtsTokenCount", 0)
+            usage = Usage(input_tokens=metadata.get("promptTokenCount"), output_tokens=output,
+                          cached_input_tokens=metadata.get("cachedContentTokenCount"))
+            candidates = data.get("candidates") or []
+            candidate = candidates[0] if candidates else {}
+            text = "".join(part["text"] for part in candidate.get("content", {}).get("parts", [])
+                           if not part.get("thought") and isinstance(part.get("text"), str))
+            response_id = data.get("responseId")
+            if response_id is not None and not re.fullmatch(r"[a-zA-Z0-9_-]{1,200}", response_id):
+                response_id = None
+        except (AttributeError, ValueError, TypeError, KeyError, IndexError) as exc:
+            raise ProviderError("MODEL_INVALID_RESPONSE") from exc
+        if candidate.get("finishReason") == "MAX_TOKENS":
+            raise ProviderError("MODEL_INCOMPLETE", usage=usage, raw_text=text[:100000] or None, response_id=response_id)
+        if (data.get("promptFeedback") or {}).get("blockReason") or candidate.get("finishReason") in {
+            "SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII"}:
+            raise ProviderError("MODEL_REFUSAL", usage=usage, response_id=response_id)
+        if candidate.get("finishReason") != "STOP":
+            raise ProviderError("MODEL_INCOMPLETE", usage=usage, raw_text=text[:100000] or None, response_id=response_id)
+        if not text:
+            raise ProviderError("MODEL_EMPTY_OUTPUT", usage=usage, response_id=response_id)
+        if len(text) > 100000:
+            raise ProviderError("MODEL_INVALID_RESPONSE", usage=usage, response_id=response_id)
+        return ModelReply(text=text, usage=usage, provider_response_id=response_id)
+
+
 def model_from_environment() -> DecisionModel:
     provider = os.getenv("CMO_LLM_PROVIDER", "mock")
     if provider == "mock":
         return MockDecisionModel()
     if provider == "openai":
         return OpenAIResponsesModel(model=os.getenv("CMO_LLM_MODEL", ""), api_key=os.getenv("OPENAI_API_KEY", ""))
-    raise ValueError("unsupported CMO_LLM_PROVIDER; use mock or openai")
+    if provider == "gemini":
+        return GeminiGenerateContentModel(model=os.getenv("CMO_LLM_MODEL", "") or DEFAULT_GEMINI_MODEL,
+                                          api_key=os.getenv("GEMINI_API_KEY", ""))
+    raise ValueError("unsupported CMO_LLM_PROVIDER; use mock, openai or gemini")

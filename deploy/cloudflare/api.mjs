@@ -5,10 +5,10 @@ import {
   fault,
   makeContext,
   messages,
-  mockReply,
   checkOutput,
 } from "./core.mjs";
 import { Store, encoded, sameContext } from "./storage.mjs";
+import { modelConfig, modelReply, ModelError } from "./model.mjs";
 import { cleanText, parseHTML, finalized } from "./materials-core.mjs";
 const cache = new Map();
 async function asset(env, name) {
@@ -162,7 +162,8 @@ async function schema(store, data) {
     relationships,
   };
 }
-async function generate(body, store, data) {
+async function generate(body, store, data, env) {
+  const config = modelConfig(env, data), usages = [];
   const context = await resolve(body, store, true),
     policy = data.output_policy,
     started = Date.now(),
@@ -182,8 +183,8 @@ async function generate(body, store, data) {
     store_id: context.store_id,
     product_id: context.product.product_id,
     status: "pending",
-    provider: "mock",
-    model: "fixture-decision-v1",
+    provider: config.provider,
+    model: config.model,
     prompt_version: data.prompt_version,
     output_policy_version: policy.version,
     output_policy_digest: data.output_digest,
@@ -215,18 +216,35 @@ async function generate(body, store, data) {
       prompt_version: data.prompt_version,
       output_policy: policy,
       output_policy_digest: data.output_digest,
-      output_schema: data.schema,
+      output_schema: config.provider === "gemini" ? data.gemini_schema : data.schema,
+      validation_schema: data.schema,
     };
     const sql =
       "INSERT INTO generation_attempts VALUES (?,?,?) ON CONFLICT(generation_id,attempt) DO UPDATE SET body=excluded.body";
     await store.run(sql, gid, number, encoded(attempt));
-    const t = Date.now(),
-      raw = mockReply(context),
-      checked = checkOutput(raw, context, policy);
+    const t = Date.now();
+    let reply;
+    try {
+      reply = await modelReply(env, data, msg, context);
+    } catch (error) {
+      const failure = error instanceof ModelError ? error : new ModelError('MODEL_ADAPTER_ERROR');
+      Object.assign(attempt, {status: 'provider_failed', error_code: failure.code,
+        latency_ms: Date.now() - t, usage: failure.usage,
+        raw_output: failure.raw_output, provider_response_id: failure.response_id});
+      usages.push(failure.usage);
+      await store.run(sql, gid, number, encoded(attempt));
+      record.attempt_count = number;
+      record.status = 'provider_failed';
+      record.error_code = failure.code;
+      break;
+    }
+    const raw = reply.text, checked = checkOutput(raw, context, policy);
+    usages.push(reply.usage);
     Object.assign(attempt, {
       status: checked.validation.status,
       raw_output: raw,
-      usage,
+      usage: reply.usage,
+      provider_response_id: reply.response_id,
       validation: checked.validation,
       latency_ms: Date.now() - t,
     });
@@ -249,6 +267,8 @@ async function generate(body, store, data) {
       },
     );
   }
+  record.usage = Object.fromEntries(Object.keys(usage).map(key => [key,
+    usages.length && usages.every(u => u[key] != null) ? usages.reduce((sum,u) => sum + u[key], 0) : null]));
   record.updated_at = now();
   record.latency_ms = Date.now() - started;
   await store.run(
@@ -267,15 +287,16 @@ export default {
         db = new Store(env.DB),
         method = request.method;
       const body = method === "POST" ? await request.json() : null;
-      const data = await asset(env, "analysis.json");
+      const data = await asset(env, "analysis.json"), config = modelConfig(env, data);
       if (method === "GET" && path[0] === "health")
         return json({
           status: "ok",
           source_mode: "mock",
           snapshot_id: Object.values(data.contexts)[0].snapshot_id,
           policy_version: data.domain.version,
-          llm_provider: "mock",
-          llm_model: "fixture-decision-v1",
+          llm_provider: config.provider,
+          llm_model: config.model,
+          llm_ready: config.ready,
           deployment: "cloudflare",
           storage_engine: "D1",
           ocr_execution: "browser",
@@ -415,12 +436,14 @@ export default {
             context_id: c.context_id,
             context: c,
             messages: messages(c, data),
-            output_schema: data.schema,
+            output_schema: config.provider === "gemini" ? data.gemini_schema : data.schema,
+            validation_schema: data.schema,
             output_policy: data.output_policy,
             output_policy_digest: data.output_digest,
             prompt_version: data.prompt_version,
-            provider: "mock",
-            model: "fixture-decision-v1",
+            provider: config.provider,
+            model: config.model,
+            llm_ready: config.ready,
           });
         }
         if (path[1] === "validate" && method === "POST") {
@@ -441,7 +464,7 @@ export default {
       }
       if (path[0] === "generations") {
         if (path.length === 1 && method === "POST")
-          return json(await generate(body, db, data));
+          return json(await generate(body, db, data, env));
         if (path.length === 1 && method === "GET") {
           const limit = Number(query.get("limit") ?? 20),
             offset = Number(query.get("offset") ?? 0);

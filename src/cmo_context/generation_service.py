@@ -10,6 +10,7 @@ from .llm_provider import DecisionModel, ProviderError
 from .models import Context
 from .output_harness import check_output, load_output_policy
 from .prompts import PROMPT_VERSION, build_messages, strict_schema
+from .gemini_contract import gemini_schema
 
 
 class GenerationService:
@@ -37,7 +38,8 @@ class GenerationService:
                        "usage": None, "validation": None, "latency_ms": None,
                        "provider_response_id": None, "error_code": None,
                        "prompt_version": PROMPT_VERSION, "output_policy": policy.model_dump(mode="json"),
-                       "output_policy_digest": digest, "output_schema": strict_schema()}
+                       "output_policy_digest": digest, "output_schema": gemini_schema() if self.model.provider == "gemini" else strict_schema(),
+                       "validation_schema": strict_schema()}
             self.archive.save_attempt(record.generation_id, number, attempt)
             started = perf_counter()
             try:

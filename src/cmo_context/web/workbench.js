@@ -63,7 +63,7 @@ function setBusy(busy) {
 }
 function controls() {
   const paid = state.health && state.health.llm_provider !== 'mock';
-  $('run-button').disabled = state.busy || !state.context || state.dirty || (paid && !$('paid-confirm').checked);
+  $('run-button').disabled = state.busy || !state.context || state.dirty || (paid && (!$('paid-confirm').checked || state.health.llm_ready === false));
   $('export-trace').disabled = !state.context || state.busy;
   $('validate-button').disabled = !state.context || state.dirty || state.busy || !$('raw-output').value.trim();
   $('restore-response').disabled = !state.attempts[state.attempt]?.raw_output || state.busy;
@@ -378,7 +378,7 @@ async function init() {
     const [health,products]=await Promise.all([api('/health'),api('/products')]);state.health=health;
     if(health.storage_engine==='D1')document.querySelector('.side-footer').innerHTML='입력 API · 출력 하네스 · D1<br><span>실행·성과 기록은 아직 연결 전</span>';
     $('connection').classList.add('online');$('connection').textContent=`${health.deployment==='cloudflare'?'Cloudflare':'로컬'} API · ${health.llm_provider==='mock'?'목 모델':health.llm_provider}`;
-    $('foot-mode').textContent=health.llm_provider==='mock' ? '목 응답 모드 · LLM 호출·과금 없음' : `${health.llm_provider} · ${health.llm_model} · 실제 API 호출`;
+    $('foot-mode').textContent=health.llm_provider==='mock' ? '목 응답 모드 · LLM 호출·과금 없음' : `${health.llm_provider} · ${health.llm_model} · ${health.llm_ready === false ? "API 키 미설정" : "실제 API 호출"}`;
     $('paid-mode').hidden=health.llm_provider==='mock';
     $('product').innerHTML=products.items.map(p => `<option value="${esc(p.product_id)}">${esc(p.name)}</option>`).join('');
     if (!products.items.length) throw new Error('선택할 상품이 없습니다. 외부 JSON 입력을 사용할 수 있습니다.');

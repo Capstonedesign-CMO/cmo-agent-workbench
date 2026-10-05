@@ -229,3 +229,57 @@ test("a stale concurrent review cannot insert an orphan fact version", async () 
     "winner",
   );
 });
+
+test('Gemini numeric mismatch rewrites through harness and persists each call', async () => {
+  const e = env();
+  Object.assign(e, {CMO_LLM_PROVIDER: 'gemini', GEMINI_API_KEY: 'test-only-key'});
+  const call = client(e), context = (await call('/products/1001/context', {
+    seller_conditions: {goal: '납기 유지', additional_weekly_capacity: 0},
+  })).value;
+  const { mockReply } = await import('../core.mjs');
+  const good = JSON.parse(mockReply(context)), bad = structuredClone(good);
+  bad.result.observations[0].numeric_claims[0].value = '999';
+  const requests = [];
+  e.MODEL_FETCH = async (url, options) => {
+    assert.match(url, /^https:\/\/generativelanguage.googleapis.com\/v1beta\/models\/gemini-3.1-flash-lite:generateContent$/);
+    requests.push(JSON.parse(options.body));
+    return Response.json({candidates: [{finishReason: 'STOP', content: {parts: [{text: JSON.stringify(requests.length === 1 ? bad : good)}]}}],
+      usageMetadata: {promptTokenCount: 10, candidatesTokenCount: 20, thoughtsTokenCount: 3}, responseId: 'test-id'});
+  };
+  assert.equal((await call('/health')).value.llm_provider, 'gemini');
+  const preview = (await call('/output/preview', {context})).value;
+  assert.ok(preview.output_schema.properties.result.anyOf);
+  const record = (await call('/generations', {context})).value;
+  assert.equal(record.status, 'completed');
+  assert.equal(record.provider, 'gemini');
+  assert.equal(record.attempt_count, 2);
+  assert.equal(record.usage.output_tokens, 46);
+  assert.equal(requests[1].contents.at(-2).role, 'model');
+  assert.match(requests[1].contents.at(-1).parts[0].text, /VALUE_MISMATCH/);
+  const attempts = (await call(`/generations/${record.generation_id}/attempts`)).value.items;
+  assert.deepEqual(attempts.map(a => a.status), ['failed', 'passed']);
+  assert.equal(attempts[0].provider_response_id, 'test-id');
+  assert.ok(!JSON.stringify(attempts).includes('test-only-key'));
+  assert.deepEqual((await call(`/generations/${record.generation_id}`)).value, record);
+});
+
+test('Gemini quota and missing keys persist failures without mock fallback', async () => {
+  const e = env();
+  Object.assign(e, {CMO_LLM_PROVIDER: 'gemini', GEMINI_API_KEY: 'test-only-key'});
+  const call = client(e), context = (await call('/products/1001/context', {})).value;
+  let calls = 0;
+  e.MODEL_FETCH = async () => {calls++; return Response.json({error: {message: 'test-only-key'}}, {status: 429});};
+  const record = (await call('/generations', {context})).value;
+  assert.equal(record.status, 'provider_failed');
+  assert.equal(record.error_code, 'MODEL_HTTP_429');
+  assert.equal(record.result, null);
+  assert.equal(calls, 1);
+  assert.equal(record.attempt_count, 1);
+  const attempts = (await call(`/generations/${record.generation_id}/attempts`)).value.items;
+  assert.ok(!JSON.stringify(attempts).includes('test-only-key'));
+  delete e.GEMINI_API_KEY;
+  assert.equal((await call('/health')).value.llm_ready, false);
+  const missing = (await call('/generations', {context})).value;
+  assert.equal(missing.error_code, 'MODEL_NOT_CONFIGURED');
+  assert.equal(calls, 1);
+});

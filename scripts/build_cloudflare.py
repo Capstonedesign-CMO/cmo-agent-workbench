@@ -75,6 +75,7 @@ def build():
     from cmo_context.material_api import PrepareRequest, ReviewRequest, HTMLRequest
     from cmo_context.cloud_contract import BrowserOCRImage
     from cmo_context.prompts import build_messages, strict_schema, PROMPT_VERSION
+    from cmo_context.gemini_contract import gemini_schema, DEFAULT_GEMINI_MODEL
     from cmo_context.output_harness import load_output_policy
     from cmo_context.database_schema import TABLE_INFO
     class MemoryArchive:
@@ -90,6 +91,7 @@ def build():
     messages=build_messages(svc.context(next(iter(contexts))),output_policy)
     write_json(CLOUD/'.cloud-data/analysis.json',{'contexts':contexts,'as_of':as_of,'domain':domain.model_dump(mode='json'),
         'output_policy':output_policy.model_dump(mode='json'),'output_digest':output_digest,'schema':strict_schema(),
+        'gemini_schema':gemini_schema(),'gemini_default_model':DEFAULT_GEMINI_MODEL,
         'prompt_version':PROMPT_VERSION,'system_instructions':messages[0]['content'].split('\n적용 지침:')[0],
         'table_info':TABLE_INFO})
     for pid,observation in observations.items():write_json(CLOUD/f'.cloud-data/observations-{pid}.json',observation)
