@@ -14,3 +14,12 @@ captures/
 docs/workbench-*.jpg
 dist/
 .wrangler/
+node_modules/
+.venv-workers/
+python_modules/
+deploy/cloudflare/cmo_context/
+deploy/cloudflare/.cloud-data/
+deploy/cloudflare/generated/
+deploy/cloudflare/public/
+.dev.vars
+.dev.vars.*

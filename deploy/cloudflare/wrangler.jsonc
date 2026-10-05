@@ -1,0 +1,23 @@
+{
+  "name": "cmo-agent-workbench-api",
+  "main": "api.mjs",
+  "compatibility_date": "2026-10-05",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": false
+  },
+  "assets": {
+    "directory": ".cloud-data",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cmo-workbench",
+      "database_id": "35090480-be1e-4299-92e2-79f77b6fa130",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

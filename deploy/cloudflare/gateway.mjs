@@ -1,0 +1,189 @@
+const encoder = new TextEncoder();
+const cookieName = "__Host-cmo-session";
+const lifetime = 8 * 60 * 60;
+
+async function key(password) {
+  return crypto.subtle.importKey(
+    "raw",
+    encoder.encode(password),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign", "verify"],
+  );
+}
+function base64(bytes) {
+  return btoa(String.fromCharCode(...new Uint8Array(bytes)));
+}
+function unbase64(text) {
+  return Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+}
+export async function sessionCookie(
+  password,
+  timestamp = Math.floor(Date.now() / 1000),
+) {
+  const payload = `${timestamp}.${crypto.randomUUID()}`;
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    await key(password),
+    encoder.encode(payload),
+  );
+  return `${payload}.${base64(signature)}`;
+}
+export async function validSession(request, password) {
+  const token = request.headers
+    .get("Cookie")
+    ?.split(";")
+    .map((v) => v.trim())
+    .find((v) => v.startsWith(cookieName + "="))
+    ?.slice(cookieName.length + 1);
+  if (!token) return false;
+  try {
+    const [timestamp, nonce, signature, extra] = token.split(".");
+    const age = Date.now() / 1000 - Number(timestamp);
+    if (
+      extra ||
+      !nonce ||
+      !signature ||
+      !Number.isFinite(age) ||
+      age < 0 ||
+      age > lifetime
+    )
+      return false;
+    return await crypto.subtle.verify(
+      "HMAC",
+      await key(password),
+      unbase64(signature),
+      encoder.encode(`${timestamp}.${nonce}`),
+    );
+  } catch {
+    return false;
+  }
+}
+async function equal(a, b) {
+  const first = new Uint8Array(
+    await crypto.subtle.digest("SHA-256", encoder.encode(a)),
+  );
+  const second = new Uint8Array(
+    await crypto.subtle.digest("SHA-256", encoder.encode(b)),
+  );
+  let different = 0;
+  for (let i = 0; i < first.length; i++) different |= first[i] ^ second[i];
+  return different === 0;
+}
+function reply(
+  body,
+  status = 200,
+  type = "application/json; charset=utf-8",
+  extra = {},
+) {
+  return new Response(body, {
+    status,
+    headers: {
+      "Content-Type": type,
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "Referrer-Policy": "no-referrer",
+      "X-Robots-Tag": "noindex, nofollow",
+      ...extra,
+    },
+  });
+}
+const login = `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CMO Workbench · 접속</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f8fc;color:#182030;font:16px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif}main{width:min(420px,calc(100% - 40px));padding:42px;background:white;border:1px solid #e5eaf1;border-radius:18px}b{color:#3478f6;font-size:25px}h1{font-size:23px;margin:30px 0 10px}p{color:#586579;line-height:1.6}label{display:block;margin:26px 0 9px;font-size:14px}input,button{width:100%;padding:14px;border-radius:8px;font:inherit}input{border:1px solid #ccd5e3}button{margin-top:14px;border:0;background:#3478f6;color:white;cursor:pointer}#error{color:#bf293b;font-size:14px;min-height:22px}</style>
+<main><b>CMO</b><h1>개발 워크벤치</h1><p>접속 코드를 입력해 주세요.</p><form id="login"><label for="password">접속 코드</label><input id="password" name="password" type="password" autocomplete="current-password" required><button>워크벤치 열기</button><p id="error" role="status"></p></form></main>
+<script>document.getElementById('login').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;try{const r=await fetch('/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.getElementById('password').value})});if(!r.ok)throw Error('접속 코드를 확인해 주세요.');location.reload();}catch(e){document.getElementById('error').textContent=e.message;b.disabled=false;}});</script></html>`;
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url),
+      path = url.pathname;
+    if (!env.WORKBENCH_PASSWORD || env.WORKBENCH_PASSWORD.length < 24)
+      return reply(JSON.stringify({ detail: "접속 설정이 필요합니다" }), 503);
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      if (request.headers.get("Origin") !== url.origin)
+        return reply(
+          JSON.stringify({ detail: "다른 사이트의 요청은 허용하지 않습니다" }),
+          403,
+        );
+      if (!request.headers.get("Content-Type")?.startsWith("application/json"))
+        return reply(JSON.stringify({ detail: "JSON 요청만 지원합니다" }), 415);
+      if (Number(request.headers.get("Content-Length") || 0) > 1_100_000)
+        return reply(JSON.stringify({ detail: "요청 크기 제한 초과" }), 413);
+    }
+    if (path === "/auth/login" && request.method === "POST") {
+      let data;
+      try {
+        const raw = await request.text();
+        if (raw.length > 2048) throw Error();
+        data = JSON.parse(raw);
+      } catch {
+        return reply("{}", 400);
+      }
+      if (
+        typeof data.password !== "string" ||
+        !(await equal(data.password, env.WORKBENCH_PASSWORD))
+      )
+        return reply("{}", 401);
+      return reply("{}", 200, undefined, {
+        "Set-Cookie": `${cookieName}=${await sessionCookie(env.WORKBENCH_PASSWORD)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${lifetime}`,
+      });
+    }
+    const authenticated = await validSession(request, env.WORKBENCH_PASSWORD);
+    if (!authenticated) {
+      if ((path === "/" || path === "/workbench") && request.method === "GET")
+        return reply(login, 200, "text/html; charset=utf-8");
+      return reply(
+        JSON.stringify({ detail: "워크벤치에 먼저 접속해 주세요" }),
+        401,
+      );
+    }
+    if (path.startsWith("/_bundle/") || path.startsWith("/."))
+      return reply("{}", 404);
+    if (
+      path.startsWith("/workbench-assets/") ||
+      path.startsWith("/ocr-assets/") ||
+      path.startsWith("/material-images/") ||
+      path === "/" ||
+      path === "/workbench"
+    ) {
+      const assetUrl = new URL(url);
+      if (path === "/" || path === "/workbench")
+        assetUrl.pathname = "/index.html";
+      const asset = await env.ASSETS.fetch(
+        new Request(assetUrl, { method: request.method }),
+      );
+      const headers = new Headers(asset.headers);
+      headers.set("Cache-Control", "private, no-store");
+      headers.set("X-Robots-Tag", "noindex, nofollow");
+      return new Response(asset.body, { status: asset.status, headers });
+    }
+    if (
+      /^\/(health|products|issues|contexts|generations|output|materials|docs|openapi\.json)(\/|$)/.test(
+        path,
+      )
+    ) {
+      if (!["GET", "HEAD", "POST"].includes(request.method))
+        return reply("{}", 405);
+      const headers = new Headers(request.headers);
+      headers.delete("Cookie");
+      headers.delete("Authorization");
+      try {
+        const upstream = await env.API.fetch(new Request(request, { headers }));
+        const safe = new Headers(upstream.headers);
+        safe.set("Cache-Control", "no-store");
+        safe.set("X-Robots-Tag", "noindex, nofollow");
+        return new Response(upstream.body, {
+          status: upstream.status,
+          headers: safe,
+        });
+      } catch {
+        return reply(
+          JSON.stringify({ detail: "API 서버 응답을 확인할 수 없습니다" }),
+          502,
+        );
+      }
+    }
+    return reply("{}", 404);
+  },
+};

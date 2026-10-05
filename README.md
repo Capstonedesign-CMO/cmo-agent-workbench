@@ -233,3 +233,7 @@ http://localhost:8010/workbench#materials 에서 **본문·이미지 → 이미�
 자료 ZIP은 기본적으로 프로젝트 상위 폴더의 `CMO_*.zip`을 사용합니다. 다른 경로는 `CMO_PRODUCT_EXPORT` 환경변수로 지정합니다. OCR 엔진은 macOS·Swift 환경이 필요하며, 실패는 이미지별로 표시합니다. 실행·캐시·최종 자료는 Git에서 제외된 `var/materials`에 저장합니다.
 
 [처리 구조·API·기존 코드 활용·검증 범위](docs/product-materials.md)
+
+## Cloudflare 배포
+
+맥과 무관하게 실행하는 배포 구성은 [배포 안내](deploy/cloudflare/README.md)를 참고하세요. 화면·JavaScript API·D1 DB와 브라우저 OCR을 연결합니다. 지표는 기존 Python 코드로 집계한 고정 목 자료를 사용합니다.

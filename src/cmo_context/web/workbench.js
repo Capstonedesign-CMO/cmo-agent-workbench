@@ -195,9 +195,9 @@ function renderStorage() {
   const r = state.record;
   if (!r) { $('storage-content').innerHTML = blank('아직 저장된 실행이 없습니다','생성을 실행하면 입력 연결값, 응답, 검증과 호출 메타데이터가 저장됩니다.'); return; }
   const rows = [['생성 ID',r.generation_id],['입력 Context ID',r.context_id],['스토어 / 상품',`${r.store_id} / ${r.product_id}`],['생성 상태',labels[r.status] || r.status],['모델',`${r.provider} / ${r.model}`],['프롬프트 버전',r.prompt_version],['출력 정책 버전',r.output_policy_version],['생성 시각',dateText(r.created_at)],['완료·갱신 시각',dateText(r.updated_at)],['호출 시도',r.attempt_count],['전체 처리 시간',`${r.latency_ms ?? '—'} ms`],['입력 / 출력 토큰',`${r.usage.input_tokens ?? '미확인'} / ${r.usage.output_tokens ?? '미확인'}`]];
-  $('storage-content').innerHTML = heading('DB 저장 · 재조회',state.verified ? '생성 응답과 GET 재조회 응답의 일치를 확인했습니다.' : 'SQLite에 저장된 생성 기록을 조회했습니다.', tag(state.verified ? '재조회 확인' : '저장 기록','green')) +
+  $('storage-content').innerHTML = heading('DB 저장 · 재조회',state.verified ? '생성 응답과 GET 재조회 응답의 일치를 확인했습니다.' : `${state.health?.storage_engine||'SQLite'}에 저장된 생성 기록을 조회했습니다.`, tag(state.verified ? '재조회 확인' : '저장 기록','green')) +
     rows.map(([a,b]) => `<div class="storage-line"><span>${esc(a)}</span><code>${esc(b)}</code></div>`).join('') +
-    `<div class="section-label">현재 저장 위치</div><div class="storage-line"><span>입력 Context</span><code>var/contexts.sqlite3 → contexts</code></div><div class="storage-line"><span>생성 · 시도</span><code>var/generations.sqlite3 → generations / generation_attempts</code></div>` +
+    `<div class="section-label">현재 저장 위치</div><div class="storage-line"><span>입력 Context</span><code>${state.health?.storage_engine==='D1'?'Cloudflare D1':'var/contexts.sqlite3'} → contexts</code></div><div class="storage-line"><span>생성 · 시도</span><code>${state.health?.storage_engine==='D1'?'Cloudflare D1':'var/generations.sqlite3'} → generations / generation_attempts</code></div>` +
     `<p class="schema-note">경로는 기본 설정 기준. 생성·검증 기록까지 저장하며, 선택·실행·성과 기록은 아직 연결 전입니다.</p>` +
     `<div class="section-label">API로 확인</div><a class="inline-link" href="/generations/${encodeURIComponent(r.generation_id)}" target="_blank" rel="noopener">저장된 생성 JSON ↗</a> · <a class="inline-link" href="/contexts/${encodeURIComponent(r.context_id)}" target="_blank" rel="noopener">사용한 Context ↗</a>` +
     details('생성 기록 전체',r,'generation',true) + details('시도별 기록 전체',state.attempts,'attempts');
@@ -243,7 +243,7 @@ async function loadDatabaseSchema() {
 function renderDatabaseSchema() {
   document.querySelectorAll('[data-schema-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.schemaMode===state.schemaMode)));
   $('schema-heading').textContent=state.schemaMode==='service' ? '서비스 전체 ERD' : '현재 DB 구현';
-  $('schema-description').textContent=state.schemaMode==='service' ? '선택·반영 확인·성과 관찰·다음 입력까지 연결' : '실행 중인 SQLite 테이블·키·인덱스·저장 건수';
+  $('schema-description').textContent=state.schemaMode==='service' ? '선택·반영 확인·성과 관찰·다음 입력까지 연결' : '실행 중인 DB 테이블·키·인덱스·저장 건수';
   if (state.schemaError) {$('database-content').innerHTML=`<p class="erd-error">${esc(state.schemaError)}</p>`;return;}
   if (state.schemaMode==='service') {renderServiceErd();return;}
   if (!state.database) {$('database-content').innerHTML=blank('DB 구조 조회 중','테이블·키·저장 건수를 읽고 있습니다.');return;}
@@ -274,7 +274,7 @@ function renderDatabaseSchema() {
       (t.json_fields?.length ? `<details class="details"><summary>body 내부 JSON 항목</summary><p class="erd-json-note">아래 항목은 개별 SQL 컬럼이 아니라 body TEXT에 직렬화하여 저장합니다.<br>${esc(t.json_source)}</p><div class="erd-json-fields">${t.json_fields.map(k=>`<code>${esc(k)}</code>`).join('')}</div></details>` : '')+
       details('CREATE TABLE · 실제 DDL',t.ddl,'db-ddl')+details('인덱스 · 외래키',{indexes:t.indexes,foreign_keys:t.foreign_keys},'db-keys');
   }
-  $('database-content').innerHTML=`<div class="erd-meta"><span>${esc(schema.engine)} · ${schema.databases.length}개 저장소</span><span>${schema.databases.map(d=>`<code>${esc(d.file)}</code>`).join(' / ')}</span><span>${esc(dateText(schema.inspected_at))} 조회${state.schemaLoading ? ' · 갱신 중' : ''}</span></div>`+
+  $('database-content').innerHTML=`<div class="erd-meta"><span>${esc(schema.engine)} · ${schema.physical_database_count || schema.databases.length}개 DB · ${schema.databases.length}개 영역</span><span>${schema.databases.map(d=>`<code>${esc(d.file)}</code>`).join(' / ')}</span><span>${esc(dateText(schema.inspected_at))} 조회${state.schemaLoading ? ' · 갱신 중' : ''}</span></div>`+
     `<div class="erd-legend"><span><i class="logical"></i>ID 연결 · 외래키 미선언</span><span><i></i>DB 외래키</span><span>PK 기본키 · FK 외래키 · 1 : N 관계</span></div>`+
     `<div class="erd-scroll"><div class="erd-strip">${diagram}</div></div>`+
     `<div class="erd-relations">${schema.relationships.map(r=>`<div class="erd-relation-row"><code>${esc(r.parent_table.split('.').slice(1).join('.'))}.${esc(r.parent_column)} → ${esc(r.child_table.split('.').slice(1).join('.'))}.${esc(r.child_column)}</code><span>${esc(r.note)}</span></div>`).join('')}</div>`+
@@ -376,7 +376,8 @@ async function init() {
   render();updateAttempts();
   try {
     const [health,products]=await Promise.all([api('/health'),api('/products')]);state.health=health;
-    $('connection').classList.add('online');$('connection').textContent=health.llm_provider==='mock' ? '로컬 API · 목 모델' : `로컬 API · ${health.llm_provider}`;
+    if(health.storage_engine==='D1')document.querySelector('.side-footer').innerHTML='입력 API · 출력 하네스 · D1<br><span>실행·성과 기록은 아직 연결 전</span>';
+    $('connection').classList.add('online');$('connection').textContent=`${health.deployment==='cloudflare'?'Cloudflare':'로컬'} API · ${health.llm_provider==='mock'?'목 모델':health.llm_provider}`;
     $('foot-mode').textContent=health.llm_provider==='mock' ? '목 응답 모드 · LLM 호출·과금 없음' : `${health.llm_provider} · ${health.llm_model} · 실제 API 호출`;
     $('paid-mode').hidden=health.llm_provider==='mock';
     $('product').innerHTML=products.items.map(p => `<option value="${esc(p.product_id)}">${esc(p.name)}</option>`).join('');
