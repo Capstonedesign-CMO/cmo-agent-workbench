@@ -135,6 +135,30 @@
           },
           "title": "Signals",
           "type": "array"
+        },
+        "sales_report": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SalesReportAnalysis"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "marketing": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Marketing"
         }
       },
       "required": [
@@ -1347,9 +1371,185 @@
       "title": "Quality",
       "type": "object"
     },
+    "SalesReportAnalysis": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "period_end": {
+          "format": "date",
+          "title": "Period End",
+          "type": "string"
+        },
+        "metrics": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Comparison"
+          },
+          "title": "Metrics",
+          "type": "object"
+        },
+        "weekly": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Weekly",
+          "type": "array"
+        },
+        "interpretation": {
+          "default": "판매분석 집계의 결제 상품 수량·결제금액. 상품주문 원자료의 최초·잔여 수량과 별개.",
+          "title": "Interpretation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "period_end",
+        "metrics"
+      ],
+      "title": "SalesReportAnalysis",
+      "type": "object"
+    },
     "SellerConditions": {
       "additionalProperties": false,
       "properties": {
+        "marketing_goal": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Marketing Goal"
+        },
+        "fulfillment_capacity": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fulfillment Capacity"
+        },
+        "inventory_status": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Inventory Status"
+        },
+        "available_actions": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 20,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Available Actions"
+        },
+        "product_type": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product Type"
+        },
+        "product_lifecycle_stage": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product Lifecycle Stage"
+        },
+        "margin_level": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Margin Level"
+        },
+        "ad_budget_flexibility": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ad Budget Flexibility"
+        },
+        "max_daily_orders": {
+          "anyOf": [
+            {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Daily Orders"
+        },
+        "inventory_quantity": {
+          "anyOf": [
+            {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Inventory Quantity"
+        },
         "goal": {
           "anyOf": [
             {

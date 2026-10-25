@@ -4,7 +4,21 @@
 
 주문·광고 분석의 기본 데이터는 공식 API 응답 구조에 맞춘 **합성 목데이터**입니다. 상품 상세 정보 전처리는 별도로 제공한 상품 ZIP을 로컬에서 읽습니다. 실제 상품 자료, API 키, 실행 DB와 OCR 결과는 저장소에 포함하지 않습니다. 기존 대시보드·발표자료와 분리된 프로젝트입니다.
 
+## Git 공유 범위
+
+소스·계약 스키마·테스트와 합성 예제를 공유합니다. 환경파일·키·DB·실제 수집본은 물론 `var/`, `tmp/`, `output/`, `build/`의 실행·실험·발표 결과물, 실제 상품 사진과 로컬 개선 기록은 Git에서 제외합니다.
+
+Cloudflare를 새 계정에 설정할 때는 `deploy/cloudflare/wrangler.example.jsonc`의 D1 식별자와 공개 주소를 해당 환경에 맞게 지정합니다. 환경별 키는 Secret으로 설정합니다. 기존 운영 설정과 실제 자료를 저장소에 복사하지 않습니다.
+
+개선 기록 화면은 팀별 로컬 자료를 사용합니다. 실제 기록 없이 UI를 확인하려면 아래 합성 예제를 복사한 뒤 실행하거나 빌드합니다. 예제의 0 토큰은 실제 측정 결과가 아닙니다.
+
+```sh
+cp config/improvement-history.example.json src/cmo_context/web/improvement-history.json
+```
+
 ## 실행
+
+고정 IPv4 VM에서 실제 네이버 API를 수집하는 서버는 [수집 서버 설치·연결 지침](deploy/collector/README.md)에 정리했습니다. 기존 Context 규격을 그대로 사용하며, 자격 증명은 서버 환경변수로 설정합니다.
 
 Python 3.11 이상. 처음 설치하는 환경에서는 아래를 실행합니다.
 
@@ -151,6 +165,10 @@ curl -X POST http://localhost:8010/products/1001/context \
 
 http://localhost:8010/workbench 에서 아래 순서로 확인합니다.
 
+상단 **개발 체크리스트**에서 전체 서비스 작업의 구현 여부와 담당 범위를 확인합니다. `#checklist`로 바로 열 수 있고, 완료·미완료 및 담당별로 필터링합니다. 체크는 이 저장소에서 확인한 개별 작업의 구현 상태이며, 팀원의 별도 API 구현은 연결 검증 전까지 미완료입니다. 추가 학습 D는 기본 흐름과 별도의 후속 실험으로 구분합니다.
+
+구현 상태는 `src/cmo_context/web/development-checklist.json`에서 관리합니다. 코드와 테스트·배포 확인 후 해당 항목의 `done`, 설명 및 `reviewed_at`을 함께 갱신합니다. 화면에서 임의로 체크하거나 브라우저에만 상태를 저장하지 않습니다. 워크벤치 메뉴로 돌아오면 기존 Context·선택한 처리 탭을 유지합니다.
+
 1. **목 상품**의 조건을 입력하거나 **외부 JSON**에 입력 담당자의 Context 전체를 붙여 넣습니다. JSON 파일도 불러올 수 있습니다.
 2. **Context 준비 · 프롬프트 확인**으로 입력 자료와 실제 조립된 메시지, 출력 정책·JSON Schema를 확인합니다. 이 단계에서는 모델을 호출하지 않습니다.
 3. **생성 실행** 후 Context → 프롬프트 → 모델 응답 → 출력 검증 → 재작성 → DB 저장 탭에서 실제 값과 기록을 조회합니다.
@@ -190,7 +208,7 @@ Swagger에서는 먼저 `POST /products/{id}/context`에 조건을 전달하고,
 3. 광고 소재 ↔ 원상품 연결과 유효 기간을 확인해 별도 연결 자료로 제공합니다.
 4. `CMO_DATA_DIR`를 해당 폴더로 설정합니다. API 응답 형식은 유지됩니다.
 
-파일 형식과 교체 예시는 [수집 파일 규격](docs/capture-contract.md), 출력 담당자의 사용 순서는 [연결 안내](docs/integration.md)에 있습니다. 인증·정기 수집 구현은 `SnapshotProvider` 뒤에 연결할 수 있습니다. 이 프로젝트의 현재 실행 경로는 파일 기반입니다.
+파일 형식과 교체 예시는 [수집 파일 규격](docs/capture-contract.md), 출력 담당자의 사용 순서는 [연결 안내](docs/integration.md)에 있습니다. 고정 IP VM의 실제 API 수집본을 `SnapshotProvider`로 읽고, 정리한 상품별 자료를 Cloudflare D1에 공개합니다. 워크벤치의 실제 API 입력과 MVP는 마지막 정상 공개 자료를 사용합니다.
 
 ## 테스트와 명세 갱신
 
@@ -236,7 +254,7 @@ http://localhost:8010/workbench#materials 에서 **본문·이미지 → 이미�
 
 ## Cloudflare 배포
 
-맥과 무관하게 실행하는 배포 구성은 [배포 안내](deploy/cloudflare/README.md)를 참고하세요. 화면·JavaScript API·D1 DB와 브라우저 OCR을 연결합니다. 지표는 기존 Python 코드로 집계한 고정 목 자료를 사용합니다.
+맥과 무관하게 실행하는 배포 구성은 [배포 안내](deploy/cloudflare/README.md)를 참고하세요. 화면·JavaScript API·D1 DB와 브라우저 OCR을 연결합니다. 실제 네이버 수집본을 Python으로 집계하여 D1에 갱신합니다.
 
 ## Gemini 데모 연결
 
@@ -248,3 +266,45 @@ Gemini 요청은 공통 출력 DTO에서 만든 간소화 JSON Schema를 사용�
 
 - [Gemini REST 출력 형식](https://ai.google.dev/api/generate-content#TextResponseFormat)
 - [Gemini 요금·무료 티어](https://ai.google.dev/gemini-api/docs/pricing)
+
+### 판매자 MVP와 실행 이력
+
+`/mvp`에서 아임우드 상품 선택 → 운영 조건 → 모델 대응 제안·출력 검사 → 수락/거절 → 실제 실행 → 판매자 반영 확인 → 전후 관측값 → 검토된 사례 재사용을 연결합니다. 수락만으로 실행됐다고 처리하지 않습니다. 실패한 생성 결과에서 선택할 수 없습니다.
+
+상품 자료는 `CMO_PRODUCT_EXPORT`(기존 상품 내보내기 ZIP), 판매분석 집계는 `CMO_SALES_REPORT`(기본 `var/mvp/sales-report.json`)로 설정합니다. 실제 자료·로컬 DB는 Git에 올리지 않습니다. 판매분석은 2026-08-07까지, 상품 스냅샷은 2026-10-01 자료이며 화면에 날짜를 표시합니다. 판매분석의 결제 상품 수량은 Context의 `analysis.sales_report`에 별도 제공하며 상품주문 API의 최초/잔여 수량으로 바꾸지 않습니다.
+
+- `POST /decisions`: 생성 ID·제안 ID·수락/거절·이유
+- `POST /executions`, `POST /executions/{id}/apply`: 실행 전 기록과 실제 변경 내용·날짜 분리
+- `POST /executions/{id}/verifications`: 판매자 반영 확인. API 자동 비교는 미연결로 거절
+- `POST /executions/{id}/performance`: 동일 일수의 실행 전후 기간, 수동 관측값·출처 또는 관측 대기 저장
+- `POST /performance-reviews/{id}/review`: 실행 확인·관측값을 검토해 재사용 사례 생성
+- `POST /mvp/products/{id}/context`: 같은 스토어·상품의 검토된 DB 사례를 다음 입력에 포함
+
+변화량·변화율은 코드로 계산하며 전후 차이를 인과 효과나 성공 판정으로 저장하지 않습니다. NAVER 실적 수집과 D1 공개 경로를 연결했습니다. 상품 변경은 실행 이후 수집본으로 가격·문구를 대조할 수 있습니다. 채널 자동 게시·반응 수집은 남은 작업입니다. 입력과 모델 호출·출력 검사 경로는 공통 규격을 그대로 사용합니다.
+
+### 채널별 홍보 콘텐츠
+
+Cloudflare MVP의 `/mvp#content`에서 실제 상품 또는 판매자가 확인한 가게 소개로 블로그·Threads·X·당근 초안을 생성합니다. 채널별 미리보기, 사실·혜택·길이 검사, 독립 모델 검토, 실패 시 재작성, 판매자 수정본 재검증·버전 보관, 실제 게시 URL·시각 기록을 연결했습니다. 자동 게시와 채널 반응 수집은 아직 포함하지 않습니다.
+
+`/workbench#content`에서 생성 입력·프롬프트·검증·수정 이력을 조회하고 공유 채널 지침을 수정합니다. 자세한 규격과 범위는 [콘텐츠 구현 안내](docs/channel-content.md)에 있습니다.
+
+## 팀 공유 도메인 기준 편집
+
+`/workbench#domain`에서 최소 이전 수량, 주문·광고 클릭 감소 기준, 대량 주문 비중, 점검 가중치, 과거 사례 최대 건수를 수정한다. 변경 결과 미리보기 → 작성자·변경 이유 → 공유 기준 저장 순서. 서버 DB에 보관하므로 다른 브라우저에서도 같은 기준을 읽는다. 기존 접속 코드로 접근한다. 별도 팀원 계정 권한은 아직 구분하지 않는다.
+
+- `GET /domain/settings`: 현재 전체 정책, 편집 값, revision과 범위
+- `POST /domain/preview`: `{settings, expected_revision, author?, change_note?}`. 저장·모델 호출 없이 같은 자료의 순위·입력 하네스 전후 비교
+- `POST /domain/settings`: 같은 요청, 변경 이유 필수. 오래된 revision은 409
+- `GET /domain/history`: 최근 50개 버전. 이전 값 불러오기는 편집기에만 반영하고 저장 시 새 버전 생성
+
+Cloudflare D1와 로컬 SQLite 각각 `domain_policy_state`·`domain_policy_versions`에 저장. 두 환경의 기준은 자동 동기화하지 않는다. 저장된 정책이 있으면 배포 기본 JSON보다 우선하며 재배포 후에도 유지한다. 새 Context는 정책 버전·digest를 포함한다. 이전 Context, 생성 결과, 실행 사례는 다시 분류하거나 덮어쓰지 않는다. 처리 흐름에서 새 Context를 준비하고 MVP 상품 목록을 새로고침하면 변경 기준을 사용한다.
+
+현재 화면은 집계된 지표를 판정하는 수치 기준을 편집한다. CTR·CPC·광고비 대비 매출액 계산식, 기간, 누락 처리, 질문·출력 검증 로직은 코드·공통 문서에서 관리한다. 아임우드 파일은 이미 집계된 28일 비교 자료이므로 임의 기간으로 재집계하지 않는다. 미확보 수치를 설정 변경으로 채우지 않는다.
+
+### 팀원 마케팅 기준 편집
+
+`/workbench#domain`에서 26개 지표의 계산식·비교 기간·추세 판정·가중치와 운영 질문을 편집한다. 미리보기 후 공유 설정으로 저장하면 새 Context·순위·운영 정보 화면에 적용한다. [계산 기준과 입력 규격](docs/marketing-settings.md)을 참고한다.
+
+## 초기 서비스 ERD 연결
+
+[서비스 데이터 구조와 연결 기능](docs/service-data.md): 초기 33개 테이블, 선택·실행·게시·반응·평가 사례를 Cloudflare D1에서 연결합니다. 워크벤치의 DB 화면에서 실제 기록과 전체 흐름을 확인할 수 있습니다.

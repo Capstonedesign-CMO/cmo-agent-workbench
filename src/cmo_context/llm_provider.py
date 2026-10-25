@@ -47,6 +47,10 @@ class MockDecisionModel:
         conditions = context["seller_conditions"]
         metric = context["analysis"]["orders"]["initial_quantity"]
         metric_ref = "/analysis/orders/initial_quantity"
+        report = context["analysis"].get("sales_report")
+        if metric["recent"] is None and report:
+            metric = report["metrics"]["paid_quantity"]
+            metric_ref = "/analysis/sales_report/metrics/paid_quantity"
         if conditions["goal"] is None:
             result = {"type": "hold", "reason_code": "INSUFFICIENT_DATA",
                       "message": "판매자 목표를 확인한 뒤 대응 후보를 작성합니다.",
@@ -64,10 +68,32 @@ class MockDecisionModel:
                                    ["주별 주문 흐름과 자료 누락 여부를 확인합니다.", "행사·가격 변경 등 운영 기록을 보완합니다."], "비교 가능한 판매 흐름 확보"),
             }
             title, reason, steps, outcome = texts[action]
+            target, checks, complete = {
+                "CHECK_DELIVERY_NOTICE": (
+                    "스마트스토어 상품 상세 설명의 주문 제작·배송 안내",
+                    ["상세 설명에서 주문 제작·배송 안내 문구를 찾아 실제 제작 방식과 대조합니다.",
+                     "현재 납기를 판매자에게 확인하고, 안내와 다르면 원문과 확인한 납기를 기록한 뒤 수정안을 요청합니다."],
+                    "현재 안내 원문과 실제 제작 방식·납기가 기록되고, 일치 여부가 확인되어야 합니다."),
+                "REVIEW_AD_SETTINGS": (
+                    "선택 상품과 연결된 검색광고의 집행 변경 이력",
+                    ["상품과 연결된 광고의 중지·예산 변경 이력을 비교 기간별로 확인합니다.",
+                     "변경 날짜와 사유를 기록하고 주문·클릭 변화와 함께 대조합니다."],
+                    "해당 광고의 변경 날짜·항목·사유와 비교 기간이 기록되어야 합니다."),
+                "OBSERVE_ORDERS": (
+                    "선택 상품의 주문 집계 기간과 운영 변경 기록",
+                    ["비교 기간의 수집 누락 날짜를 확인하고, 미확보 값을 주문 없음으로 처리하지 않습니다.",
+                     "판매자가 확인한 행사·가격·판매 상태 변경 날짜를 같은 기록에 남깁니다."],
+                    "비교 가능한 날짜와 누락 날짜가 구분되고 운영 변경 날짜가 기록되어야 합니다."),
+            }[action]
+            plan = {"mode": "check", "target": target, "context_refs": [metric_ref, "/seller_conditions/goal"],
+                    "current_text_ref": None, "current_text": None, "replacement_text": None,
+                    "checks_before_execution": checks, "completion_check": complete,
+                    "record_fields": ["확인 날짜", "현재 안내 또는 설정", "확인된 운영 조건", "함께 바뀐 조건"],
+                    "follow_up_metric_refs": [metric_ref] if metric["recent"] is not None else []}
             claims = [{"metric_ref": metric_ref, "field": name, "value": metric[name],
                        "unit": "%" if name == "change_percent" else metric["unit"]}
                       for name in ["previous", "recent", "difference", "change_percent"] if metric[name] is not None]
-            statement = "비교 기간의 최초 주문 수량과 변화량을 확인했습니다." if claims else "주문 비교에 필요한 자료가 부족합니다."
+            statement = ("판매분석의 결제 상품 수량과 변화량을 확인했습니다." if report and metric_ref.endswith("paid_quantity") else "비교 기간의 최초 주문 수량과 변화량을 확인했습니다.") if claims else "주문 비교에 필요한 자료가 부족합니다."
             result = {"type": "proposals", "observations": [
                 {"observation_id": "o1", "statement": statement, "context_refs": [metric_ref],
                  "evidence_refs": metric["evidence_refs"], "numeric_claims": claims}],
@@ -75,7 +101,8 @@ class MockDecisionModel:
                     {"proposal_id": "p1", "action_code": action, "priority": "medium", "title": title, "reason": reason,
                      "context_refs": ["/seller_conditions/goal", "/seller_conditions/additional_weekly_capacity", metric_ref],
                      "evidence_refs": metric["evidence_refs"], "hypothesis_refs": [], "steps": steps,
-                     "intended_outcome": outcome, "parameters": {"budget_change_won": None, "price_won": None}}],
+                     "intended_outcome": outcome, "parameters": {"budget_change_won": None, "price_won": None},
+                     "execution_plan": plan}],
                 "limitations": ["관측된 변화만으로 특정 대응의 효과나 주문 변화의 원인을 확정하지 않습니다."]}
         return ModelReply(text=json.dumps({"result": result}, ensure_ascii=False))
 
@@ -89,13 +116,13 @@ class OpenAIResponsesModel:
         self.transport = transport
         self.max_output_tokens = max_output_tokens
 
-    def generate(self, messages: list[dict[str, str]]) -> ModelReply:
+    def generate(self, messages: list[dict[str, str]], *, schema: dict | None = None) -> ModelReply:
         if not self._api_key or not self.model:
             raise ProviderError("MODEL_NOT_CONFIGURED")
         request = {"model": self.model, "input": messages, "store": False,
                    "max_output_tokens": self.max_output_tokens,
                    "text": {"format": {"type": "json_schema", "name": "cmo_decision", "strict": True,
-                                         "schema": strict_schema()}}}
+                                         "schema": schema or strict_schema()}}}
         try:
             with httpx.Client(transport=self.transport, timeout=60, follow_redirects=False) as client:
                 response = client.post("https://api.openai.com/v1/responses", json=request,
@@ -143,14 +170,14 @@ class GeminiGenerateContentModel:
         self.transport = transport
         self.max_output_tokens = max_output_tokens
 
-    def generate(self, messages: list[dict[str, str]]) -> ModelReply:
+    def generate(self, messages: list[dict[str, str]], *, schema: dict | None = None) -> ModelReply:
         if not self._api_key or not re.fullmatch(r"[a-zA-Z0-9._-]+", self.model):
             raise ProviderError("MODEL_NOT_CONFIGURED")
         try:
             with httpx.Client(transport=self.transport, timeout=45, follow_redirects=False) as client:
                 response = client.post(
                     "https://generativelanguage.googleapis.com/v1beta/models/" + self.model + ":generateContent",
-                    json=gemini_request(messages, self.max_output_tokens),
+                    json=gemini_request(messages, self.max_output_tokens, schema=schema),
                     headers={"x-goog-api-key": self._api_key})
                 if response.status_code >= 400:
                     raise ProviderError("MODEL_HTTP_" + str(response.status_code))

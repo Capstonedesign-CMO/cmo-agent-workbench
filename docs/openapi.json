@@ -6,6 +6,609 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/decisions": {
+      "post": {
+        "tags": [
+          "seller-feedback"
+        ],
+        "summary": "Decision",
+        "operationId": "decision_decisions_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "seller-feedback"
+        ],
+        "summary": "Decisions",
+        "operationId": "decisions_decisions_get",
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Product Id"
+            }
+          },
+          {
+            "name": "store_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Store Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/executions": {
+      "post": {
+        "tags": [
+          "seller-feedback"
+        ],
+        "summary": "Execution",
+        "operationId": "execution_executions_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExecutionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "seller-feedback"
+        ],
+        "summary": "Executions",
+        "operationId": "executions_executions_get",
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Product Id"
+            }
+          },
+          {
+            "name": "store_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Store Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/executions/{id}": {
+      "get": {
+        "tags": [
+          "seller-feedback"
+        ],
+        "summary": "Detail",
+        "operationId": "detail_executions__id__get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/executions/{id}/apply": {
+      "post": {
+        "tags": [
+          "seller-feedback"
+        ],
+        "summary": "Apply",
+        "operationId": "apply_executions__id__apply_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExecutionUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/executions/{id}/verifications": {
+      "post": {
+        "tags": [
+          "seller-feedback"
+        ],
+        "summary": "Verification",
+        "operationId": "verification_executions__id__verifications_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerificationCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/executions/{id}/performance": {
+      "post": {
+        "tags": [
+          "seller-feedback"
+        ],
+        "summary": "Performance",
+        "operationId": "performance_executions__id__performance_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerformanceCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/performance-reviews/{id}/review": {
+      "post": {
+        "tags": [
+          "seller-feedback"
+        ],
+        "summary": "Review",
+        "operationId": "review_performance_reviews__id__review_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseReview"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/products/{product_id}/cases": {
+      "get": {
+        "tags": [
+          "seller-feedback"
+        ],
+        "summary": "Cases",
+        "operationId": "cases_products__product_id__cases_get",
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Product Id"
+            }
+          },
+          {
+            "name": "store_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Store Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/domain/settings": {
+      "get": {
+        "tags": [
+          "domain"
+        ],
+        "summary": "Current",
+        "operationId": "current_domain_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "domain"
+        ],
+        "summary": "Save",
+        "operationId": "save_domain_settings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/domain/history": {
+      "get": {
+        "tags": [
+          "domain"
+        ],
+        "summary": "History",
+        "operationId": "history_domain_history_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/domain/preview": {
+      "post": {
+        "tags": [
+          "domain"
+        ],
+        "summary": "Preview",
+        "operationId": "preview_domain_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/materials/schema": {
       "get": {
         "tags": [
@@ -299,6 +902,94 @@
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mvp/catalog": {
+      "get": {
+        "tags": [
+          "mvp"
+        ],
+        "summary": "Catalog",
+        "operationId": "catalog_mvp_catalog_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mvp/products/{pid}/context": {
+      "post": {
+        "tags": [
+          "mvp"
+        ],
+        "summary": "Context",
+        "operationId": "context_mvp_products__pid__context_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContextRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mvp/records": {
+      "get": {
+        "tags": [
+          "mvp"
+        ],
+        "summary": "Records",
+        "operationId": "records_mvp_records_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           }
@@ -1176,6 +1867,28 @@
             },
             "type": "array",
             "title": "Signals"
+          },
+          "sales_report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SalesReportAnalysis-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "marketing": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marketing"
           }
         },
         "additionalProperties": false,
@@ -1201,6 +1914,28 @@
             },
             "type": "array",
             "title": "Signals"
+          },
+          "sales_report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SalesReportAnalysis-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "marketing": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marketing"
           }
         },
         "additionalProperties": false,
@@ -1211,6 +1946,28 @@
           "signals"
         ],
         "title": "Analysis"
+      },
+      "CaseReview": {
+        "properties": {
+          "reviewed": {
+            "type": "boolean",
+            "const": true,
+            "title": "Reviewed"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reviewed",
+          "note"
+        ],
+        "title": "CaseReview"
       },
       "Comparison-Input": {
         "properties": {
@@ -1720,6 +2477,16 @@
       },
       "ContextRequest": {
         "properties": {
+          "marketing_data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarketingData"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "seller_conditions": {
             "$ref": "#/components/schemas/SellerConditions-Input"
           },
@@ -2082,6 +2849,51 @@
         ],
         "title": "DailyOrders"
       },
+      "DecisionCreate": {
+        "properties": {
+          "generation_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Generation Id"
+          },
+          "proposal_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Proposal Id"
+          },
+          "choice": {
+            "type": "string",
+            "enum": [
+              "accept",
+              "reject"
+            ],
+            "title": "Choice"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Reason",
+            "default": ""
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 8,
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "generation_id",
+          "proposal_id",
+          "choice",
+          "idempotency_key"
+        ],
+        "title": "DecisionCreate"
+      },
       "DecisionObservation": {
         "properties": {
           "observation_id": {
@@ -2341,6 +3153,100 @@
           "collected_at"
         ],
         "title": "Evidence"
+      },
+      "ExecutionCreate": {
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Decision Id"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "executed"
+            ],
+            "title": "State"
+          },
+          "executed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Executed At"
+          },
+          "change_description": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Change Description",
+            "default": ""
+          },
+          "concurrent_changes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Concurrent Changes"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 8,
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision_id",
+          "state",
+          "idempotency_key"
+        ],
+        "title": "ExecutionCreate"
+      },
+      "ExecutionUpdate": {
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "executed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Executed At"
+          },
+          "change_description": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Change Description"
+          },
+          "concurrent_changes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Concurrent Changes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "revision",
+          "executed_at",
+          "change_description"
+        ],
+        "title": "ExecutionUpdate"
       },
       "GenerationRecord": {
         "properties": {
@@ -2972,6 +3878,142 @@
         ],
         "title": "ManualValidationRequest"
       },
+      "MarketingData": {
+        "properties": {
+          "daily": {
+            "items": {
+              "$ref": "#/components/schemas/MarketingDay"
+            },
+            "type": "array",
+            "maxItems": 366,
+            "title": "Daily"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/MarketingPeriod"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Periods"
+          },
+          "source_ref": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Source Ref"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_ref"
+        ],
+        "title": "MarketingData"
+      },
+      "MarketingDay": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "values": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+                    }
+                  ],
+                  "examples": [
+                    "28"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Values"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date",
+          "values"
+        ],
+        "title": "MarketingDay"
+      },
+      "MarketingPeriod": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial"
+            ],
+            "title": "Status"
+          },
+          "values": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+                    }
+                  ],
+                  "examples": [
+                    "28"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Values"
+          },
+          "source_ref": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Source Ref"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "status",
+          "values",
+          "source_ref"
+        ],
+        "title": "MarketingPeriod"
+      },
       "MetricClaim": {
         "properties": {
           "metric_ref": {
@@ -3051,6 +4093,65 @@
           "blocks"
         ],
         "title": "MissingInformation"
+      },
+      "ObservationMetric": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "paid_quantity",
+              "payment_amount",
+              "ad_cost",
+              "ad_revenue",
+              "ad_clicks",
+              "ad_impressions",
+              "channel_views",
+              "channel_clicks",
+              "channel_reactions"
+            ],
+            "title": "Key"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,19}0*$)\\d{0,12}\\.\\d{0,6}0*$)"
+              }
+            ],
+            "title": "Previous",
+            "examples": [
+              "40"
+            ]
+          },
+          "recent": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,19}0*$)\\d{0,12}\\.\\d{0,6}0*$)"
+              }
+            ],
+            "title": "Recent",
+            "examples": [
+              "28"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "previous",
+          "recent"
+        ],
+        "title": "ObservationMetric"
       },
       "Observations": {
         "properties": {
@@ -3547,6 +4648,77 @@
           "observation_evidence"
         ],
         "title": "PastCase"
+      },
+      "PerformanceCreate": {
+        "properties": {
+          "before_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Before Start"
+          },
+          "before_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Before End"
+          },
+          "after_start": {
+            "type": "string",
+            "format": "date",
+            "title": "After Start"
+          },
+          "after_end": {
+            "type": "string",
+            "format": "date",
+            "title": "After End"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/ObservationMetric"
+            },
+            "type": "array",
+            "maxItems": 9,
+            "title": "Metrics"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "seller_reported"
+            ],
+            "title": "Source"
+          },
+          "evidence": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Evidence",
+            "default": ""
+          },
+          "concurrent_changes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Concurrent Changes"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 8,
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "before_start",
+          "before_end",
+          "after_start",
+          "after_end",
+          "source",
+          "idempotency_key"
+        ],
+        "title": "PerformanceCreate"
       },
       "Period": {
         "properties": {
@@ -4274,8 +5446,215 @@
         ],
         "title": "ReviewRequest"
       },
+      "SalesReportAnalysis-Input": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Comparison-Input"
+            },
+            "type": "object",
+            "title": "Metrics"
+          },
+          "weekly": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Weekly"
+          },
+          "interpretation": {
+            "type": "string",
+            "title": "Interpretation",
+            "default": "판매분석 집계의 결제 상품 수량·결제금액. 상품주문 원자료의 최초·잔여 수량과 별개."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "period_end",
+          "metrics"
+        ],
+        "title": "SalesReportAnalysis"
+      },
+      "SalesReportAnalysis-Output": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Comparison-Output"
+            },
+            "type": "object",
+            "title": "Metrics"
+          },
+          "weekly": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Weekly"
+          },
+          "interpretation": {
+            "type": "string",
+            "title": "Interpretation",
+            "default": "판매분석 집계의 결제 상품 수량·결제금액. 상품주문 원자료의 최초·잔여 수량과 별개."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "period_end",
+          "metrics"
+        ],
+        "title": "SalesReportAnalysis"
+      },
       "SellerConditions-Input": {
         "properties": {
+          "marketing_goal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marketing Goal"
+          },
+          "fulfillment_capacity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fulfillment Capacity"
+          },
+          "inventory_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inventory Status"
+          },
+          "available_actions": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available Actions"
+          },
+          "product_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Type"
+          },
+          "product_lifecycle_stage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Lifecycle Stage"
+          },
+          "margin_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin Level"
+          },
+          "ad_budget_flexibility": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ad Budget Flexibility"
+          },
+          "max_daily_orders": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Daily Orders"
+          },
+          "inventory_quantity": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inventory Quantity"
+          },
           "goal": {
             "anyOf": [
               {
@@ -4369,6 +5748,131 @@
       },
       "SellerConditions-Output": {
         "properties": {
+          "marketing_goal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marketing Goal"
+          },
+          "fulfillment_capacity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fulfillment Capacity"
+          },
+          "inventory_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inventory Status"
+          },
+          "available_actions": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available Actions"
+          },
+          "product_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Type"
+          },
+          "product_lifecycle_stage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Lifecycle Stage"
+          },
+          "margin_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin Level"
+          },
+          "ad_budget_flexibility": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ad Budget Flexibility"
+          },
+          "max_daily_orders": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Daily Orders"
+          },
+          "inventory_quantity": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inventory Quantity"
+          },
           "goal": {
             "anyOf": [
               {
@@ -4451,6 +5955,128 @@
         "additionalProperties": false,
         "type": "object",
         "title": "SellerConditions"
+      },
+      "Settings": {
+        "properties": {
+          "comparison_days": {
+            "type": "integer",
+            "maximum": 180.0,
+            "minimum": 7.0,
+            "title": "Comparison Days"
+          },
+          "short_days": {
+            "type": "integer",
+            "maximum": 28.0,
+            "minimum": 1.0,
+            "title": "Short Days"
+          },
+          "max_detail_chars": {
+            "type": "integer",
+            "maximum": 50000.0,
+            "minimum": 100.0,
+            "title": "Max Detail Chars"
+          },
+          "marketing_plan": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Marketing Plan"
+          },
+          "domain_rules": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Domain Rules"
+          },
+          "minimum_previous_quantity": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Minimum Previous Quantity"
+          },
+          "quantity_decline_percent": {
+            "type": "number",
+            "maximum": 0.0,
+            "minimum": -100.0,
+            "title": "Quantity Decline Percent"
+          },
+          "large_order_share_percent": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Large Order Share Percent"
+          },
+          "max_past_cases": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 0.0,
+            "title": "Max Past Cases"
+          },
+          "ranking_weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Ranking Weights"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "comparison_days",
+          "short_days",
+          "max_detail_chars",
+          "marketing_plan",
+          "domain_rules",
+          "minimum_previous_quantity",
+          "quantity_decline_percent",
+          "large_order_share_percent",
+          "max_past_cases",
+          "ranking_weights"
+        ],
+        "title": "Settings"
+      },
+      "SettingsRequest": {
+        "properties": {
+          "settings": {
+            "$ref": "#/components/schemas/Settings"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "author": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Author",
+            "default": "팀원"
+          },
+          "sample_request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContextRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "change_note": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Change Note",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "settings",
+          "expected_revision"
+        ],
+        "title": "SettingsRequest"
       },
       "Signal": {
         "properties": {
@@ -4577,6 +6203,43 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VerificationCreate": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "seller_confirmation",
+              "api_comparison"
+            ],
+            "title": "Method"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed",
+            "default": false
+          },
+          "evidence": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Evidence"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 8,
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "method",
+          "evidence",
+          "idempotency_key"
+        ],
+        "title": "VerificationCreate"
       },
       "WeeklyOrders-Input": {
         "properties": {

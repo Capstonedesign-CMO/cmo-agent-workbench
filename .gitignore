@@ -23,3 +23,18 @@ deploy/cloudflare/generated/
 deploy/cloudflare/public/
 .dev.vars
 .dev.vars.*
+
+# Local reports, build output and real-store material stay on this machine.
+/tmp/
+/output/
+/build/
+/config/harness-experiments/real-products-*.json
+/src/cmo_context/web/improvement-history.json
+/src/cmo_context/web/mvp/assets/p*.jpg
+/deploy/collector/ad-product-links.json
+*.pem
+*.key
+*.p12
+*.pfx
+id_ed25519*
+id_rsa*

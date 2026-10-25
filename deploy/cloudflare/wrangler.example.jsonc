@@ -1,0 +1,55 @@
+{
+  "name": "cmo-agent-workbench-api",
+  "main": "api.mjs",
+  "compatibility_date": "2026-10-05",
+  "workers_dev": false,
+  "preview_urls": false,
+  "placement": {
+    "region": "aws:ap-northeast-1"
+  },
+  "observability": {
+    "enabled": false
+  },
+  "assets": {
+    "directory": ".cloud-data",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cmo-workbench",
+      "database_id": "YOUR_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "CMO_LLM_PROVIDER": "openai",
+    "CMO_LLM_MODEL": "gpt-5-mini",
+    "CMO_PATTERN_BATCH_ENABLED": "true",
+    "CMO_VISUAL_BATCH_ENABLED": "true",
+    "CMO_VISUAL_MODEL": "gemini-3.1-flash-lite",
+    "CMO_PUBLIC_ORIGIN": "https://your-workbench.example",
+    "CMO_OPENAI_REASONING_EFFORT": "medium",
+    "CMO_AD_REASONING_EFFORT": "low",
+    "CMO_AD_REVIEW_PROVIDER": "openai",
+    "CMO_AD_REVIEW_MODEL": "gpt-5-mini",
+    "CMO_AD_REVIEW_REASONING_EFFORT": "low",
+    "CMO_PATTERN_PROVIDER": "gemini",
+    "CMO_PATTERN_MODEL": "gemini-3.5-flash-lite",
+    "CMO_PATTERN_FALLBACK_MODEL": "gemini-3.1-flash-lite",
+    "CMO_VISUAL_PROVIDER": "gemini",
+    "CMO_LLM_MAX_OUTPUT_TOKENS": "8192",
+    "CMO_PATTERN_MAX_OUTPUT_TOKENS": "4096",
+    "CMO_VISUAL_MAX_OUTPUT_TOKENS": "4096",
+    "CMO_REVIEW_REASONING_EFFORT": "low",
+    "CMO_REVIEW_MAX_OUTPUT_TOKENS": "4096",
+    "CMO_REVIEW_PROVIDER": "gemini",
+    "CMO_REVIEW_MODEL": "gemini-3.1-flash-lite"
+  },
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  }
+}

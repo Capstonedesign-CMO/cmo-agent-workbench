@@ -1,0 +1,14 @@
+[Unit]
+Description=Collect NAVER data and publish the CMO snapshot
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/root/cmo-context-api
+ExecStart=/root/cmo-context-api/.venv/bin/python deploy/collector/run.py refresh --recover-interrupted
+TimeoutStartSec=2h
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true

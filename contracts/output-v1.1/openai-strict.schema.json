@@ -193,6 +193,16 @@
         },
         "parameters": {
           "$ref": "#/$defs/ActionParameters"
+        },
+        "execution_plan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExecutionPlan"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -206,7 +216,8 @@
         "hypothesis_refs",
         "steps",
         "intended_outcome",
-        "parameters"
+        "parameters",
+        "execution_plan"
       ],
       "title": "DecisionProposal",
       "type": "object"
@@ -262,6 +273,128 @@
         "limitations"
       ],
       "title": "DecisionProposals",
+      "type": "object"
+    },
+    "ExecutionPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "change",
+            "check"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "target": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Target",
+          "type": "string"
+        },
+        "context_refs": {
+          "items": {
+            "examples": [
+              "/analysis/orders/initial_quantity"
+            ],
+            "pattern": "^(?:/(?:[^~/]|~0|~1)*)+$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Context Refs",
+          "type": "array"
+        },
+        "current_text_ref": {
+          "anyOf": [
+            {
+              "examples": [
+                "/analysis/orders/initial_quantity"
+              ],
+              "pattern": "^(?:/(?:[^~/]|~0|~1)*)+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Current Text Ref"
+        },
+        "current_text": {
+          "anyOf": [
+            {
+              "maxLength": 1500,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Current Text"
+        },
+        "replacement_text": {
+          "anyOf": [
+            {
+              "maxLength": 1500,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Replacement Text"
+        },
+        "checks_before_execution": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4,
+          "title": "Checks Before Execution",
+          "type": "array"
+        },
+        "completion_check": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Completion Check",
+          "type": "string"
+        },
+        "record_fields": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Record Fields",
+          "type": "array"
+        },
+        "follow_up_metric_refs": {
+          "items": {
+            "examples": [
+              "/analysis/orders/initial_quantity"
+            ],
+            "pattern": "^(?:/(?:[^~/]|~0|~1)*)+$",
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Follow Up Metric Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "mode",
+        "target",
+        "context_refs",
+        "current_text_ref",
+        "current_text",
+        "replacement_text",
+        "checks_before_execution",
+        "completion_check",
+        "record_fields",
+        "follow_up_metric_refs"
+      ],
+      "title": "ExecutionPlan",
       "type": "object"
     },
     "HoldResult": {

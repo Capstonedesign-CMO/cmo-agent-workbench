@@ -1,0 +1,44 @@
+{
+  "version": "improvement-history-example-1",
+  "updated_at": "미등록",
+  "scope": "합성 UI 예제. 실제 상품·호출·성과 기록 없음.",
+  "stages": [],
+  "comparisons": [
+    {
+      "id": "identity",
+      "label": "합성 예제",
+      "product": "예제 상품",
+      "result": "실험 기록 미등록",
+      "before": "비교할 실제 응답을 등록하기 전입니다.",
+      "after": "개선 후 실제 응답을 등록하기 전입니다.",
+      "why": "팀이 직접 확인한 실험 결과로 교체합니다.",
+      "scope": "실제 전후 비교나 품질 개선의 증거가 아닙니다.",
+      "refs": []
+    }
+  ],
+  "costs": [
+    {
+      "id": "demo",
+      "label": "합성 UI 예제 · 실제 호출 아님",
+      "scope": "0은 실제 측정값이 아닌 UI 예제입니다.",
+      "calls": [
+        {
+          "role": "초안 생성",
+          "model": "mock",
+          "status": "not_evaluated",
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0
+          }
+        }
+      ],
+      "totals": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    }
+  ],
+  "remaining": [
+    "실제 실험의 입력·평가 조건과 원기록을 확인해 등록합니다."
+  ]
+}

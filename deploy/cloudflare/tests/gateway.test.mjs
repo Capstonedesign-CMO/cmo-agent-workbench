@@ -13,6 +13,7 @@ const req = (path, options = {}) =>
   new Request("https://test.example" + path, options);
 test("private API and assets require session; missing secret fails closed", async () => {
   assert.equal((await gateway.fetch(req("/health"), env)).status, 401);
+  for(const path of ["/content/settings","/content/generations","/store/planning","/store/mappings","/collector/status","/collector/products","/collector/snapshots","/mvp/catalog","/mvp/records","/executions","/decisions","/performance-reviews/p/review","/workbench-assets/mvp/live.js"])assert.equal((await gateway.fetch(req(path),env)).status,401);
   assert.equal(
     (await gateway.fetch(req("/material-images/test.jpg"), env)).status,
     401,
@@ -56,6 +57,7 @@ test("login origin, signed cookie and API forwarding", async () => {
       .status,
     200,
   );
+  for (const path of ["/store/planning","/store/mappings","/harness/settings","/harness/tests"]) assert.equal((await gateway.fetch(req(path,{headers:{Cookie:cookie}}),env)).status,200);
   assert.equal(
     (
       await gateway.fetch(

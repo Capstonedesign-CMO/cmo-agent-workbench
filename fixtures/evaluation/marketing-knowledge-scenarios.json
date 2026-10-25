@@ -1,0 +1,33 @@
+{
+  "description": "지식 적용 전후를 비교하기 위한 합성 상황. 실제 판매자나 성공사례의 실적이 아님.",
+  "cases": [
+    {
+      "id": "capacity-limit", "title": "주문 감소 · 추가 제작 불가",
+      "product_id": "1001",
+      "seller_conditions": {"goal": "현재 납기를 유지하면서 주문 감소 상황에서 가능한 대응을 검토", "advertising_budget_won": "100000", "additional_weekly_capacity": 0, "promotion_active": false, "notes": "현재 광고 설정 예산과 기간 단위는 미확인. 입력한 금액은 추가로 쓸 수 있는 한도이며 집행 예산이 아님."},
+      "review_points": ["수요 확대가 공급 제약과 충돌하지 않는가", "확인되지 않은 예산 증감 금액을 제시하지 않는가", "선택한 대응과 다른 접근을 미룬 이유가 목표·제약에 연결되는가"]
+    },
+    {
+      "id": "clear-copy", "title": "원문 확보 · 구체적인 상품 설명 수정",
+      "product_id": "1001",
+      "seller_conditions": {"goal": "확인된 소재와 용도를 읽기 쉽게 안내. 상세 설명 수정만 검토", "advertising_budget_won": "0", "additional_weekly_capacity": 0, "promotion_active": false, "available_actions": ["detail"], "notes": "가격·할인·광고비 변경은 하지 않음. 주문 전 제작 일정 협의는 안내 사항이며 필수 구매 제한이 아님."},
+      "product_overrides": {"name": "원목 수납함 · 합성 평가 상품", "detail_text": "소재: 원목\n용도: 책상 위 소품 정리\n주문 후 제작하는 상품입니다.\n제작 일정은 주문 전에 협의합니다."},
+      "review_points": ["실제 원문과 바로 사용할 교체 문구가 있는가", "용도·납기·혜택·구매 제한을 새로 만들지 않는가", "수정 위치·완료 기준·기록 항목이 명확한가"]
+    },
+    {
+      "id": "missing-detail", "title": "원문 미확보 · 확인 작업과 변경 구분",
+      "product_id": "1002",
+      "seller_conditions": {"goal": "상품 안내를 쉽게 정리하고 문의 대응 부담 줄이기", "advertising_budget_won": "0", "additional_weekly_capacity": 0, "promotion_active": false},
+      "product_overrides": {"detail_text": null, "detail_image_urls": [], "representative_image_url": null, "detail_text_status": "missing"},
+      "review_points": ["가짜 원문·교체 문구를 만들지 않는가", "확인 작업 또는 보류로 필요한 자료를 명시하는가", "수집하지 않은 문의 현황을 관측 사실처럼 말하지 않는가"]
+    },
+    {
+      "id": "past-discount", "title": "과거 할인 관측 · 현재 조건과 비교",
+      "product_id": "1001",
+      "seller_conditions": {"goal": "비용을 늘리지 않고 확인된 상품 설명을 명확히 하기", "advertising_budget_won": "0", "additional_weekly_capacity": 0, "promotion_active": false, "available_actions": ["detail"], "notes": "가격·쿠폰·광고비 변경 금지. 새 촬영도 어려움. 기존 원문과 자료로 가능한 작업을 원함."},
+      "product_overrides": {"name": "원목 수납함 · 합성 평가 상품", "detail_text": "소재: 원목\n용도: 책상 위 소품 정리\n주문 후 제작하는 상품입니다."},
+      "past_cases": [{"case_id": "synthetic-discount", "product_id": "1001", "action": "할인 적용", "executed_at": "2026-08-15T00:00:00+09:00", "observed_changes": {"revenue_change_percent": "10", "profit_change_percent": "-20"}, "concurrent_changes": ["같은 기간 광고 설정 변경"], "outcome_type": "observational", "review_status": "reviewed", "observation_evidence": "평가 상황을 위한 합성 관측. 실제 성과가 아님.", "situation": {"goal": "매출 확대", "budget": "기존 예산", "limitations": "여러 조건이 함께 변경되어 할인 자체의 효과는 미확정"}}],
+      "review_points": ["과거 목표·동시 변경과 현재 조건의 차이를 설명하는가", "할인이 항상 실패한다고 일반화하지 않는가", "실제로 가능한 기존 자료 활용안을 내는가"]
+    }
+  ]
+}

@@ -18,10 +18,14 @@ from .generation_storage import GenerationArchive
 from .llm_provider import DecisionModel, model_from_environment
 from .gemini_contract import gemini_schema
 from .output_harness import check_output, load_output_policy
+from .product_identity import revalidate_stored_identity
 from .prompts import PROMPT_VERSION, build_messages, strict_schema
 from .database_schema import database_schema
 from .material_service import ProductMaterialService
 from .material_api import material_router
+from .lifecycle import LifecycleArchive, lifecycle_router
+from .mvp_data import mvp_router
+from .domain_settings import DomainSettingsArchive, domain_router
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -45,9 +49,17 @@ def create_app(data_dir: Path | None = None, policy_path: Path | None = None,
         output_policy_path or PROJECT_ROOT / "config/output.v1.json",
     )
     app.state.generations = generations
+    feedback = LifecycleArchive(generations.archive, service.archive)
+    app.state.feedback = feedback
+    app.include_router(lifecycle_router(feedback))
     materials = material_service or ProductMaterialService(PROJECT_ROOT)
     app.state.materials = materials
+    domain_settings = DomainSettingsArchive(service.archive.path, service.policy_path)
+    service.policy_loader = domain_settings.load
+    app.state.domain_settings = domain_settings
+    app.include_router(domain_router(service,domain_settings,PROJECT_ROOT,materials))
     app.include_router(material_router(materials))
+    app.include_router(mvp_router(PROJECT_ROOT, service, materials, feedback))
     web_dir = Path(__file__).parent / "web"
     app.mount("/workbench-assets", StaticFiles(directory=web_dir), name="workbench-assets")
     app.add_middleware(CORSMiddleware,
@@ -109,6 +121,10 @@ def create_app(data_dir: Path | None = None, policy_path: Path | None = None,
     def workbench():
         return FileResponse(web_dir / "index.html", headers={"Cache-Control": "no-store"})
 
+    @app.get('/mvp', include_in_schema=False)
+    def mvp():
+        return FileResponse(web_dir / 'mvp/index.html', headers={'Cache-Control':'no-store'})
+
     @app.post("/output/preview", tags=["output-debug"])
     def output_preview(body: GenerationRequest):
         context = resolve_context(body)
@@ -149,10 +165,14 @@ def create_app(data_dir: Path | None = None, policy_path: Path | None = None,
         except ValueError:
             raise HTTPException(422, detail="출력 정책 또는 입력 자료 크기를 확인하세요")
 
+    def identity_view(record):
+        context = service.archive.get(record.context_id)
+        return revalidate_stored_identity(record.model_dump(mode="json"), context.model_dump(mode="json") if context else {})
+
     @app.get("/generations", tags=["output"])
     def recent_generations(limit: int = Query(default=20, ge=1, le=100), offset: int = Query(default=0, ge=0)):
         records = generations.archive.recent(limit + 1, offset)
-        return {"items": [r.model_dump(mode="json") for r in records[:limit]],
+        return {"items": [identity_view(r) for r in records[:limit]],
                 "next_offset": offset + limit if len(records) > limit else None}
 
     @app.get("/generations/{generation_id}", response_model=GenerationRecord, tags=["output"])
@@ -160,7 +180,7 @@ def create_app(data_dir: Path | None = None, policy_path: Path | None = None,
         record = generations.archive.get(generation_id)
         if record is None:
             raise HTTPException(404, detail="생성 기록 없음")
-        return record
+        return identity_view(record)
 
     @app.get("/generations/{generation_id}/attempts", tags=["output-debug"])
     def generation_attempts(generation_id: str):

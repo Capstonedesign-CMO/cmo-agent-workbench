@@ -109,21 +109,21 @@ def test_database_schema_matches_active_tables_and_is_read_only(client):
     schema = client.get("/output/database-schema").json()
     assert schema["engine"] == "SQLite"
     tables = {t["table_id"]: t for d in schema["databases"] for t in d["tables"]}
-    assert set(tables) == {"input.contexts", "output.generations", "output.generation_attempts"}
+    assert set(tables) == {"input.contexts", "input.domain_policy_state", "input.domain_policy_versions", "output.generations", "output.generation_attempts", *("output."+t for t in ["decisions","executions","execution_verifications","performance_reviews","cases"])}
     assert all(t["row_count"] == 0 for t in tables.values())
     assert [c["name"] for c in tables["input.contexts"]["columns"]] == ["id", "body"]
     assert "product" in tables["input.contexts"]["json_fields"]
     assert "product" not in [c["name"] for c in tables["input.contexts"]["columns"]]
     assert tables["output.generations"]["foreign_keys"] == []
     assert tables["output.generation_attempts"]["foreign_keys"][0]["target_table"] == "generations"
-    assert [(r["parent_table"], r["child_table"], r["kind"]) for r in schema["relationships"]] == [
+    assert set((r["parent_table"], r["child_table"], r["kind"]) for r in schema["relationships"]) >= {
         ("input.contexts", "output.generations", "application_reference"),
         ("output.generations", "output.generation_attempts", "foreign_key"),
-    ]
+    }
     context = client.post("/products/1001/context", json=ANSWERS).json()
     client.post("/generations", json={"context_id": context["context_id"]})
     updated = client.get("/output/database-schema").json()
-    assert all(t["row_count"] == 1 for d in updated["databases"] for t in d["tables"])
+    assert all(t["row_count"] == (1 if t["name"] in {"contexts","generations","generation_attempts"} else 0) for d in updated["databases"] for t in d["tables"])
     again = client.get("/output/database-schema").json()
     assert updated["databases"] == again["databases"]
     assert client.get("/generations").json()["items"][0]["status"] == "completed"
@@ -136,7 +136,7 @@ def test_database_schema_reads_configured_files_and_attempt_fk_is_enforced(works
     with TestClient(app) as client:
         schema = client.get("/output/database-schema").json()
         assert schema["databases"][1]["file"] == custom_output.name
-        attempts = schema["databases"][1]["tables"][0]
+        attempts = next(t for t in schema["databases"][1]["tables"] if t["name"]=="generation_attempts")
         assert attempts["name"] == "generation_attempts"
         assert [(c["name"], c["primary_key_order"]) for c in attempts["columns"] if c["primary_key_order"]] == [
             ("generation_id", 1), ("attempt", 2)]
@@ -152,13 +152,14 @@ def test_service_schema_covers_choice_execution_content_and_feedback_without_mig
     assert response.status_code == 200
     schema = response.json()
     tables = {t['name']: t for t in schema['tables']}
-    assert len(tables) == len(schema['tables']) == 31
-    assert {t['name'] for t in tables.values() if t['status'] == 'implemented'} == {
-        'contexts', 'generations', 'generation_attempts'}
-    assert tables['proposals']['status'] == tables['context_cases']['status'] == 'embedded'
-    assert {f['name'] for f in tables['decisions']['fields']} >= {'choice', 'proposal_id', 'content_version_id'}
-    assert {f['name'] for f in tables['executions']['fields']} >= {'decision_id', 'state', 'executed_at'}
-    assert {f['name'] for f in tables['execution_verifications']['fields']} >= {'method', 'result'}
+    assert len(tables) == len(schema['tables']) == 37
+    # Blueprint describes Cloudflare service tables; reading it does not migrate local SQLite.
+    assert all(t['status'] == 'implemented' for t in tables.values())
+    assert {f['name'] for f in tables['proposals']['fields']} >= {'proposal_id', 'generation_id', 'local_proposal_id'}
+    assert {f['name'] for f in tables['context_cases']['fields']} >= {'context_id', 'case_id'}
+    assert {f['name'] for f in tables['decisions']['fields']} >= {'body', 'proposal_id', 'generation_id'}
+    assert {f['name'] for f in tables['executions']['fields']} >= {'decision_id', 'body', 'revision'}
+    assert {f['name'] for f in tables['execution_verifications']['fields']} >= {'body', 'execution_id'}
     edges = {(r['parent'], r['child']) for r in schema['relationships']}
     assert edges >= {('proposals', 'decisions'), ('decisions', 'executions'),
                      ('executions', 'execution_verifications'), ('executions', 'performance_reviews'),

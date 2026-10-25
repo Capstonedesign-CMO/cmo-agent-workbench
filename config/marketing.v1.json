@@ -1,0 +1,754 @@
+{
+  "sources": {
+    "revenue": "결제 매출",
+    "orders": "주문 건수",
+    "units_sold": "판매 수량",
+    "canceled_orders": "취소 주문수",
+    "completed_orders": "완료 주문수",
+    "refunded_orders": "반품·환불 주문수",
+    "product_views": "상품 조회수",
+    "visitors": "기간 순 방문자수",
+    "buyers": "기간 구매자수",
+    "product_visits": "상품 방문 횟수",
+    "add_to_cart": "장바구니 추가수",
+    "ad_spend": "광고비",
+    "impressions": "광고 노출",
+    "clicks": "광고 클릭",
+    "ad_conversions": "광고 구매 전환",
+    "ad_revenue": "광고 집계 매출",
+    "cogs": "판매 상품 원가 합계",
+    "variable_costs": "주요 변동비 합계",
+    "ad_profit": "광고 기여이익"
+  },
+  "defaults": {
+    "schema_version": 1,
+    "rounding_digits": 6,
+    "revenue_basis": "initial",
+    "quantity_basis": "initial",
+    "order_basis": "product_order",
+    "trend_threshold_percent": 5,
+    "trend_minimum_days": 3,
+    "metrics": {
+      "revenue": {
+        "group": "sales",
+        "label": "매출액",
+        "unit": "원",
+        "enabled": true,
+        "operation": "total",
+        "numerator": "revenue",
+        "denominator": null,
+        "subtract": [],
+        "multiplier": 1,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "orders": {
+        "group": "sales",
+        "label": "주문수",
+        "unit": "건",
+        "enabled": true,
+        "operation": "total",
+        "numerator": "orders",
+        "denominator": null,
+        "subtract": [],
+        "multiplier": 1,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 5,
+        "weight": 0
+      },
+      "units_sold": {
+        "group": "sales",
+        "label": "판매수량",
+        "unit": "개",
+        "enabled": true,
+        "operation": "total",
+        "numerator": "units_sold",
+        "denominator": null,
+        "subtract": [],
+        "multiplier": 1,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 5,
+        "weight": 0
+      },
+      "aov": {
+        "group": "sales",
+        "label": "객단가 (AOV)",
+        "unit": "원/건",
+        "enabled": true,
+        "operation": "ratio",
+        "numerator": "revenue",
+        "denominator": "orders",
+        "subtract": [],
+        "multiplier": 1,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "cancel_rate": {
+        "group": "sales",
+        "label": "취소율",
+        "unit": "%",
+        "enabled": true,
+        "operation": "ratio",
+        "numerator": "canceled_orders",
+        "denominator": "orders",
+        "subtract": [],
+        "multiplier": 100,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "refund_rate": {
+        "group": "sales",
+        "label": "반품·환불률",
+        "unit": "%",
+        "enabled": true,
+        "operation": "ratio",
+        "numerator": "refunded_orders",
+        "denominator": "completed_orders",
+        "subtract": [],
+        "multiplier": 100,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "product_views": {
+        "group": "traffic",
+        "label": "상품 조회수",
+        "unit": "회",
+        "enabled": true,
+        "operation": "total",
+        "numerator": "product_views",
+        "denominator": null,
+        "subtract": [],
+        "multiplier": 1,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "visitors": {
+        "group": "traffic",
+        "label": "순 방문자수",
+        "unit": "명",
+        "enabled": true,
+        "operation": "total",
+        "numerator": "visitors",
+        "denominator": null,
+        "subtract": [],
+        "multiplier": 1,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "buyers": {
+        "group": "traffic",
+        "label": "구매자수",
+        "unit": "명",
+        "enabled": true,
+        "operation": "total",
+        "numerator": "buyers",
+        "denominator": null,
+        "subtract": [],
+        "multiplier": 1,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "purchase_cvr": {
+        "group": "traffic",
+        "label": "구매 전환율",
+        "unit": "%",
+        "enabled": true,
+        "operation": "ratio",
+        "numerator": "buyers",
+        "denominator": "visitors",
+        "subtract": [],
+        "multiplier": 100,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "add_to_cart": {
+        "group": "traffic",
+        "label": "장바구니 추가수",
+        "unit": "회",
+        "enabled": true,
+        "operation": "total",
+        "numerator": "add_to_cart",
+        "denominator": null,
+        "subtract": [],
+        "multiplier": 1,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "cart_rate": {
+        "group": "traffic",
+        "label": "장바구니 전환율",
+        "unit": "%",
+        "enabled": true,
+        "operation": "ratio",
+        "numerator": "add_to_cart",
+        "denominator": "product_visits",
+        "subtract": [],
+        "multiplier": 100,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "ad_spend": {
+        "group": "ads",
+        "label": "광고비",
+        "unit": "원",
+        "enabled": true,
+        "operation": "total",
+        "numerator": "ad_spend",
+        "denominator": null,
+        "subtract": [],
+        "multiplier": 1,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "impressions": {
+        "group": "ads",
+        "label": "광고 노출수",
+        "unit": "회",
+        "enabled": true,
+        "operation": "total",
+        "numerator": "impressions",
+        "denominator": null,
+        "subtract": [],
+        "multiplier": 1,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "clicks": {
+        "group": "ads",
+        "label": "광고 클릭수",
+        "unit": "회",
+        "enabled": true,
+        "operation": "total",
+        "numerator": "clicks",
+        "denominator": null,
+        "subtract": [],
+        "multiplier": 1,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "ctr": {
+        "group": "ads",
+        "label": "클릭률 (CTR)",
+        "unit": "%",
+        "enabled": true,
+        "operation": "ratio",
+        "numerator": "clicks",
+        "denominator": "impressions",
+        "subtract": [],
+        "multiplier": 100,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "cpc": {
+        "group": "ads",
+        "label": "클릭당 비용 (CPC)",
+        "unit": "원/클릭",
+        "enabled": true,
+        "operation": "ratio",
+        "numerator": "ad_spend",
+        "denominator": "clicks",
+        "subtract": [],
+        "multiplier": 1,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "ad_conversions": {
+        "group": "ads",
+        "label": "광고 구매 전환수",
+        "unit": "건",
+        "enabled": true,
+        "operation": "total",
+        "numerator": "ad_conversions",
+        "denominator": null,
+        "subtract": [],
+        "multiplier": 1,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "ad_cvr": {
+        "group": "ads",
+        "label": "광고 구매 전환율",
+        "unit": "%",
+        "enabled": true,
+        "operation": "ratio",
+        "numerator": "ad_conversions",
+        "denominator": "clicks",
+        "subtract": [],
+        "multiplier": 100,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "cpa": {
+        "group": "ads",
+        "label": "전환당 비용 (CPA)",
+        "unit": "원/전환",
+        "enabled": true,
+        "operation": "ratio",
+        "numerator": "ad_spend",
+        "denominator": "ad_conversions",
+        "subtract": [],
+        "multiplier": 1,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "ad_revenue": {
+        "group": "ads",
+        "label": "광고 집계 매출",
+        "unit": "원",
+        "enabled": true,
+        "operation": "total",
+        "numerator": "ad_revenue",
+        "denominator": null,
+        "subtract": [],
+        "multiplier": 1,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "roas": {
+        "group": "ads",
+        "label": "광고 비용 대비 발생한 매출액",
+        "unit": "%",
+        "enabled": true,
+        "operation": "ratio",
+        "numerator": "ad_revenue",
+        "denominator": "ad_spend",
+        "subtract": [],
+        "multiplier": 100,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "gross_profit": {
+        "group": "profit",
+        "label": "매출총이익",
+        "unit": "원",
+        "enabled": false,
+        "operation": "difference",
+        "numerator": "revenue",
+        "denominator": null,
+        "subtract": [
+          "cogs"
+        ],
+        "multiplier": 1,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "gross_margin": {
+        "group": "profit",
+        "label": "매출총이익률",
+        "unit": "%",
+        "enabled": false,
+        "operation": "ratio",
+        "numerator": "gross_profit",
+        "denominator": "revenue",
+        "subtract": [],
+        "multiplier": 100,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "contribution_profit": {
+        "group": "profit",
+        "label": "공헌이익",
+        "unit": "원",
+        "enabled": false,
+        "operation": "difference",
+        "numerator": "revenue",
+        "denominator": null,
+        "subtract": [
+          "cogs",
+          "ad_spend",
+          "variable_costs"
+        ],
+        "multiplier": 1,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      },
+      "poas": {
+        "group": "profit",
+        "label": "광고이익률 (POAS)",
+        "unit": "%",
+        "enabled": false,
+        "operation": "ratio",
+        "numerator": "ad_profit",
+        "denominator": "ad_spend",
+        "subtract": [],
+        "multiplier": 100,
+        "decline_percent": -20,
+        "rise_percent": 20,
+        "minimum_baseline": 0,
+        "weight": 0
+      }
+    },
+    "questions": {
+      "marketing_goal": {
+        "label": "마케팅 목표",
+        "type": "select",
+        "enabled": true,
+        "required": true,
+        "on_signals": [],
+        "reason": "제안이 판매자의 목적·운영 조건과 맞는지 확인",
+        "options": [
+          {
+            "value": "revenue",
+            "label": "매출 극대화"
+          },
+          {
+            "value": "profit",
+            "label": "이익 극대화"
+          },
+          {
+            "value": "new_customers",
+            "label": "신규 고객 확보"
+          },
+          {
+            "value": "ad_efficiency",
+            "label": "광고 효율 개선"
+          },
+          {
+            "value": "inventory_clearance",
+            "label": "재고 빠르게 소진"
+          },
+          {
+            "value": "new_product",
+            "label": "신상품 초기 판매 확대"
+          },
+          {
+            "value": "awareness",
+            "label": "브랜드·상품 인지도 확대"
+          }
+        ],
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "fulfillment_capacity": {
+        "label": "판매·생산 여력",
+        "type": "select",
+        "enabled": true,
+        "required": false,
+        "on_signals": [],
+        "reason": "제안이 판매자의 목적·운영 조건과 맞는지 확인",
+        "options": [
+          {
+            "value": "enough",
+            "label": "주문 증가에 충분히 대응 가능"
+          },
+          {
+            "value": "some",
+            "label": "어느 정도 증가까지 가능"
+          },
+          {
+            "value": "at_limit",
+            "label": "현재 생산·출고량이 거의 한계"
+          },
+          {
+            "value": "made_to_order",
+            "label": "주문제작 상품"
+          },
+          {
+            "value": "unknown",
+            "label": "잘 모르겠음"
+          }
+        ],
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "inventory_status": {
+        "label": "재고 상태",
+        "type": "select",
+        "enabled": true,
+        "required": false,
+        "on_signals": [],
+        "reason": "제안이 판매자의 목적·운영 조건과 맞는지 확인",
+        "options": [
+          {
+            "value": "sufficient",
+            "label": "재고 충분"
+          },
+          {
+            "value": "adequate",
+            "label": "적정 수준"
+          },
+          {
+            "value": "low",
+            "label": "재고 부족"
+          },
+          {
+            "value": "nearly_out",
+            "label": "품절 임박"
+          },
+          {
+            "value": "overstock",
+            "label": "과잉 재고"
+          },
+          {
+            "value": "clearance",
+            "label": "소진이 필요한 재고"
+          },
+          {
+            "value": "not_applicable",
+            "label": "재고 개념 없음"
+          }
+        ],
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "available_actions": {
+        "label": "실행 가능한 변경",
+        "type": "multiselect",
+        "enabled": true,
+        "required": false,
+        "on_signals": [],
+        "reason": "제안이 판매자의 목적·운영 조건과 맞는지 확인",
+        "options": [
+          {
+            "value": "price",
+            "label": "가격 조정"
+          },
+          {
+            "value": "discount",
+            "label": "쿠폰·할인"
+          },
+          {
+            "value": "ad_increase",
+            "label": "광고비 증액"
+          },
+          {
+            "value": "ad_decrease",
+            "label": "광고비 감액"
+          },
+          {
+            "value": "detail",
+            "label": "상세페이지 수정"
+          },
+          {
+            "value": "title_thumbnail",
+            "label": "상품명·썸네일 수정"
+          }
+        ],
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "product_type": {
+        "label": "상품 판매 형태",
+        "type": "select",
+        "enabled": true,
+        "required": false,
+        "on_signals": [],
+        "reason": "제안이 판매자의 목적·운영 조건과 맞는지 확인",
+        "options": [
+          {
+            "value": "inventory",
+            "label": "일반 재고형"
+          },
+          {
+            "value": "made_to_order",
+            "label": "주문제작"
+          },
+          {
+            "value": "preorder",
+            "label": "예약판매"
+          },
+          {
+            "value": "seasonal",
+            "label": "시즌·기간 한정"
+          },
+          {
+            "value": "fresh",
+            "label": "신선·유통기한 상품"
+          },
+          {
+            "value": "digital",
+            "label": "디지털·서비스"
+          },
+          {
+            "value": "other",
+            "label": "기타"
+          }
+        ],
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "product_lifecycle_stage": {
+        "label": "상품의 현재 단계",
+        "type": "select",
+        "enabled": true,
+        "required": false,
+        "on_signals": [],
+        "reason": "제안이 판매자의 목적·운영 조건과 맞는지 확인",
+        "options": [
+          {
+            "value": "new",
+            "label": "신상품"
+          },
+          {
+            "value": "growing",
+            "label": "성장 중"
+          },
+          {
+            "value": "stable",
+            "label": "안정적으로 판매 중"
+          },
+          {
+            "value": "declining",
+            "label": "판매 감소 중"
+          },
+          {
+            "value": "season_end",
+            "label": "시즌 종료 예정"
+          },
+          {
+            "value": "sales_end",
+            "label": "판매 종료 예정"
+          }
+        ],
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "margin_level": {
+        "label": "이익·마진 수준",
+        "type": "select",
+        "enabled": true,
+        "required": false,
+        "on_signals": [],
+        "reason": "제안이 판매자의 목적·운영 조건과 맞는지 확인",
+        "options": [
+          {
+            "value": "low",
+            "label": "낮음"
+          },
+          {
+            "value": "normal",
+            "label": "보통"
+          },
+          {
+            "value": "high",
+            "label": "높음"
+          },
+          {
+            "value": "unknown",
+            "label": "모름"
+          },
+          {
+            "value": "under_10",
+            "label": "10% 미만"
+          },
+          {
+            "value": "10_20",
+            "label": "10~20%"
+          },
+          {
+            "value": "20_30",
+            "label": "20~30%"
+          },
+          {
+            "value": "30_50",
+            "label": "30~50%"
+          },
+          {
+            "value": "over_50",
+            "label": "50% 이상"
+          }
+        ],
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "ad_budget_flexibility": {
+        "label": "광고 예산 조정 여력",
+        "type": "select",
+        "enabled": true,
+        "required": false,
+        "on_signals": [],
+        "reason": "제안이 판매자의 목적·운영 조건과 맞는지 확인",
+        "options": [
+          {
+            "value": "large",
+            "label": "적극적으로 확대 가능"
+          },
+          {
+            "value": "small",
+            "label": "소폭 조정 가능"
+          },
+          {
+            "value": "maintain",
+            "label": "현재 수준 유지"
+          },
+          {
+            "value": "none",
+            "label": "추가 광고비 사용 불가"
+          }
+        ],
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "max_daily_orders": {
+        "label": "하루 최대 처리 주문량",
+        "type": "number",
+        "enabled": true,
+        "required": false,
+        "on_signals": [],
+        "reason": "제안이 판매자의 목적·운영 조건과 맞는지 확인",
+        "options": [],
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "inventory_quantity": {
+        "label": "실제 재고 수량",
+        "type": "number",
+        "enabled": true,
+        "required": false,
+        "on_signals": [],
+        "reason": "제안이 판매자의 목적·운영 조건과 맞는지 확인",
+        "options": [],
+        "minimum": 0,
+        "maximum": 1000000
+      }
+    }
+  }
+}

@@ -1,17 +1,17 @@
 {
   "schema_version": "1.1.0",
-  "generation_id": "gen_0bca1836abf44431ae2a7442fac6e38d",
-  "context_id": "ctx_6b518f32429c0ddf651d428b",
+  "generation_id": "gen_fd292b7b548c4a61bf675a0bf17ae63e",
+  "context_id": "ctx_f0ddd73f5bb442ace895bfbe",
   "store_id": "demo-store",
   "product_id": "1001",
   "status": "completed",
   "provider": "mock",
   "model": "fixture-decision-v1",
-  "prompt_version": "decision-0.1.0",
-  "output_policy_version": "output-draft-0.1.0",
-  "output_policy_digest": "cfdd5742d84546dd74a53e325c77eb3eebb8bf0c5af37a4dfbccaacf26722302",
-  "created_at": "2026-10-04T06:12:28.522090Z",
-  "updated_at": "2026-10-04T06:12:28.527103Z",
+  "prompt_version": "decision-0.2.1",
+  "output_policy_version": "output-draft-0.2.0",
+  "output_policy_digest": "2d5f62e7768ef7fc8b7affd98058ed7a4643b40e300f09d16987d209d1a96441",
+  "created_at": "2026-10-06T12:11:43.996705Z",
+  "updated_at": "2026-10-06T12:11:44.010240Z",
   "result": {
     "type": "proposals",
     "observations": [
@@ -77,6 +77,31 @@
         "parameters": {
           "budget_change_won": null,
           "price_won": null
+        },
+        "execution_plan": {
+          "mode": "check",
+          "target": "스마트스토어 상품 상세 설명의 주문 제작·배송 안내",
+          "context_refs": [
+            "/analysis/orders/initial_quantity",
+            "/seller_conditions/goal"
+          ],
+          "current_text_ref": null,
+          "current_text": null,
+          "replacement_text": null,
+          "checks_before_execution": [
+            "상세 설명에서 주문 제작·배송 안내 문구를 찾아 실제 제작 방식과 대조합니다.",
+            "현재 납기를 판매자에게 확인하고, 안내와 다르면 원문과 확인한 납기를 기록한 뒤 수정안을 요청합니다."
+          ],
+          "completion_check": "현재 안내 원문과 실제 제작 방식·납기가 기록되고, 일치 여부가 확인되어야 합니다.",
+          "record_fields": [
+            "확인 날짜",
+            "현재 안내 또는 설정",
+            "확인된 운영 조건",
+            "함께 바뀐 조건"
+          ],
+          "follow_up_metric_refs": [
+            "/analysis/orders/initial_quantity"
+          ]
         }
       }
     ],
@@ -94,6 +119,6 @@
     "output_tokens": null,
     "cached_input_tokens": null
   },
-  "latency_ms": 4,
+  "latency_ms": 12,
   "error_code": null
 }

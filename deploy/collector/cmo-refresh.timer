@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh CMO data daily at 06:30 Korea time
+
+[Timer]
+OnCalendar=*-*-* 06:30:00 Asia/Seoul
+Persistent=true
+AccuracySec=1min
+Unit=cmo-refresh.service
+
+[Install]
+WantedBy=timers.target

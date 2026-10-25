@@ -11,6 +11,7 @@ from .models import Context
 from .output_harness import check_output, load_output_policy
 from .prompts import PROMPT_VERSION, build_messages, strict_schema
 from .gemini_contract import gemini_schema
+from .quality_review import quality_review
 
 
 class GenerationService:
@@ -70,6 +71,16 @@ class GenerationService:
             attempt["usage"] = reply.usage.model_dump(mode="json")
             usages.append(reply.usage)
             body, validation = check_output(reply.text, context, policy)
+            if validation.status == "passed":
+                review, review_usages = quality_review(self.model, context, body.result, policy.quality_review, policy.interpretation_mode)
+                attempt["quality_review"] = review
+                usages.extend(review_usages)
+                if review["issues"]:
+                    from .decision_contract import OutputIssue
+                    validation.status = "failed"
+                    validation.issues.extend(OutputIssue.model_validate(i) for i in review["issues"])
+            else:
+                attempt["quality_review"] = {"status": "not_evaluated", "reason": "코드 검사 실패"}
             attempt["validation"] = validation.model_dump(mode="json")
             attempt["status"] = validation.status
             self.archive.save_attempt(record.generation_id, number, attempt)

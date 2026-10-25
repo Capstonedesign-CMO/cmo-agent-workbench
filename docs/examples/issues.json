@@ -22,9 +22,54 @@
           "evidence_refs": [
             "E_ADS_1001"
           ]
+        },
+        {
+          "code": "MARKETING_AD_CONVERSIONS_DOWN",
+          "kind": "observed_change",
+          "metric_ref": "/analysis/marketing/metrics/ad_conversions/short",
+          "evidence_refs": [
+            "E_ORDERS_1001",
+            "E_ADS_1001"
+          ]
+        },
+        {
+          "code": "MARKETING_AD_CVR_DOWN",
+          "kind": "observed_change",
+          "metric_ref": "/analysis/marketing/metrics/ad_cvr/short",
+          "evidence_refs": [
+            "E_ORDERS_1001",
+            "E_ADS_1001"
+          ]
+        },
+        {
+          "code": "MARKETING_CPA_UP",
+          "kind": "observed_change",
+          "metric_ref": "/analysis/marketing/metrics/cpa/short",
+          "evidence_refs": [
+            "E_ORDERS_1001",
+            "E_ADS_1001"
+          ]
+        },
+        {
+          "code": "MARKETING_AD_REVENUE_DOWN",
+          "kind": "observed_change",
+          "metric_ref": "/analysis/marketing/metrics/ad_revenue/short",
+          "evidence_refs": [
+            "E_ORDERS_1001",
+            "E_ADS_1001"
+          ]
+        },
+        {
+          "code": "MARKETING_ROAS_DOWN",
+          "kind": "observed_change",
+          "metric_ref": "/analysis/marketing/metrics/roas/short",
+          "evidence_refs": [
+            "E_ORDERS_1001",
+            "E_ADS_1001"
+          ]
         }
       ],
-      "context_id": "ctx_617c5ad7b105456e7ee36e61"
+      "context_id": "ctx_6ec5d21541fe7af0a6d82cbe"
     },
     {
       "product_id": "1003",
@@ -56,7 +101,7 @@
           ]
         }
       ],
-      "context_id": "ctx_2f6090cdc83e33ed35fd9f0a"
+      "context_id": "ctx_15fe4a727c42e24c81c27e75"
     },
     {
       "product_id": "1004",
@@ -86,9 +131,18 @@
           "evidence_refs": [
             "E_ADS_1004"
           ]
+        },
+        {
+          "code": "MARKETING_REVENUE_DOWN",
+          "kind": "observed_change",
+          "metric_ref": "/analysis/marketing/metrics/revenue/short",
+          "evidence_refs": [
+            "E_ORDERS_1004",
+            "E_ADS_1004"
+          ]
         }
       ],
-      "context_id": "ctx_a738cb481e276902233ed957"
+      "context_id": "ctx_9e608ff9e3a501c6bdd6a7a3"
     }
   ]
 }

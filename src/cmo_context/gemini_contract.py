@@ -7,14 +7,18 @@ DEFAULT_GEMINI_MODEL = 'gemini-3.1-flash-lite'
 def gemini_schema() -> dict:
     source = strict_schema()
     definitions = source.get('$defs', {})
-    # Provider schema stays compact; all limits and extra fields are checked by the output harness.
+    # Bound follow-up metrics directly. Expanding every nested list bound in this
+    # union exceeds Gemini's structured-output complexity; other bounds remain
+    # described to the model and enforced by the independent output harness.
     allowed = {'type', 'description', 'enum', 'properties', 'required', 'items', 'anyOf', 'format'}
 
-    def convert(node):
+    def convert(node, field=None):
         if '$ref' in node:
             name = node['$ref'].removeprefix('#/$defs/')
             return convert(definitions[name])
         result = {key: value for key, value in node.items() if key in allowed}
+        if field == 'follow_up_metric_refs':
+            result.update({key: node[key] for key in ('minItems', 'maxItems') if key in node})
         hints = []
         if 'pattern' in node: hints.append('문자열 형식: ' + node['pattern'])
         for key, label in [('minItems', '최소 항목 수'), ('maxItems', '최대 항목 수'), ('minLength', '최소 글자 수'), ('maxLength', '최대 글자 수')]:
@@ -23,7 +27,7 @@ def gemini_schema() -> dict:
         if 'const' in node:
             result['enum'] = [node['const']]
         if 'properties' in result:
-            result['properties'] = {key: convert(value) for key, value in result['properties'].items()}
+            result['properties'] = {key: convert(value, key) for key, value in result['properties'].items()}
         for key in ('items', 'additionalProperties'):
             if isinstance(result.get(key), dict): result[key] = convert(result[key])
         if 'anyOf' in result:
@@ -42,7 +46,7 @@ def gemini_schema() -> dict:
     return convert(source)
 
 
-def gemini_request(messages: list[dict[str, str]], max_output_tokens: int = 4096) -> dict:
+def gemini_request(messages: list[dict[str, str]], max_output_tokens: int = 4096, *, schema: dict | None = None) -> dict:
     systems = [message['content'] for message in messages if message['role'] == 'system']
     contents = []
     for message in messages:
@@ -53,4 +57,4 @@ def gemini_request(messages: list[dict[str, str]], max_output_tokens: int = 4096
     return {'systemInstruction': {'parts': [{'text': '\n\n'.join(systems)}]},
             'contents': contents, 'generationConfig': {
                 'maxOutputTokens': max_output_tokens,
-                'responseFormat': {'text': {'mimeType': 'APPLICATION_JSON', 'schema': gemini_schema()}}}}
+                'responseFormat': {'text': {'mimeType': 'APPLICATION_JSON', 'schema': schema or gemini_schema()}}}}

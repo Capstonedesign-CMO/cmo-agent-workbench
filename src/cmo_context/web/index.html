@@ -7,19 +7,58 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233478f6'/%3E%3Cpath d='M22 10a9 9 0 1 0 0 12' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/workbench-assets/workbench.css">
   <script src="/workbench-assets/service-erd.js" defer></script>
+  <script src="/workbench-assets/service-data.js" defer></script>
   <script src="/workbench-assets/browser-ocr.js" defer></script>
   <script src="/workbench-assets/materials.js" defer></script>
+  <script src="/workbench-assets/development-checklist.js" defer></script>
+  <script src="/workbench-assets/domain-questions.js" defer></script>
+  <script src="/workbench-assets/domain-settings.js" defer></script>
+  <script src="/workbench-assets/harness-map.js" defer></script>
+  <script src="/workbench-assets/harness-settings.js" defer></script>
+  <link rel="stylesheet" href="/workbench-assets/harness-map.css">
+  <script src="/workbench-assets/store-planning.js" defer></script>
+  <link rel="stylesheet" href="/workbench-assets/store-planning.css">
+  <script defer src="/workbench-assets/execution-plan.js"></script>
+  <link rel="stylesheet" href="/workbench-assets/product-patterns.css">
+  <script src="/workbench-assets/product-patterns.js" defer></script>
+  <script src="/workbench-assets/customers.js" defer></script>
+  <link rel="stylesheet" href="/workbench-assets/customers.css">
+  <link rel="stylesheet" href="/workbench-assets/content-workbench.css">
+  <link rel="stylesheet" href="/workbench-assets/workbench-layout.css">
+  <script src="/workbench-assets/content-workbench.js" defer></script>
+  <link rel="stylesheet" href="/workbench-assets/improvement-history.css">
+  <script src="/workbench-assets/improvement-history.js" defer></script>
+  <script src="/workbench-assets/api-response.js" defer></script>
   <script src="/workbench-assets/workbench.js" defer></script>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="/workbench">CMO<span class="brand-divider"></span><span class="brand-sub">Output Workbench</span></a>
-    <div class="top-actions"><span id="connection" class="connection">연결 확인 중</span><a href="/docs" target="_blank" rel="noopener">Swagger ↗</a></div>
+    <div class="top-actions"><span id="connection" class="connection">연결 확인 중</span><a href="/mvp" class="nav-mvp-link">서비스 MVP ↗</a><a href="/docs" target="_blank" rel="noopener">Swagger ↗</a></div>
   </header>
   <div class="app-layout">
+    <nav class="primary-nav" aria-label="워크벤치 메뉴">
+      <div class="nav-group"><div class="nav-group-title">생성 · 검증</div>
+        <button type="button" id="nav-workbench" aria-pressed="true">의사결정 검증</button>
+        <button type="button" id="nav-content" aria-pressed="false">콘텐츠 생성·검토</button>
+        <button type="button" id="nav-harness" aria-pressed="false">하네스 맵·실험</button>
+      </div>
+      <div class="nav-group"><div class="nav-group-title">데이터 분석</div>
+        <button type="button" id="nav-store" aria-pressed="false">가게 상태·광고 연결</button>
+        <button type="button" id="nav-patterns" aria-pressed="false">상품 패턴</button>
+        <button type="button" id="nav-customers" aria-pressed="false">고객 구매 이력</button>
+      </div>
+      <div class="nav-group"><div class="nav-group-title">개발 관리</div>
+        <button type="button" id="nav-domain" aria-pressed="false">도메인 기준</button>
+        <button type="button" id="nav-improvement" aria-pressed="false">개선 기록</button>
+        <button type="button" id="nav-checklist" aria-pressed="false">개발 체크리스트</button>
+      </div>
+      <div class="nav-footer">CMO 개발 워크벤치<br><span>입력부터 결과 저장까지</span></div>
+    </nav>
     <aside class="sidebar" aria-label="입력 설정 및 실행 기록">
       <div class="side-title"><span>입력 설정</span><span class="small-label">CONTEXT</span></div>
       <div class="source-switch" role="group" aria-label="입력 출처">
+        <button type="button" id="source-capture" aria-pressed="false" hidden>실제 API</button>
         <button type="button" id="source-demo" class="selected" aria-pressed="true">목 상품</button>
         <button type="button" id="source-json" aria-pressed="false">외부 JSON</button>
       </div>
@@ -28,9 +67,13 @@
           <label for="product">상품</label><select id="product" name="product"><option>불러오는 중</option></select>
           <label for="preset">판매자 조건</label><select id="preset"><option value="limited">납기 유지 · 추가 공급 어려움</option><option value="growth">주문 회복 · 추가 공급 가능</option><option value="unknown">조건 미확인</option></select>
           <label for="goal">목표</label><input id="goal" type="text" value="납기 유지" placeholder="미확인 시 비워 두기">
+          <details class="input-options"><summary>예산·공급·운영 메모</summary>
           <div class="field-pair"><div><label for="budget">추가 광고 예산 <span>원</span></label><input id="budget" type="number" min="0" step="1" value="100000" placeholder="미확인"></div><div><label for="capacity">주당 추가 공급 <span>개</span></label><input id="capacity" type="number" min="0" step="1" value="0" placeholder="미확인"></div></div>
           <div class="field-pair"><div><label for="lead-time">제작·공급 납기 <span>일</span></label><input id="lead-time" type="number" min="0" step="1" placeholder="미확인"></div><div><label for="promotion">현재 행사</label><select id="promotion"><option value="false">없음</option><option value="true">진행 중</option><option value="">미확인</option></select></div></div>
           <label for="notes">운영 메모</label><textarea id="notes" rows="2" placeholder="필요한 운영 조건"></textarea>
+          </details>
+          <details><summary>팀원 기준의 운영 질문</summary><div id="domain-answer-fields"></div></details>
+          <details><summary>추가 집계 자료 입력</summary><p class="input-note">입력 담당자의 일별·기간별 자료. API 직접 수집값과 구분.</p><textarea id="marketing-data-input" rows="5" class="code-input" placeholder="MarketingData JSON · 미입력 가능"></textarea></details>
           <div class="input-note">빈 값은 미확인, 0은 확인된 값으로 전달.</div>
         </div>
         <div id="json-fields" hidden>
@@ -44,9 +87,10 @@
       <div class="side-title"><span>실행 기록</span><button id="refresh-history" class="text-button" type="button">새로고침</button></div>
       <div id="history-list" class="history-list"><p class="muted">기록을 불러오는 중</p></div>
       <button id="history-more" class="text-button more-button" type="button" hidden>이전 기록 더 보기</button>
-      <div class="side-footer">입력 API · 출력 하네스 · SQLite<br><span>실행·성과 기록은 아직 연결 전</span></div>
+      <div class="side-footer">입력 API · 출력 하네스 · SQLite<br><span>선택·실행·관측 결과·사례 저장</span></div>
     </aside>
     <main>
+      <div id="workbench-page">
       <section class="workspace-header">
         <div><div class="eyebrow">출력부 개발 · 검증</div><h1 id="workspace-title">상품별 대응 제안</h1><p id="workspace-description">입력과 각 처리 단계의 실제 값을 확인합니다.</p></div>
         <div class="run-actions"><button type="button" class="button secondary" id="export-trace" disabled>기록 내보내기</button><button type="button" class="button primary" id="run-button" disabled><span class="play-icon">▶</span> 생성 실행</button></div>
@@ -87,12 +131,29 @@
       <section class="panel" id="panel-storage" role="tabpanel" aria-labelledby="tab-storage" hidden><div id="storage-content"></div></section>
       </div>
       <section id="database-view" class="panel database-panel" aria-label="서비스 데이터베이스 ERD" hidden>
-        <div class="panel-heading"><div><h2 id="schema-heading">서비스 전체 ERD</h2><p id="schema-description">선택·반영 확인·성과 관찰·다음 입력까지 연결</p></div><button type="button" class="button secondary" id="refresh-schema">DB 구조 새로고침</button></div>
-        <div class="schema-mode-switch" role="group" aria-label="ERD 범위"><button type="button" data-schema-mode="service" aria-pressed="true">서비스 전체 설계</button><button type="button" data-schema-mode="actual" aria-pressed="false">현재 DB 구현</button></div>
+        <div class="panel-heading"><div><h2 id="schema-heading">서비스 DB</h2><p id="schema-description">같은 DB의 업무 흐름과 실제 테이블 구조를 확인합니다.</p></div><button type="button" class="button secondary" id="refresh-schema">DB 구조 새로고침</button></div>
+        <div class="schema-mode-switch" role="group" aria-label="ERD 범위"><button type="button" data-schema-mode="service" aria-pressed="true">업무 흐름 보기</button><button type="button" data-schema-mode="actual" aria-pressed="false">테이블 상세 보기</button></div>
+        <div id="service-data-panel"></div>
         <div id="database-content" aria-live="polite"></div>
       </section>
       <section id="materials-view" class="panel materials-panel" aria-label="상품 상세 정보 전처리" hidden><div id="materials-content" aria-live="polite"></div></section>
       <footer class="workspace-footer"><span id="foot-mode">모델 확인 중</span><span>응답 규격 1.1 · <a href="/docs" target="_blank" rel="noopener">API 명세 ↗</a></span></footer>
+      </div>
+      <section id="customers-page" hidden><div class="checklist-header"><div class="eyebrow">고객 연결 · 기간별 구매</div><h1>고객 구매 이력</h1><p>누가 무엇을 얼마나 구매했는지, 고객의 이름 없이 확인합니다.</p></div><div id="customers-content" aria-live="polite"></div></section>
+      <section id="store-page" hidden><div class="checklist-header"><div class="eyebrow">가게 목표 · 측정 상태 · 상품 역할</div><h1>가게 판단·광고 연결</h1><p>가게 전체를 확인하고 상품 선정 기준과 광고 연결을 공유합니다.</p></div><div id="store-message" class="message-bar" role="status" hidden></div><div id="store-content"></div></section>
+      <section id="content-page" hidden><div class="checklist-header"><div class="eyebrow">채널별 홍보 생성 · 검증</div><h1>콘텐츠 지침·실행 기록</h1><p>어떤 자료를 넣고 무엇을 검사하는지 확인하고, 채널 지침을 함께 수정합니다.</p></div><div id="content-message" class="message-bar" role="status" hidden></div><div id="content-content"></div></section>
+      <section id="harness-page" hidden><div class="checklist-header"><div class="eyebrow">입력·생성·출력 검증</div><h1>하네스 맵·실험</h1><p>입력과 출력의 연결을 보고, 지침을 고친 뒤 같은 자료로 결과를 비교합니다.</p></div><div id="harness-message" class="message-bar" role="status" hidden></div><div id="harness-content"></div></section>
+      <section id="patterns-page" hidden><div class="checklist-header"><div class="eyebrow">실제 상품 · 사전 분석 실험</div><h1>언제 팔렸고, 왜 샀을까?</h1><p>주문 패턴에서 구매 상황의 후보를 찾고 사장님에게 확인합니다.</p></div><div id="patterns-message" class="message-bar" role="status" hidden></div><div id="patterns-content"></div></section>
+      <section id="domain-page" aria-labelledby="domain-title" hidden><div class="checklist-header"><div class="eyebrow">입력 도메인 · 공유 설정</div><h1 id="domain-title">분석·점검 기준</h1><p>미확정 기준을 조정하고 상품 순위·LLM 입력에 반영.</p></div><div id="domain-message" class="message-bar" role="status" hidden></div><div id="domain-content"></div></section>
+      <section id="improvement-page" aria-labelledby="improvement-title" hidden><div class="checklist-header"><div class="eyebrow">발견한 문제 · 추가한 장치 · 실제 전후 결과</div><h1 id="improvement-title">개선 기록</h1><p>입력 하네스부터 문안 검토·성과 연결까지. 실제 기록과 아직 검증하지 않은 가정을 구분합니다.</p></div><div id="improvement-content" aria-live="polite">기록을 불러오는 중입니다.</div></section>
+      <section id="checklist-page" aria-labelledby="checklist-title" hidden>
+        <div class="checklist-header">
+          <div class="eyebrow">개발 범위 · 역할 · 완료 기준</div>
+          <h1 id="checklist-title">서비스 개발 체크리스트</h1>
+          <p>데이터 입력부터 제안·실행·성과 기록, 다음 판단에 재사용하는 단계까지.</p>
+        </div>
+        <div id="checklist-content" aria-live="polite">구현 상태를 불러오는 중입니다.</div>
+      </section>
     </main>
   </div>
   <div class="toast" id="toast" role="status" hidden></div>

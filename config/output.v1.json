@@ -1,13 +1,57 @@
 {
-  "version": "output-draft-0.1.0",
+  "version": "output-draft-0.4.0",
   "max_rewrites": 1,
   "actions": {
-    "CHECK_DELIVERY_NOTICE": {"required_conditions": ["goal"]},
-    "UPDATE_PRODUCT_DESCRIPTION": {"required_conditions": ["goal"]},
-    "ADJUST_PRICE": {"required_conditions": ["goal"]},
-    "REVIEW_AD_SETTINGS": {"required_conditions": ["goal"], "requires_ad_data": true},
-    "ADJUST_AD_BUDGET": {"required_conditions": ["goal"], "requires_ad_data": true},
-    "CREATE_CHANNEL_CONTENT": {"required_conditions": ["goal"]},
-    "OBSERVE_ORDERS": {"required_conditions": []}
-  }
+    "CHECK_DELIVERY_NOTICE": {
+      "required_conditions": [
+        "goal"
+      ]
+    },
+    "UPDATE_PRODUCT_DESCRIPTION": {
+      "required_conditions": [
+        "goal"
+      ]
+    },
+    "ADJUST_PRICE": {
+      "required_conditions": [
+        "goal"
+      ]
+    },
+    "REVIEW_AD_SETTINGS": {
+      "required_conditions": [
+        "goal"
+      ],
+      "requires_ad_data": true
+    },
+    "ADJUST_AD_BUDGET": {
+      "required_conditions": [
+        "goal"
+      ],
+      "requires_ad_data": true
+    },
+    "CREATE_CHANNEL_CONTENT": {
+      "required_conditions": [
+        "goal"
+      ]
+    },
+    "OBSERVE_ORDERS": {
+      "required_conditions": []
+    }
+  },
+  "require_execution_plan": true,
+  "copy_checks": {
+    "allow_source_numbers": true,
+    "preserve_source_numbers": true,
+    "protected_terms": [
+      "한 달",
+      "베스트 리뷰",
+      "참여함"
+    ]
+  },
+  "quality_review": {
+    "enabled": true,
+    "minimum_score": 4,
+    "instructions": "원문 혜택·대상·참여 절차·기간·예외를 보존했는지, 없는 사실을 추가했는지, 확인된 문제 또는 근거 있는 기회와 판매자 목표에서 시도할 이유가 있는지, 위치·완성 문구·완료 확인이 구체적인지 검토합니다. 짧아진 문장만으로 개선이라고 평가하지 않습니다. 모호한 원문 조건은 임의 확정하지 않습니다."
+  },
+  "interpretation_mode": "cmo"
 }

@@ -86,12 +86,18 @@ def test_gemini_rewrite_and_failure_are_persisted(workspace):
     outputs = iter([bad, good]); requests = []
     def send(req):
         requests.append(json.loads(req.content))
-        return httpx.Response(200, json=response(json.dumps(next(outputs))))
+        schema=requests[-1]['generationConfig']['responseFormat']['text']['schema']
+        value={'reviews':[{'proposal_id':'p1','preservation':5,'grounding':5,'necessity':4,'actionability':4,'fact_checks':[],'findings':[]}]} if 'reviews' in schema.get('properties',{}) else next(outputs)
+        if 'reviews' in schema.get('properties',{}):
+            inp=json.loads(requests[-1]['contents'][0]['parts'][0]['text'])
+            if inp.get('analytical_claims'):
+                value['analysis_checks']=[{'claim_id':c['claim_id'],'grounded':True,'reason':'목 검토 응답; 실제 의미 검증 아님','source_refs':['/product/name']} for c in inp['analytical_claims']]
+        return httpx.Response(200, json=response(json.dumps(value)))
     model = GeminiGenerateContentModel('gemini-3.1-flash-lite', 'test-only-key', httpx.MockTransport(send))
     with TestClient(create_app(data, policy_path, db, llm_model=model)) as client:
         record = client.post('/generations', json={'context': context}).json()
         assert record['status'] == 'completed' and record['attempt_count'] == 2
-        assert record['usage']['output_tokens'] == 46
+        assert record['usage']['output_tokens'] == 69
         attempts = client.get('/generations/' + record['generation_id'] + '/attempts').json()['items']
         assert [a['status'] for a in attempts] == ['failed', 'passed']
         assert requests[1]['contents'][-2]['role'] == 'model'

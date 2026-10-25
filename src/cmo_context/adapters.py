@@ -50,6 +50,7 @@ class Order:
     observed_at: datetime
     values: dict[str, Decimal | None]
     status: str | None
+    payment_order_id: str | None = None
 
 
 @dataclass
@@ -218,7 +219,7 @@ def normalize(snapshot: RawSnapshot, max_detail_chars: int) -> Normalized:
                 if any(v is None for v in values.values()):
                     warnings.setdefault(pid, []).append("주문 최초·잔여 필드 미확보")
                 order = Order(oid, pid, instant(paid).astimezone(KST).date(), observed,
-                              values, po.get("productOrderStatus"))
+                              values, po.get("productOrderStatus"), str(record["order"]["orderId"]) if record["order"].get("orderId") is not None else None)
                 old = order_records.get(oid)
                 if old and old.observed_at == observed and old != order:
                     raise DataError("conflicting duplicate productOrderId: " + oid)

@@ -35,9 +35,13 @@ class DomainPolicy(Contract):
     condition_requirements: list[Requirement]
     condition_constraints: list[Constraint]
     domain_rules: list[dict[str, Any]]
+    marketing_plan: dict[str, Any] | None = None
 
     @model_validator(mode="after")
     def validate_requirements(self):
+        if self.marketing_plan is not None:
+            from .marketing import validate_plan
+            validate_plan(self.marketing_plan)
         if self.short_days > self.comparison_days:
             raise ValueError("short_days exceeds comparison_days")
         for row in [*self.condition_requirements, *self.condition_constraints]:
@@ -64,6 +68,8 @@ def missing_information(policy: DomainPolicy, conditions: SellerConditions,
         if (not row.on_signals or matching) and getattr(conditions, row.key) is None:
             result.append(MissingInformation(key=row.key, reason=row.reason,
                                              related_signals=matching, blocks=row.blocks))
+    from .marketing import question_missing, plan
+    result.extend(MissingInformation.model_validate(r) for r in question_missing(plan(policy),conditions.model_dump(mode="json"),codes))
     return result
 
 
@@ -73,4 +79,6 @@ def constrained_actions(policy: DomainPolicy, conditions: SellerConditions) -> l
         value = getattr(conditions, row.key)
         if value is not None and value == row.equals:
             result.extend(row.blocks)
+    from .marketing import question_constraints
+    result.extend(question_constraints(conditions.model_dump(mode="json")))
     return result

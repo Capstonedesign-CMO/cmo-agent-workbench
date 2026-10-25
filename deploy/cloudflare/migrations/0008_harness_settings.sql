@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS harness_policy_state (id TEXT PRIMARY KEY, revision INTEGER NOT NULL, body TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS harness_policy_versions (revision INTEGER PRIMARY KEY, body TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS harness_check_runs (id TEXT PRIMARY KEY, body TEXT NOT NULL);

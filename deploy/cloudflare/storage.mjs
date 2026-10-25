@@ -84,7 +84,9 @@ export class Store {
 }
 export function sameContext(a, b) {
   const identity = (c) => {
-    const copy = { ...c };
+    const copy = structuredClone(c);
+    if (copy.analysis?.product_patterns == null) delete copy.analysis.product_patterns;
+    if (copy.analysis?.channel_response == null) delete copy.analysis.channel_response;
     delete copy.created_at;
     return pythonJSON(copy);
   };

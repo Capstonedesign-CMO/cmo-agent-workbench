@@ -24,8 +24,23 @@ class ActionParameters(Contract):
     price_won: DecimalNumber | None = Field(default=None, ge=0)
 
 
+class ExecutionPlan(Contract):
+    mode: Literal["change", "check"]
+    target: str = Field(min_length=1, max_length=300)
+    context_refs: list[ContextRef] = Field(min_length=1, max_length=8)
+    current_text_ref: ContextRef | None = None
+    current_text: str | None = Field(default=None, min_length=1, max_length=1500)
+    replacement_text: str | None = Field(default=None, min_length=1, max_length=1500)
+    checks_before_execution: list[str] = Field(max_length=4)
+    completion_check: str = Field(min_length=1, max_length=500)
+    record_fields: list[str] = Field(min_length=1, max_length=5)
+    follow_up_metric_refs: list[ContextRef] = Field(max_length=3)
+
+
 class DecisionProposal(Proposal):
     parameters: ActionParameters = Field(default_factory=ActionParameters)
+    # Optional when reading historical records; required for new outputs by policy.
+    execution_plan: ExecutionPlan | None = None
 
 
 class DecisionProposals(Contract):
@@ -56,7 +71,7 @@ class DecisionLLMResult(Contract):
 
 class OutputIssue(Contract):
     code: Literal["SCHEMA_INVALID", "UNKNOWN_REFERENCE", "VALUE_MISMATCH", "CONDITION_CONFLICT",
-                  "UNBOUND_NUMBER", "UNSUPPORTED_ACTION", "MISSING_CONDITION"]
+                  "UNBOUND_NUMBER", "UNSUPPORTED_ACTION", "MISSING_CONDITION", "FACT_LOSS", "UNSUPPORTED_FACT", "WEAK_JUSTIFICATION", "QUALITY_REVIEW_UNAVAILABLE"]
     path: str
     message: str
 

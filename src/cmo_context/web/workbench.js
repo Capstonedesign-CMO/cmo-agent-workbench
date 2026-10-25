@@ -2,7 +2,7 @@
 
 const $ = (id) => document.getElementById(id);
 const state = { health: null, context: null, preview: null, record: null, attempts: [], attempt: 0,
-  manual: null, source: 'demo', tab: 'context', busy: false, generating: false, dirty: false, verified: false,
+  manual: null, source: 'demo', products: [], captureProducts: [], tab: 'context', busy: false, generating: false, dirty: false, verified: false,
   history: [], nextOffset: null, contextRequest: null, view: 'flow', database: null,
   schemaLoading: false, schemaError: null, selectedTable: 'output.generations',
   schemaMode: 'service', serviceSchema: null, schemaFocus: 'all', serviceTable: 'decisions', erdZoom: 0.8 };
@@ -31,6 +31,19 @@ function message(text, error = false) {
   $('message-bar').classList.toggle('error', error);
   $('message-bar').hidden = !text;
 }
+function modelFailureMessage(code, diagnostic = null) {
+  if (code === 'MODEL_HTTP_400' && diagnostic?.status === 'FAILED_PRECONDITION' && /location is not supported/i.test(diagnostic.message || ''))
+    return 'Gemini가 서버 호출 위치를 지원하지 않는 지역으로 판단했습니다 · MODEL_HTTP_400 · 서버 실행 위치 설정을 확인해야 합니다. 입력 자료 오류나 출력 검증 실패는 아닙니다.';
+  if (code === 'MODEL_HTTP_400')
+    return '모델 서비스가 요청을 거부했습니다 · MODEL_HTTP_400' + (diagnostic?.message ? ' · ' + diagnostic.message : ' · 상세 사유가 없는 이전 기록입니다.') + ' · 실패 기록은 저장했습니다.';
+  if (['MODEL_HTTP_502','MODEL_HTTP_503','MODEL_HTTP_504'].includes(code))
+    return `모델 서비스가 일시적으로 응답하지 않습니다 · ${code} · 잠시 후 ‘생성 실행’을 다시 눌러주세요. 실패 기록은 저장했습니다.`;
+  if (code === 'MODEL_HTTP_429')
+    return '모델 호출 한도를 초과했습니다 · MODEL_HTTP_429 · 사용 중인 API 계정의 한도·잔액을 확인한 뒤 다시 실행해주세요. 실패 기록은 저장했습니다.';
+  if (code === 'MODEL_TIMEOUT')
+    return '모델 응답 대기 시간을 초과했습니다 · MODEL_TIMEOUT · 잠시 후 다시 실행해주세요. 실패 기록은 저장했습니다.';
+  return `모델 호출 실패 · ${code} · 실패 기록은 저장했습니다.`;
+}
 function toast(text) {
   $('toast').textContent = text; $('toast').hidden = false;
   clearTimeout(toast.timer); toast.timer = setTimeout(() => $('toast').hidden = true, 2600);
@@ -40,14 +53,9 @@ async function api(path, body, timeout = 20000) {
   try {
     const response = await fetch(path, {method: body === undefined ? 'GET' : 'POST', headers: {'Content-Type':'application/json'},
       body: body === undefined ? undefined : JSON.stringify(body), signal: controller.signal});
-    const data = await response.json();
-    if (!response.ok) {
-      const detail = data.detail || data.error?.message || `HTTP ${response.status}`;
-      throw new Error(Array.isArray(detail) ? detail.map(d => `${d.loc.join('.')} · ${d.msg}`).join('\n') : String(detail));
-    }
-    return data;
+    return await window.CMOApiResponse.read(response);
   } catch (e) {
-    if (e.name === 'AbortError') throw new Error('응답 대기 시간이 지났습니다. 실행 기록에서 완료 여부를 확인하세요.');
+    if (e.name === 'AbortError') {const timeoutError=new Error('응답 대기 시간이 지났습니다. 실행 기록에서 완료 여부를 확인하세요.');timeoutError.code='API_TIMEOUT';throw timeoutError;}
     throw e;
   } finally { clearTimeout(timer); }
 }
@@ -92,17 +100,42 @@ function renderMeta() {
     (r ? `<span>생성 <code>${esc(r.generation_id.slice(0, 16))}…</code></span><span>시도 <b>${r.attempt_count}</b></span><span>처리 <b>${r.latency_ms ?? '—'} ms</b></span>` : '<span>모델 미호출</span>');
   step('context', state.dirty ? '입력 변경됨' : '준비됨', state.dirty ? '' : 'done');
   step('prompt', state.preview ? '확인 가능' : '대기', state.preview ? 'done' : '');
-  step('response', state.generating ? '호출 중' : state.attempts.length ? '응답 확인' : '대기', state.generating ? 'working' : state.attempts.length ? 'done' : '');
-  const validation = state.manual?.validation || state.attempts[state.attempt]?.validation || r?.validation;
-  step('validation', validation ? (state.manual ? '수동 ' : '') + (labels[validation.status] || validation.status) : '대기', validation ? validation.status === 'passed' ? 'done' : 'error' : '');
+  const selected = state.attempts[state.attempt];
+  step('response', state.generating ? '호출 중' : selected?.status === 'provider_failed' ? '호출 실패' : selected ? '응답 확인' : '대기', state.generating ? 'working' : selected?.status === 'provider_failed' ? 'error' : selected ? 'done' : '');
+  const validation = state.manual?.validation || selected?.validation || (!selected ? r?.validation : null);
+  step('validation', validation ? (state.manual ? '수동 ' : '') + (labels[validation.status] || validation.status) : selected?.status === 'provider_failed' ? '미실행' : '대기', validation ? validation.status === 'passed' ? 'done' : 'error' : '');
   step('rewrite', r ? r.attempt_count > 1 ? `${r.attempt_count - 1}회` : r.status === 'pending' ? '대기' : '없음' : '대기', r && r.status !== 'pending' ? 'done' : '');
   step('storage', state.verified ? '재조회 확인' : r ? '기록 조회됨' : '대기', r ? 'done' : '');
 }
+const metricIssueLabels = {
+  ZERO_DENOMINATOR:'계산 불가 · 분모 0', ZERO_BASELINE:'변화율 계산 불가',
+  AD_MAPPING_REQUIRED:'광고 매핑 필요', AD_DATA_UNAVAILABLE:'광고 자료 미확보',
+  SOURCE_NOT_CONNECTED:'수집 미연결', PERIOD_AGGREGATION_REQUIRED:'기간 집계 필요',
+  COHORT_AGGREGATION_REQUIRED:'주문 집계 필요', COST_INPUT_REQUIRED:'비용 자료 필요',
+  MISSING_DATES:'일부 날짜 누락', SOURCE_UNAVAILABLE:'원자료 미제공', DISABLED:'사용 안 함'
+};
+function metricAvailability(m) {
+  const issues=m.issues||[],names={previous:'이전',recent:'최근',change_percent:'변화율'},groups=new Map();
+  for(const i of issues){const key=i.code+':'+i.message;const g=groups.get(key)||{message:i.message,periods:[]};if(!g.periods.includes(i.period))g.periods.push(i.period);groups.set(key,g);}
+  const codes=[...new Set(issues.map(i=>i.code))];
+  const badge=codes.length?codes.map(code=>tag(metricIssueLabels[code]||'사유 확인',code==='DISABLED'?'gray':'amber')).join(' '):statusTag(m.status);
+  const reason=groups.size?[...groups.values()].map(g=>g.periods.map(p=>names[p]||p).join('·')+': '+g.message).join(' / '):(m.reason||'');
+  const cell=field=>{
+    if(m[field]!=null)return valueText(m[field]);
+    const relevant=issues.filter(i=>i.period===field||(['difference','change_percent'].includes(field)&&['previous','recent'].includes(i.period)));
+    const label=relevant.some(i=>['ZERO_DENOMINATOR','ZERO_BASELINE'].includes(i.code))?'계산 불가':relevant.some(i=>i.code==='DISABLED')?'사용 안 함':'미확보';
+    return `<span class="blank-value">${label}</span>`;
+  };
+  return {badge,reason,cell};
+}
 function metricRows(metrics) {
-  return Object.values(metrics).filter(m => m && Object.hasOwn(m,'previous')).map(m => `<tr><td>${esc(m.label)}</td><td class="numeric">${valueText(m.previous)}</td><td class="numeric">${valueText(m.recent)}</td><td class="numeric">${valueText(m.difference)}</td><td class="numeric">${valueText(m.change_percent)}</td><td>${esc(m.unit)}</td><td>${statusTag(m.status)}</td></tr>`).join('');
+  return Object.values(metrics).filter(m => m && Object.hasOwn(m,'previous')).map(m => {
+    const a=metricAvailability(m);
+    return `<tr><td>${esc(m.label)}${a.reason?`<small class="metric-reason">${esc(a.reason)}</small>`:''}</td><td class="numeric">${a.cell('previous')}</td><td class="numeric">${a.cell('recent')}</td><td class="numeric">${a.cell('difference')}</td><td class="numeric">${a.cell('change_percent')}</td><td>${esc(m.unit)}</td><td class="metric-state">${a.badge}</td></tr>`;
+  }).join('');
 }
 function metricsTable(metrics) {
-  return `<div class="table-wrap"><table class="data-table"><thead><tr><th>지표</th><th class="numeric">이전</th><th class="numeric">최근</th><th class="numeric">차이</th><th class="numeric">변화율 %</th><th>단위</th><th>자료</th></tr></thead><tbody>${metricRows(metrics)}</tbody></table></div>`;
+  return `<div class="table-wrap"><table class="data-table"><thead><tr><th>지표 · 사유</th><th class="numeric">이전</th><th class="numeric">최근</th><th class="numeric">차이</th><th class="numeric">변화율 %</th><th>단위</th><th>자료·계산 상태</th></tr></thead><tbody>${metricRows(metrics)}</tbody></table></div>`;
 }
 function renderContext() {
   const c = state.context;
@@ -113,13 +146,15 @@ function renderContext() {
   $('context-content').innerHTML = heading('입력 Context', `${c.product.name} · 원상품 ${c.product.product_id}`, tag(c.source_mode === 'mock' ? '합성 목자료' : '수집 자료','blue')) +
     `<div class="facts"><div class="fact"><span>최초 주문 수량</span><strong>${valueText(m.previous)} → ${valueText(m.recent)}</strong><small>개</small></div><div class="fact"><span>주문 변화율</span><strong>${valueText(m.change_percent)}</strong><small>%</small></div><div class="fact"><span>추가 공급 여력</span><strong>${valueText(c.seller_conditions.additional_weekly_capacity)}</strong><small>개 / 주</small></div></div>` +
     (missing.length ? `<div class="context-warning">미확인 조건 ${missing.length}개 · ${missing.map(x => esc(conditions[x.key] || x.key)).join(', ')}. 확인되지 않은 값은 추측하지 않습니다.</div>` : '') +
-    `<div class="section-label">판매자 조건</div><div class="conditions-list">${Object.entries(c.seller_conditions).map(([k,v]) => `<div class="condition"><span>${esc(conditions[k] || k)}</span><strong>${valueText(v,units[k])}</strong></div>`).join('')}</div>` +
+    `<details class="context-section"><summary>판매자 조건 <span>${Object.values(c.seller_conditions).filter(v=>v!==null&&v!==undefined&&v!=='').length}개 입력</span></summary><div class="conditions-list">${Object.entries(c.seller_conditions).map(([k,v]) => `<div class="condition"><span>${esc(conditions[k] || k)}</span><strong>${valueText(v,units[k])}</strong></div>`).join('')}</div></details>` +
     `<div class="section-label"><span>주문 분석</span><span class="muted">${esc(c.periods.previous.start)} ~ ${esc(c.periods.previous.end)} / ${esc(c.periods.recent.start)} ~ ${esc(c.periods.recent.end)}</span></div>${metricsTable(c.analysis.orders)}` +
-    `<div class="section-label">광고 분석 ${statusTag(c.analysis.advertising.status)}</div>` +
-    (Object.keys(c.analysis.advertising.metrics).length ? metricsTable(c.analysis.advertising.metrics) : `<p class="muted">${esc(c.analysis.advertising.reason || '광고 지표 미확보')}</p>`) +
+    `<details class="context-section"><summary>광고 분석 ${statusTag(c.analysis.advertising.status)}</summary>` +
+    (Object.keys(c.analysis.advertising.metrics).length ? metricsTable(c.analysis.advertising.metrics) : `<p class="muted">${esc(c.analysis.advertising.reason || '광고 지표 미확보')}</p>`) + '</details>' +
+    (c.analysis.marketing?`<details class="context-section"><summary>마케팅 지표 <span>단기 ${c.analysis.marketing.periods.recent_short.days}일 / 기준선 ${c.analysis.marketing.periods.recent.days}일</span></summary>${metricsTable(Object.fromEntries(Object.entries(c.analysis.marketing.metrics).map(([k,m])=>[k,m.short])))}${details('기간·일평균·추세·계산식',c.analysis.marketing,'marketing')}</details>`:'') +
     details('상품 사실 · 상세페이지 추출 결과',c.product,'product') +
     details('관측 신호 · 자료 누락 · 근거', {signals:c.analysis.signals,data_quality:c.data_quality,evidence:c.evidence},'evidence') +
     details('입력 하네스 · 미확인 정보', {input_harness:c.input_harness,missing_information:c.missing_information},'input-harness') +
+    (c.analysis.sales_report?`<div class="section-label">판매분석 파일 · ${esc(c.analysis.sales_report.period_end)}까지</div>${metricsTable(c.analysis.sales_report.metrics)}`:'') +
     details('운영 변경 기록 · 과거 실행 사례',{operation_events:c.operation_events,past_cases:c.past_cases},'past-cases') +
     details('Context 전체 JSON',c,'context');
 }
@@ -130,11 +165,20 @@ function renderPrompt() {
   const policy = stored?.output_policy || state.preview.output_policy;
   const schema = stored?.output_schema || state.preview.output_schema;
   const currentOnly = stored && !stored.output_policy;
+  const budget = stored?.prompt_budget || (!stored && state.preview.prompt_budget);
+  let knowledge = null;
+  try {
+    const system = messages.find(m => m.role === 'system')?.content || '';
+    const marker = '\n적용 지침:\n';
+    if (system.includes(marker)) knowledge = JSON.parse(system.slice(system.indexOf(marker) + marker.length)).marketing_knowledge;
+  } catch { /* Historical or manually edited messages may not contain the catalogue. */ }
   $('prompt-content').innerHTML = heading(stored ? `시도 ${state.attempt + 1}에 사용한 프롬프트` : '모델 호출 전 프롬프트', stored ? 'DB에 저장된 호출 메시지. 재작성 시 메시지가 추가됩니다.' : '이 화면을 여는 것만으로 모델을 호출하지 않습니다.',tag(state.record?.prompt_version || state.preview.prompt_version,'blue')) +
+    (budget ? `<p class="schema-note">전송 크기 <strong>${Number(budget.bytes).toLocaleString()} / ${Number(budget.limit_bytes).toLocaleString()}바이트</strong> · ${budget.within_limit?'제한 이내':'크기 제한 초과'}</p>` + details('입력 크기 · 전송에서 줄인 항목',budget,'prompt-budget') : '') +
+    (knowledge ? `<p class="schema-note">적용 판단 지침: <strong>${esc(knowledge.version)}</strong> · ${esc(knowledge.cards.map(c => c.id + ' ' + c.title).join(' / '))}</p>` + details('이 호출에 적용한 마케팅 지식 · 지침과 출처',knowledge,'marketing-knowledge') : '<p class="schema-note">이 프롬프트에는 버전이 기록된 마케팅 지식이 없습니다.</p>') +
     messages.map((m,i) => code(`${i + 1} · ${m.role}`,m.content,`message-${i}`,true)).join('') +
     details(currentOnly ? '현재 출력 정책 · 과거 시도에는 정책 본문 미저장' : '이 호출의 출력 정책',policy,'output-policy') +
     details(currentOnly ? '현재 출력 JSON Schema' : '이 호출의 출력 JSON Schema',schema,'output-schema') +
-    `<p class="schema-note">프롬프트 수정: <code>src/cmo_context/prompts.py</code> · 출력 규칙 수정: <code>config/output.v1.json</code></p>`;
+    `<p class="schema-note">프롬프트: <code>src/cmo_context/prompts.py</code> · 판단 지식: <code>src/cmo_context/marketing_knowledge.py</code> · 출력 규칙: <code>config/output.v1.json</code></p>`;
 }
 function updateAttempts() {
   const select = $('attempt-select');
@@ -144,7 +188,7 @@ function updateAttempts() {
   const a = state.attempts[state.attempt];
   $('raw-output').value = a?.raw_output ? formatRaw(a.raw_output) : '';
   const result = state.record?.result;
-  $('response-summary').innerHTML = result ? '<div class="section-label">최종 검증 통과 결과 · DB 저장본</div>' + (result.type === 'proposals' ? result.proposals.map(p => `<div class="response-preview"><strong>${esc(p.title)}</strong><p>${esc(p.reason)}</p></div>`).join('') : `<div class="response-preview"><strong>판단 보류</strong><p>${esc(result.message)}</p></div>`) : '';
+  $('response-summary').innerHTML = result ? '<div class="section-label">최종 검증 통과 결과 · DB 저장본</div>' + (result.type === 'proposals' ? result.proposals.map(p => `<div class="response-preview"><strong>${esc(p.title)}</strong><p>${esc(p.reason)}</p>${CMOExecutionPlan.render(p,state.context)}</div>`).join('') : `<div class="response-preview"><strong>판단 보류</strong><p>${esc(result.message)}</p></div>`) : a?.error_code ? `<p class="danger-note">${esc(modelFailureMessage(a.error_code,a.provider_error))}</p>` : '';
   $('manual-label').textContent = '수동 검사는 모델을 호출하거나 DB 기록을 덮어쓰지 않습니다.';
 }
 function formatRaw(text) { try {return JSON.stringify(JSON.parse(text),null,2);} catch {return text;} }
@@ -153,7 +197,7 @@ function validationView(v, source) {
   return `<div class="validation-banner ${v.status === 'failed' ? 'failed' : ''}"><div><strong>${v.status === 'passed' ? '현재 검사 항목 통과' : `검증 오류 ${v.issues.length}개`}</strong><p>${esc(source)}</p></div>${statusTag(v.status)}</div>` +
     v.issues.map(i => `<div class="issue"><code>${esc(i.code)}</code><p>${esc(i.message)}</p><div class="issue-path">${esc(i.path)}</div></div>`).join('') +
     `<div class="section-label">검사 범위</div>${[
-      ['JSON 형식','필수 필드 · 허용된 행동 코드'],['근거 연결','Context 경로 · 근거 ID 존재 여부'],['구조화 수치','분석값 · 단위와 대조'],['운영 조건','필수 조건 · 광고 자료 · 추가 예산 · 공급 여력'],['변경 수치','행동 코드와 가격·예산 parameters 일치'],['자유 문장 숫자','numeric_claims와 parameters로 분리']
+      ['JSON 형식','필수 필드 · 허용된 행동 코드'],['근거 연결','Context 경로 · 근거 ID 존재 여부'],['구조화 수치','분석값 · 단위와 대조'],['운영 조건','필수 조건 · 광고 자료 · 추가 예산 · 공급 여력'],['변경 수치','행동 코드와 가격·예산 parameters 일치'],['실행안','수정 대상 원문 대조 · 변경 문구 · 완료 기준 · 추적 지표 연결'],['원문 보존','원문 수치·단위와 지정한 조건 보존 · 없는 수치 추가 차단'],['자유 문장 숫자','관측 숫자는 구조화 · 변경 문구는 원문 수치 허용']
     ].map(([a,b]) => `<div class="check-row">${esc(a)}<span>${esc(b)}</span></div>`).join('')}` +
     `<p class="schema-note">통과는 위 검사의 결과입니다. 자유 문장의 모든 상품 주장이나 마케팅 적절성을 판별하지는 않습니다.</p>` + details('검증 결과 JSON',v,'validation');
 }
@@ -173,9 +217,18 @@ function numericComparison(raw) {
 }
 function renderValidation() {
   const a=state.attempts[state.attempt];
-  const v = state.manual?.validation || a?.validation || state.record?.validation;
-  const source = state.manual ? '수정한 응답의 수동 검사 · DB 미저장 · 현재 출력 정책 사용' : a ? `시도 ${state.attempt+1}에 저장된 검증 결과` : '저장된 생성 기록의 최종 검증 결과';
-  $('validation-content').innerHTML = heading(state.manual ? '수동 하네스 검사' : '출력 하네스',source) + validationView(v, source) + numericComparison(state.manual ? $('raw-output').value : a?.raw_output);
+  const previousIndex = state.attempts.findLastIndex((item,i) => i < state.attempt && item.validation);
+  const previous = previousIndex >= 0 ? state.attempts[previousIndex] : null;
+  const v = state.manual?.validation || a?.validation || (!a ? state.record?.validation : null);
+  const failedCall = !state.manual && a?.status === 'provider_failed';
+  const source = state.manual ? '수정한 응답의 수동 검사 · DB 미저장 · 현재 출력 정책 사용' : failedCall ? `시도 ${state.attempt+1} 호출 실패 · 출력 검증 미실행` : a ? `시도 ${state.attempt+1}에 저장된 검증 결과` : '저장된 생성 기록의 최종 검증 결과';
+  $('validation-content').innerHTML = heading(state.manual ? '수동 하네스 검사' : '출력 하네스',source) +
+    (failedCall ? `<p class="danger-note">시도 ${state.attempt+1}에서는 모델 호출에 실패해 출력 검증을 실행하지 못했습니다. ${esc(modelFailureMessage(a.error_code,a.provider_error))}</p>` : validationView(v, source)) +
+    numericComparison(state.manual ? $('raw-output').value : a?.raw_output) + (state.manual ? '<p class="muted">수동 변경 응답에는 코드 검사만 실행했습니다. 별도 품질 검토는 하네스 기준·시험에서 실행하세요.</p>' : a?.quality_review ? details('별도 LLM 품질 검토 · 점수·근거·호출 기록',a.quality_review,'quality-review') : '<p class="muted">이 기록에는 별도 LLM 품질 검토가 없습니다. 코드 검사 결과와 구분하세요.</p>');
+  if (failedCall && previous) {
+    const previousSource = `이전 시도 ${previousIndex+1}의 검증 결과 · 현재 시도의 결과가 아닙니다`;
+    $('validation-content').innerHTML += validationView(previous.validation,previousSource) + numericComparison(previous.raw_output);
+  }
   if ((state.manual || (a && state.attempt < state.attempts.length-1)) && state.record?.validation) $('validation-content').innerHTML += details('DB에 저장된 최종 검증',state.record.validation,'stored-validation');
 }
 function renderRewrite() {
@@ -184,11 +237,14 @@ function renderRewrite() {
     (state.attempts.length === 1 ? '<p class="muted">추가 재작성 없이 종료된 실행입니다.</p>' : '') +
     state.attempts.map((a,i) => {
       const feedback = i > 0 ? a.messages.slice(state.attempts[i-1].messages.length) : [];
-      return `<div class="attempt-line"><div class="attempt-heading"><strong>${i ? '재작성' : '최초 호출'} · 시도 ${i+1}</strong>${statusTag(a.status)}</div><div class="attempt-meta">호출 ${a.latency_ms ?? '—'} ms · 입력 ${a.usage?.input_tokens ?? '미확인'} 토큰 / 출력 ${a.usage?.output_tokens ?? '미확인'} 토큰</div>` +
+      return `<div class="attempt-line"><div class="attempt-heading"><strong>${i ? '재작성' : '최초 호출'} · 시도 ${i+1}</strong>${statusTag(a.status)}</div><div class="attempt-meta">${a.model?esc(a.model)+' · ':''}호출 ${a.latency_ms ?? '—'} ms · 입력 ${a.usage?.input_tokens ?? '미확인'} 토큰 / 출력 ${a.usage?.output_tokens ?? '미확인'} 토큰</div>` +
+        (a.generation_latency_ms!=null?`<div class="attempt-meta">생성 ${(a.generation_latency_ms/1000).toFixed(1)}초 · 코드 검사 ${(a.code_validation_latency_ms||0)} ms · 품질 검토 ${a.quality_review?.latency_ms!=null?(a.quality_review.latency_ms/1000).toFixed(1)+'초':'미실행'} (${a.quality_review?.attempts?.length||0}회)</div>`:'') +
         (a.validation?.issues?.length ? a.validation.issues.map(e => `<div class="issue"><code>${esc(e.code)}</code><p>${esc(e.message)}</p><div class="issue-path">${esc(e.path)}</div></div>`).join('') : '') +
+        (a.transport_retries?.length ? details('서비스 오류 재시도·모델 전환 · 출력 재작성과 별도',a.transport_retries,`transport-retries-${i}`) : '') +
         (a.error_code ? `<p class="danger-note">${esc(a.error_code)}</p>` : '') +
+        (a.provider_error ? details('모델 요청 거절 사유',a.provider_error,`provider-error-${i}`) : '') +
         (feedback.length ? details('재작성에 추가된 메시지',feedback,`feedback-${i}`) : '') +
-        details('이 시도의 원응답',a.raw_output ?? '응답 없음',`raw-${i}`) + '</div>';
+        (a.reference_bindings?.length?'<p class="muted">실제 Context와 값·단위가 일치하는 수치에 지표 경로·근거 ID를 연결한 뒤 검사했습니다. 모델이 쓴 값과 문장은 바꾸지 않았습니다.</p>'+details('검사 전 보충한 근거 연결',a.reference_bindings,`bindings-${i}`)+details('실제 검사에 사용한 JSON',a.normalized_output,`normalized-${i}`):'') + details('이 시도의 원응답',a.raw_output ?? '응답 없음',`raw-${i}`) + '</div>';
     }).join('');
 }
 function renderStorage() {
@@ -198,7 +254,7 @@ function renderStorage() {
   $('storage-content').innerHTML = heading('DB 저장 · 재조회',state.verified ? '생성 응답과 GET 재조회 응답의 일치를 확인했습니다.' : `${state.health?.storage_engine||'SQLite'}에 저장된 생성 기록을 조회했습니다.`, tag(state.verified ? '재조회 확인' : '저장 기록','green')) +
     rows.map(([a,b]) => `<div class="storage-line"><span>${esc(a)}</span><code>${esc(b)}</code></div>`).join('') +
     `<div class="section-label">현재 저장 위치</div><div class="storage-line"><span>입력 Context</span><code>${state.health?.storage_engine==='D1'?'Cloudflare D1':'var/contexts.sqlite3'} → contexts</code></div><div class="storage-line"><span>생성 · 시도</span><code>${state.health?.storage_engine==='D1'?'Cloudflare D1':'var/generations.sqlite3'} → generations / generation_attempts</code></div>` +
-    `<p class="schema-note">경로는 기본 설정 기준. 생성·검증 기록까지 저장하며, 선택·실행·성과 기록은 아직 연결 전입니다.</p>` +
+    `<p class="schema-note">경로는 기본 설정 기준. 생성·검증·판매자 선택·실행·관측 결과·사례를 저장합니다. 판매자 흐름은 서비스 MVP에서 확인합니다.</p>` +
     `<div class="section-label">API로 확인</div><a class="inline-link" href="/generations/${encodeURIComponent(r.generation_id)}" target="_blank" rel="noopener">저장된 생성 JSON ↗</a> · <a class="inline-link" href="/contexts/${encodeURIComponent(r.context_id)}" target="_blank" rel="noopener">사용한 Context ↗</a>` +
     details('생성 기록 전체',r,'generation',true) + details('시도별 기록 전체',state.attempts,'attempts');
 }
@@ -217,69 +273,78 @@ function renderWorkspaceHeader() {
     $('workspace-description').textContent='입력과 각 처리 단계의 실제 값을 확인합니다.';
   }
 }
+let lastWorkbenchView = 'flow';
+function viewFromHash() {
+  return location.hash === '#improvement' ? 'improvement' : location.hash === '#content' ? 'content' : location.hash === '#customers' ? 'customers' : location.hash === '#harness' ? 'harness' : location.hash === '#patterns' ? 'patterns' : location.hash.startsWith('#store') ? 'store' : location.hash.startsWith('#domain') ? 'domain' : location.hash === '#checklist' ? 'checklist' : location.hash === '#db' ? 'database' : location.hash === '#materials' ? 'materials' : 'flow';
+}
 function selectView(view) {
+  if (!['checklist','domain','store','patterns','harness','customers','content','improvement'].includes(view)) lastWorkbenchView = view;
   state.view=view;
+  const improvement=view==='improvement';
+  $('improvement-page').hidden=!improvement;
+  $('nav-improvement').setAttribute('aria-pressed',String(improvement));
+  const content=view==='content';
+  $('content-page').hidden=!content;
+  $('nav-content').setAttribute('aria-pressed',String(content));
+  const customers = view === 'customers';
+  $('customers-page').hidden=!customers;
+  $('nav-customers').setAttribute('aria-pressed',String(customers));
+  const harness = view === 'harness';
+  $('harness-page').hidden=!harness;
+  $('nav-harness').setAttribute('aria-pressed',String(harness));
+  const patterns = view === 'patterns';
+  $('patterns-page').hidden=!patterns;
+  $('nav-patterns').setAttribute('aria-pressed',String(patterns));
+  const checklist = view === 'checklist', domain = view === 'domain', store = view === 'store';
+  $('store-page').hidden=!store;
+  $('nav-store').setAttribute('aria-pressed',String(store));
+  $('workbench-page').hidden=checklist || domain || store || patterns || harness || customers || content || improvement;
+  $('domain-page').hidden=!domain;
+  $('nav-domain').setAttribute('aria-pressed',String(domain));
+  $('checklist-page').hidden=!checklist;
+  $('nav-workbench').setAttribute('aria-pressed',String(!checklist && !domain && !store && !patterns && !harness && !customers && !content && !improvement));
+  $('nav-checklist').setAttribute('aria-pressed',String(checklist));
   document.body.classList.toggle("database-wide",view!=="flow");
   $('flow-view').hidden=view !== 'flow';
   $('database-view').hidden=view !== 'database';
   $('materials-view').hidden=view !== 'materials';
   document.querySelector('.run-actions').hidden=view !== 'flow';
   ['flow','database','materials'].forEach(k=>$('view-'+k).setAttribute('aria-pressed',String(view===k)));
-  history.replaceState(null,'',location.pathname+location.search+(view==='database' ? '#db' : view==='materials' ? '#materials' : ''));
+  history.replaceState(null,'',location.pathname+location.search+(improvement ? '#improvement' : content ? '#content' : customers ? '#customers' : harness ? '#harness' : patterns ? '#patterns' : store ? '#store' : domain ? '#domain' : checklist ? '#checklist' : view==='database' ? '#db' : view==='materials' ? '#materials' : ''));
   renderWorkspaceHeader(); controls();
   if (view==='database') loadDatabaseSchema();
   if (view==='materials') loadMaterials();
+  if (domain) window.CMODomain.load();
+  if (store) window.CMOStore.load();
+  if (patterns) window.CMOPatterns.load();
+  if (harness) window.CMOHarness.load();
+  if (customers) window.CMOCustomers.load();
+  if (content) window.CMOContentWorkbench.load();
+  if (improvement) window.CMOImprovement.load();
+  if(view==='flow'&&state.health&&!state.workspaceReady)loadWorkspace().catch(e=>message(e.message,true));
 }
 async function loadDatabaseSchema() {
   if (state.schemaLoading) return;
   state.schemaLoading=true; state.schemaError=null; $('refresh-schema').disabled=true; renderDatabaseSchema();
   try {
-    const [actual, service]=await Promise.all([api('/output/database-schema'),api('/output/service-schema')]);
-    state.database=actual; state.serviceSchema=service;
+    const [actual, service]=await Promise.all([
+      window.CMOApiResponse.schemaRead(()=>api('/output/database-schema')),
+      window.CMOApiResponse.schemaRead(()=>api('/output/service-schema'))
+    ]);
+    state.database=actual; state.serviceSchema=service; window.CMOServiceData?.load();
   }
   catch(e) {state.schemaError=e.message;}
   finally {state.schemaLoading=false; $('refresh-schema').disabled=false; renderDatabaseSchema();}
 }
 function renderDatabaseSchema() {
   document.querySelectorAll('[data-schema-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.schemaMode===state.schemaMode)));
-  $('schema-heading').textContent=state.schemaMode==='service' ? '서비스 전체 ERD' : '현재 DB 구현';
-  $('schema-description').textContent=state.schemaMode==='service' ? '선택·반영 확인·성과 관찰·다음 입력까지 연결' : '실행 중인 DB 테이블·키·인덱스·저장 건수';
-  if (state.schemaError) {$('database-content').innerHTML=`<p class="erd-error">${esc(state.schemaError)}</p>`;return;}
-  if (state.schemaMode==='service') {renderServiceErd();return;}
-  if (!state.database) {$('database-content').innerHTML=blank('DB 구조 조회 중','테이블·키·저장 건수를 읽고 있습니다.');return;}
-  const schema=state.database;
-  const order=['contexts','generations','generation_attempts'];
-  const tables=schema.databases.flatMap(d=>d.tables.map(t=>({...t,file:d.file}))).sort((a,b)=>{
-    const rank=n=>order.includes(n) ? order.indexOf(n) : order.length;
-    return rank(a.name)-rank(b.name);
-  });
-  if (!tables.some(t=>t.table_id===state.selectedTable)) state.selectedTable=tables[0]?.table_id;
-  const diagram=tables.map((t,i)=>{
-    const foreignColumns=t.foreign_keys.map(f=>f.column);
-    const card=`<button type="button" class="erd-table" data-db-table="${esc(t.table_id)}" aria-pressed="${t.table_id===state.selectedTable}" aria-label="${esc(t.name)} 테이블 상세"><span class="erd-table-file">${esc(t.file)}</span><strong class="erd-table-title">${esc(t.name)}</strong><span class="erd-table-label">${esc(t.label || '테이블')} ${tag(`${t.row_count}건`)}</span>${t.columns.map(c=>`<span class="erd-column"><strong>${esc([c.primary_key_order ? 'PK' : '',foreignColumns.includes(c.name) ? 'FK' : ''].filter(Boolean).join('·'))}</strong><span>${esc(c.name)}</span><small>${esc(c.type)}</small></span>`).join('')}</button>`;
-    if (i===tables.length-1) return card;
-    const relation=schema.relationships.find(r=>r.parent_table===t.table_id && r.child_table===tables[i+1].table_id);
-    return card+(relation ? `<div class="erd-connector ${relation.kind==='application_reference' ? 'logical' : ''}"><span>${esc(relation.cardinality)}</span><i class="erd-link-line"></i><span>${relation.kind==='application_reference' ? 'ID 연결' : 'FK'}</span></div>` : '<div class="erd-connector">·</div>');
-  }).join('');
-  const t=tables.find(t=>t.table_id===state.selectedTable);
-  let info='';
-  if (t) {
-    const pk=t.columns.filter(c=>c.primary_key_order).sort((a,b)=>a.primary_key_order-b.primary_key_order).map(c=>c.name);
-    const current=t.name==='contexts' ? state.context?.context_id : t.name==='generations' ? state.record?.generation_id : state.record ? `${state.record.generation_id} / 시도 ${state.attempt+1}` : null;
-    info=`<div class="erd-detail-heading"><h3>${esc(t.name)}</h3>${tag(t.label || '테이블','blue')}</div><p class="erd-description">${esc(t.purpose || '')}</p>`+
-      (t.write_when ? `<div class="erd-write"><span>저장 시점</span><span>${esc(t.write_when)}</span><span>저장 방식</span><span>${esc(t.write_mode)}</span></div>` : '')+
-      (current ? `<p class="erd-current-link">현재 작업 연결값 · ${esc(current)}</p>` : '')+
-      `<div class="table-wrap"><table class="data-table"><thead><tr><th>실제 컬럼</th><th>자료형</th><th>키</th><th>NOT NULL</th></tr></thead><tbody>${t.columns.map(c=>`<tr><td><code>${esc(c.name)}</code></td><td><code>${esc(c.type)}</code></td><td>${esc([c.primary_key_order ? `PK ${c.primary_key_order}` : '',...t.foreign_keys.filter(f=>f.column===c.name).map(f=>`FK → ${f.target_table}.${f.target_column}`)].filter(Boolean).join(' / ') || '—')}</td><td>${c.not_null ? '선언됨' : '—'}</td></tr>`).join('')}</tbody></table></div>`+
-      `<p class="schema-note">기본키 ${esc(pk.length>1 ? `(${pk.join(', ')}) · 복합 키` : pk[0] || '없음')}</p>`+
-      (t.json_fields?.length ? `<details class="details"><summary>body 내부 JSON 항목</summary><p class="erd-json-note">아래 항목은 개별 SQL 컬럼이 아니라 body TEXT에 직렬화하여 저장합니다.<br>${esc(t.json_source)}</p><div class="erd-json-fields">${t.json_fields.map(k=>`<code>${esc(k)}</code>`).join('')}</div></details>` : '')+
-      details('CREATE TABLE · 실제 DDL',t.ddl,'db-ddl')+details('인덱스 · 외래키',{indexes:t.indexes,foreign_keys:t.foreign_keys},'db-keys');
-  }
-  $('database-content').innerHTML=`<div class="erd-meta"><span>${esc(schema.engine)} · ${schema.physical_database_count || schema.databases.length}개 DB · ${schema.databases.length}개 영역</span><span>${schema.databases.map(d=>`<code>${esc(d.file)}</code>`).join(' / ')}</span><span>${esc(dateText(schema.inspected_at))} 조회${state.schemaLoading ? ' · 갱신 중' : ''}</span></div>`+
-    `<div class="erd-legend"><span><i class="logical"></i>ID 연결 · 외래키 미선언</span><span><i></i>DB 외래키</span><span>PK 기본키 · FK 외래키 · 1 : N 관계</span></div>`+
-    `<div class="erd-scroll"><div class="erd-strip">${diagram}</div></div>`+
-    `<div class="erd-relations">${schema.relationships.map(r=>`<div class="erd-relation-row"><code>${esc(r.parent_table.split('.').slice(1).join('.'))}.${esc(r.parent_column)} → ${esc(r.child_table.split('.').slice(1).join('.'))}.${esc(r.child_column)}</code><span>${esc(r.note)}</span></div>`).join('')}</div>`+
-    info+`<p class="schema-note">테이블을 누르면 상세 구조를 확인합니다. 선택·실행·성과 테이블은 아직 없습니다.</p>`;
+  $('schema-heading').textContent='서비스 DB';
+  $('schema-description').textContent='같은 DB의 업무 흐름과 실제 테이블 구조를 확인합니다.';
+  if (state.schemaError && !state.database) {$('database-content').innerHTML=`<p class="erd-error" role="alert">${esc(state.schemaError)}</p>`;return;}
+  renderServiceErd();
+  if(state.schemaError)$('database-content').insertAdjacentHTML('afterbegin',`<p class="erd-error" role="alert">갱신하지 못해 마지막으로 조회한 구조를 표시합니다. ${esc(state.schemaError)}</p>`);
 }
+
 function render() {
   renderWorkspaceHeader();
   renderMeta(); renderContext(); renderPrompt(); renderValidation(); renderRewrite(); renderStorage(); controls();
@@ -299,10 +364,11 @@ async function prepareContext() {
       state.contextRequest = null;
     } else {
       const numberOrNull = id => $(id).value.trim() === '' ? null : Number($(id).value);
-      const body = {seller_conditions: {goal:$('goal').value.trim() || null, advertising_budget_won:$('budget').value.trim() || null,
+      const body = {seller_conditions: {...CMOQuestions.read('wb-'),goal:$('goal').value.trim() || null, advertising_budget_won:$('budget').value.trim() || null,
         additional_weekly_capacity:numberOrNull('capacity'),lead_time_days:numberOrNull('lead-time'),
         promotion_active:$('promotion').value === '' ? null : $('promotion').value === 'true',notes:$('notes').value.trim() || null}};
-      c = await api(`/products/${encodeURIComponent($('product').value)}/context`,body); state.contextRequest=body;
+      if($('marketing-data-input').value.trim())body.marketing_data=JSON.parse($('marketing-data-input').value);
+      c = await api(`${state.source === 'capture' ? '/collector/products' : '/products'}/${encodeURIComponent($('product').value)}/context`,body); state.contextRequest=body;
     }
     const preview = await api('/output/preview',{context:c});
     state.context=c; state.preview=preview; state.record=null; state.attempts=[]; state.attempt=0; state.manual=null; state.dirty=false; state.verified=false;
@@ -319,8 +385,10 @@ async function run() {
     const record = await api('/generations', requestContext(),150000);
     const [saved, trace] = await Promise.all([api(`/generations/${encodeURIComponent(record.generation_id)}`),api(`/generations/${encodeURIComponent(record.generation_id)}/attempts`)]);
     state.record=saved; state.verified=JSON.stringify(saved)===JSON.stringify(record); state.attempts=trace.items; state.attempt=Math.max(0,trace.items.length-1); updateAttempts(); render();
-    selectTab(saved.status === 'completed' ? 'response' : 'validation');
-    message(saved.status === 'completed' ? '생성 · 검증 · DB 저장을 완료했습니다.' : saved.status === 'provider_failed' ? `모델 호출 실패 · ${saved.error_code} · 실패 기록은 저장했습니다.` : '재작성 후에도 검증에 실패했습니다. 오류와 각 시도를 확인하세요.',saved.status !== 'completed');
+    selectTab(saved.status === 'validation_failed' ? 'validation' : 'response');
+    message(saved.status === 'completed' ? '생성 · 검증 · DB 저장을 완료했습니다.' : saved.status === 'provider_failed' ? modelFailureMessage(saved.error_code,saved.provider_error) : '재작성 후에도 검증에 실패했습니다. 오류와 각 시도를 확인하세요.',saved.status !== 'completed');
+    await CMOQuestions.refresh();$('domain-answer-fields').innerHTML=CMOQuestions.render('wb-');
+    $('domain-answer-fields').addEventListener('input',dirtyInput);
     await loadHistory();
   } catch(e) { message(e.message,true); await loadHistory().catch(()=>{}); } finally {state.generating=false;setBusy(false);}
 }
@@ -357,8 +425,9 @@ async function loadRecord(id) {
   } catch(e) {message(e.message,true);} finally {setBusy(false);}
 }
 function sourceView() {
-  $('demo-fields').hidden=state.source!=='demo';$('json-fields').hidden=state.source!=='json';
-  ['demo','json'].forEach(k => {$('source-'+k).classList.toggle('selected',state.source===k);$('source-'+k).setAttribute('aria-pressed',String(state.source===k));});
+  $('demo-fields').hidden=state.source==='json';$('json-fields').hidden=state.source!=='json';
+  if(state.source!=='json')$('product').innerHTML=(state.source==='capture'?state.captureProducts:state.products).map(p=>`<option value="${esc(p.product_id)}">${esc(p.name)}</option>`).join('');
+  ['capture','demo','json'].forEach(k => {$('source-'+k).classList.toggle('selected',state.source===k);$('source-'+k).setAttribute('aria-pressed',String(state.source===k));});
 }
 async function copy(text) {
   try {await navigator.clipboard.writeText(text);toast('복사했습니다.');} catch {toast('브라우저에서 복사를 허용하지 않았습니다. 텍스트를 선택해 복사하세요.');}
@@ -370,24 +439,47 @@ function exportTrace() {
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);
   const a=document.createElement('a');a.href=url;a.download=`cmo-output-${state.record?.generation_id || state.context.context_id}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+async function loadWorkspace() {
+  if(state.workspaceReady)return;
+  if(state.workspaceLoading)return state.workspaceLoading;
+  state.workspaceLoading=(async()=>{
+    const products=await api('/products');
+    state.products=products.items;
+    if(state.health?.collector){const captured=await api('/collector/products');state.captureProducts=captured.items;state.source='capture';$('source-capture').hidden=false;sourceView();applyPreset('unknown');$('preset').value='unknown';}
+    $('product').innerHTML=(state.source==='capture'?state.captureProducts:products.items).map(p => `<option value="${esc(p.product_id)}">${esc(p.name)}</option>`).join('');
+    if (!products.items.length) throw new Error('선택할 상품이 없습니다. 외부 JSON 입력을 사용할 수 있습니다.');
+    await loadHistory();const generation=new URLSearchParams(location.search).get('generation_id');if(generation)await loadRecord(generation);else await prepareContext();
+    state.workspaceReady=true;
+  })();
+  try{return await state.workspaceLoading;}finally{state.workspaceLoading=null;}
+}
+
 async function init() {
-  const requestedView=location.hash==='#db' ? 'database' : location.hash==='#materials' ? 'materials' : 'flow';
+  const requestedView=viewFromHash();
   if (requestedView!=='flow') selectView(requestedView);
   render();updateAttempts();
   try {
-    const [health,products]=await Promise.all([api('/health'),api('/products')]);state.health=health;
-    if(health.storage_engine==='D1')document.querySelector('.side-footer').innerHTML='입력 API · 출력 하네스 · D1<br><span>실행·성과 기록은 아직 연결 전</span>';
+    const health=await api('/health');state.health=health;
+    if(health.storage_engine==='D1')document.querySelector('.side-footer').innerHTML='입력 API · 출력 하네스 · D1<br><span>선택·실행·관측 결과·사례 저장</span>';
     $('connection').classList.add('online');$('connection').textContent=`${health.deployment==='cloudflare'?'Cloudflare':'로컬'} API · ${health.llm_provider==='mock'?'목 모델':health.llm_provider}`;
     $('foot-mode').textContent=health.llm_provider==='mock' ? '목 응답 모드 · LLM 호출·과금 없음' : `${health.llm_provider} · ${health.llm_model} · ${health.llm_ready === false ? "API 키 미설정" : "실제 API 호출"}`;
-    $('paid-mode').hidden=health.llm_provider==='mock';
-    $('product').innerHTML=products.items.map(p => `<option value="${esc(p.product_id)}">${esc(p.name)}</option>`).join('');
-    if (!products.items.length) throw new Error('선택할 상품이 없습니다. 외부 JSON 입력을 사용할 수 있습니다.');
-    await loadHistory();await prepareContext();
+    $('paid-mode').hidden=health.llm_provider==='mock'||state.view!=='flow';
+    if(state.view!=='database')await loadWorkspace();
   } catch(e) {$('connection').classList.add('offline');$('connection').textContent='연결 확인 필요';message(e.message,true);}
 }
 
 $('context-form').addEventListener('submit',e=>{e.preventDefault();selectView('flow');prepareContext();});
 $('view-flow').addEventListener('click',()=>selectView('flow'));
+$('nav-workbench').addEventListener('click',()=>selectView(lastWorkbenchView));
+window.harnessSample=()=>({context:state.context,raw_output:$('raw-output').value||state.attempts[state.attempt]?.raw_output||''});
+$('nav-improvement').addEventListener('click',()=>selectView('improvement'));
+$('nav-content').addEventListener('click',()=>selectView('content'));
+$('nav-harness').addEventListener('click',()=>selectView('harness'));
+$('nav-patterns').addEventListener('click',()=>selectView('patterns'));
+$('nav-customers').addEventListener('click',()=>selectView('customers'));
+$('nav-store').addEventListener('click',()=>selectView('store'));
+$('nav-domain').addEventListener('click',()=>selectView('domain'));
+$('nav-checklist').addEventListener('click',()=>selectView('checklist'));
 $('view-database').addEventListener('click',()=>selectView('database'));
 $('view-materials').addEventListener('click',()=>selectView('materials'));
 installMaterialEvents();
@@ -399,7 +491,7 @@ $('export-trace').addEventListener('click',exportTrace);$('paid-confirm').addEve
 $('preset').addEventListener('change',()=>{applyPreset($('preset').value);dirtyInput();});
 document.querySelectorAll('#demo-fields input,#demo-fields textarea,#demo-fields select').forEach(el=>el.addEventListener('input',dirtyInput));
 $('external-context').addEventListener('input',dirtyInput);
-['demo','json'].forEach(k=>$('source-'+k).addEventListener('click',()=>{state.source=k;sourceView();dirtyInput();}));
+['capture','demo','json'].forEach(k=>$('source-'+k).addEventListener('click',()=>{state.source=k;sourceView();if(k==='capture'){applyPreset('unknown');$('preset').value='unknown';}dirtyInput();}));
 $('context-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;if(file.size>250000){message('Context 파일은 250 KB 이하로 준비하세요.',true);return;}$('external-context').value=await file.text();dirtyInput();});
 document.querySelectorAll('[data-tab]').forEach(el=>{el.addEventListener('click',()=>selectTab(el.dataset.tab));el.addEventListener('keydown',e=>{if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;e.preventDefault();const tabs=[...document.querySelectorAll('[data-tab]')];let i=tabs.indexOf(el);i=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;selectTab(tabs[i].dataset.tab,true);});});
 $('attempt-select').addEventListener('change',()=>{state.attempt=Number($('attempt-select').value);state.manual=null;updateAttempts();renderPrompt();renderValidation();renderMeta();controls();});
@@ -409,5 +501,5 @@ $('copy-response').addEventListener('click',()=>copy($('raw-output').value));
 $('refresh-history').addEventListener('click',()=>loadHistory().catch(e=>message(e.message,true)));
 $('history-more').addEventListener('click',()=>loadHistory(true).catch(e=>message(e.message,true)));
 document.addEventListener('click',e=>{const copyButton=e.target.closest('[data-copy]');if(copyButton)copy(buffers.get(copyButton.dataset.copy)||'');const record=e.target.closest('[data-generation]');if(record)loadRecord(record.dataset.generation);const table=e.target.closest('[data-db-table]');if(table){state.selectedTable=table.dataset.dbTable;renderDatabaseSchema();$('database-content').querySelector(`[data-db-table="${CSS.escape(state.selectedTable)}"]`)?.focus();}});
-window.addEventListener('hashchange',()=>{const view=location.hash==='#materials'?'materials':location.hash==='#db'?'database':'flow';if(state.view!==view)selectView(view);});
+window.addEventListener('hashchange',()=>{const view=viewFromHash();if(state.view!==view)selectView(view);});
 init();

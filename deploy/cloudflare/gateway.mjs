@@ -98,6 +98,12 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url),
       path = url.pathname;
+    if (/^\/r\/[a-f0-9]{32}$/.test(path)) {
+      if (!['GET','HEAD'].includes(request.method)) return reply('{}',405);
+      const headers=new Headers(request.headers);headers.delete('Cookie');headers.delete('Authorization');
+      try { return await env.API.fetch(new Request(request,{headers})); }
+      catch { return reply('잠시 후 다시 열어 주세요.',503,'text/plain; charset=utf-8'); }
+    }
     if (!env.WORKBENCH_PASSWORD || env.WORKBENCH_PASSWORD.length < 24)
       return reply(JSON.stringify({ detail: "접속 설정이 필요합니다" }), 503);
     if (request.method !== "GET" && request.method !== "HEAD") {
@@ -131,7 +137,7 @@ export default {
     }
     const authenticated = await validSession(request, env.WORKBENCH_PASSWORD);
     if (!authenticated) {
-      if ((path === "/" || path === "/workbench") && request.method === "GET")
+      if ((path === "/" || path === "/workbench" || path === '/mvp') && request.method === "GET")
         return reply(login, 200, "text/html; charset=utf-8");
       return reply(
         JSON.stringify({ detail: "워크벤치에 먼저 접속해 주세요" }),
@@ -145,11 +151,12 @@ export default {
       path.startsWith("/ocr-assets/") ||
       path.startsWith("/material-images/") ||
       path === "/" ||
-      path === "/workbench"
+      path === "/workbench" || path === '/mvp'
     ) {
       const assetUrl = new URL(url);
       if (path === "/" || path === "/workbench")
         assetUrl.pathname = "/index.html";
+      if (path === '/mvp') assetUrl.pathname='/workbench-assets/mvp/index.html';
       const asset = await env.ASSETS.fetch(
         new Request(assetUrl, { method: request.method }),
       );
@@ -159,7 +166,7 @@ export default {
       return new Response(asset.body, { status: asset.status, headers });
     }
     if (
-      /^\/(health|products|issues|contexts|generations|output|materials|docs|openapi\.json)(\/|$)/.test(
+      /^\/(tracking|service|content|harness|store|collector|domain|health|products|issues|contexts|generations|output|materials|decisions|executions|performance-reviews|mvp|docs|openapi\.json)(\/|$)/.test(
         path,
       )
     ) {

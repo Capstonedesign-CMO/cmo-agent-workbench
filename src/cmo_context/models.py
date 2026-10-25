@@ -2,7 +2,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Any, Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 
 # Keep Decimal arithmetic/serialization; prevent schema-based docs examples
@@ -129,13 +129,37 @@ class Signal(Contract):
     evidence_refs: list[str]
 
 
+class SalesReportAnalysis(Contract):
+    source: str
+    period_end: date
+    metrics: dict[str, Comparison]
+    weekly: list[dict[str, Any]] = Field(default_factory=list)
+    interpretation: str = "판매분석 집계의 결제 상품 수량·결제금액. 상품주문 원자료의 최초·잔여 수량과 별개."
+
+
 class Analysis(Contract):
     orders: OrdersAnalysis
     advertising: AdvertisingAnalysis
     signals: list[Signal]
+    sales_report: SalesReportAnalysis | None = None
+    marketing: dict[str, Any] | None = None
+    store_planning: dict[str, Any] | None = None
+    product_patterns: dict[str, Any] | None = None
+    customer_purchase: dict[str, Any] | None = None
+    channel_response: dict[str, Any] | None = None
 
 
 class SellerConditions(Contract):
+    marketing_goal: str | None = Field(default=None, max_length=100)
+    fulfillment_capacity: str | None = Field(default=None, max_length=100)
+    inventory_status: str | None = Field(default=None, max_length=100)
+    available_actions: list[str] | None = Field(default=None, max_length=20)
+    product_type: str | None = Field(default=None, max_length=100)
+    product_lifecycle_stage: str | None = Field(default=None, max_length=100)
+    margin_level: str | None = Field(default=None, max_length=100)
+    ad_budget_flexibility: str | None = Field(default=None, max_length=100)
+    max_daily_orders: int | None = Field(default=None, ge=0, le=1000000000)
+    inventory_quantity: int | None = Field(default=None, ge=0, le=1000000000)
     goal: str | None = Field(default=None, min_length=1, max_length=500)
     advertising_budget_won: DecimalNumber | None = Field(default=None, ge=0, examples=["100000"])
     additional_weekly_capacity: int | None = Field(default=None, ge=0)
@@ -190,7 +214,44 @@ class PastCase(Contract):
     situation: dict[str, Any] = Field(default_factory=dict)
 
 
+class MarketingDay(Contract):
+    date: date
+    values: dict[str, DecimalNumber | None]
+
+class MarketingPeriod(Contract):
+    start: date
+    end: date
+    status: Literal["complete", "partial"]
+    values: dict[str, DecimalNumber | None]
+    source_ref: str = Field(min_length=1, max_length=500)
+
+class MarketingData(Contract):
+    daily: list[MarketingDay] = Field(default_factory=list, max_length=366)
+    periods: list[MarketingPeriod] = Field(default_factory=list, max_length=100)
+    source_ref: str = Field(min_length=1, max_length=500)
+
+    @model_validator(mode="after")
+    def validate_material(self):
+        from .marketing import SOURCES
+        import re
+        allowed=(set(SOURCES)-{'revenue','orders','units_sold','canceled_orders','completed_orders','refunded_orders'})|{'initial_revenue','remaining_revenue','initial_quantity','remaining_quantity','product_orders','distinct_orders','canceled_product_orders','canceled_distinct_orders','completed_product_orders','completed_distinct_orders','refunded_product_orders','refunded_distinct_orders'}
+        if len({r.date for r in self.daily})!=len(self.daily):raise ValueError('일별 자료 날짜 중복')
+        seen=set()
+        for row in [*self.daily,*self.periods]:
+            if isinstance(row,MarketingPeriod):
+                if row.start>row.end or (row.end-row.start).days>365:raise ValueError('기간 순서·길이 오류')
+                for key in row.values:
+                    ident=(row.start,row.end,key)
+                    if ident in seen:raise ValueError('기간·지표 집계 중복')
+                    seen.add(ident)
+            if isinstance(row,MarketingDay) and any(k in row.values for k in ['visitors','buyers']):raise ValueError('순 방문자·구매자는 기간별 중복 제거 집계로 전달하세요')
+            for k,v in row.values.items():
+                if k not in allowed:raise ValueError('알 수 없는 원자료 필드: '+k)
+                if v is not None and (not v.is_finite() or (v<0 and k!='ad_profit') or not re.fullmatch(r'-?\d+(?:\.\d{1,6})?',str(v))):raise ValueError('원자료는 유한한 수치·소수점 6자리 이내로 전달하세요')
+        return self
+
 class ContextRequest(Contract):
+    marketing_data: MarketingData | None = None
     seller_conditions: SellerConditions = Field(default_factory=SellerConditions)
     operation_events: list[OperationEvent] = Field(default_factory=list, max_length=100)
     include_past_cases: bool = True

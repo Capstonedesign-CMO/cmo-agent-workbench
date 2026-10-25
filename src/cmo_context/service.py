@@ -13,6 +13,7 @@ from .models import (Analysis, Context, ContextRequest, Evidence, Harness, Issue
                      Observations, PastCase, ProductList, Quality)
 from .provider import DataError, ProductNotFound, SnapshotProvider
 from .storage import ContextArchive
+from .marketing import calculate, source_from_context, merge_source
 
 
 class ContextService:
@@ -20,10 +21,11 @@ class ContextService:
         self.provider = provider
         self.policy_path = policy_path
         self.archive = archive
+        self.policy_loader = None
 
     def load(self):
         try:
-            policy, digest = load_policy(self.policy_path)
+            policy, digest = self.policy_loader() if self.policy_loader else load_policy(self.policy_path)
             return normalize(self.provider.load(), policy.max_detail_chars), policy, digest
         except (KeyError, TypeError, ValueError, ValidationError) as exc:
             if isinstance(exc, DataError):
@@ -54,10 +56,21 @@ class ContextService:
         as_of = as_of or date.fromisoformat(data.raw.manifest["as_of"])
         if as_of > instant(data.raw.manifest["collected_at"]).astimezone(KST).date():
             raise DataError("as_of cannot be later than snapshot collection date")
+        from .marketing import validate_conditions,plan
+        try:validate_conditions(plan(policy),request.seller_conditions)
+        except ValueError as e:raise DataError(str(e)) from e
         windows = periods_for(as_of, policy)
         orders = order_analysis(data, pid, windows)
         ads = ad_analysis(data, pid, windows)
         signals = detect_signals(data, pid, orders, ads, policy)
+        from .marketing_source import source_from_data
+        source=source_from_data(data,pid,as_of)
+        extra=request.marketing_data.model_dump(mode="json") if request.marketing_data else None
+        if extra:
+            source=merge_source(source,extra);source['evidence_refs'].append('E_MARKETING_INPUT')
+        marketing,extra_signals=calculate(source,policy.model_dump(mode="json"),{"source_mode":data.raw.manifest.get("source_mode","capture"),"analysis":{"advertising":ads.model_dump(mode="json")}})
+        from .models import Signal
+        signals.extend(Signal.model_validate(r) for r in extra_signals)
         missing = missing_information(policy, request.seller_conditions, signals)
         quality = self._quality(data, orders.daily, ads.daily, pid)
         try:
@@ -83,6 +96,8 @@ class ContextService:
                      period=period(windows.previous.start, windows.recent.end), collected_at=quality.last_collected_at,
                      note="연결·자료 미확보이면 수치 없음. salesAmt는 광고비(VAT 포함)."),
         ]
+        if request.marketing_data:
+            evidence.append(Evidence(evidence_id='E_MARKETING_INPUT',source=request.marketing_data.source_ref,fields=sorted({k for row in [*request.marketing_data.daily,*request.marketing_data.periods] for k in row.values}),collected_at=created,note='추가 제공한 집계 자료. 네이버 API 직접 수집 결과로 취급하지 않음.'))
         unavailable = sorted({action for item in missing for action in item.blocks})
         if ads.status == "unavailable":
             unavailable.append("광고 실적에 근거한 확정적 제안")
@@ -95,7 +110,7 @@ class ContextService:
             source_mode=data.raw.manifest["source_mode"], created_at=created,
             policy_version=policy.version, policy_digest=policy_digest, series_included=include_series,
             product=data.products[pid],
-            periods=windows, analysis=Analysis(orders=orders, advertising=ads, signals=signals),
+            periods=windows, analysis=Analysis(orders=orders, advertising=ads, signals=signals,marketing=marketing),
             seller_conditions=request.seller_conditions, operation_events=request.operation_events,
             missing_information=missing,
             input_harness=Harness(status="ready_with_limitations" if missing or unavailable or quality.orders_missing_dates else "ready",
@@ -104,6 +119,13 @@ class ContextService:
         )
         # Time-independent ID identifies the input contents including policy, conditions and history.
         identity = result.model_dump(mode="json", exclude={"created_at", "context_id"})
+        # Preserve pre-pattern IDs when this optional enrichment is absent.
+        if identity["analysis"].get("product_patterns") is None:
+            identity["analysis"].pop("product_patterns", None)
+        if identity["analysis"].get("customer_purchase") is None:
+            identity["analysis"].pop("customer_purchase", None)
+        if identity["analysis"].get("channel_response") is None:
+            identity["analysis"].pop("channel_response", None)
         result.context_id = "ctx_" + hashlib.sha256(json.dumps(identity, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:24]
         existing = self.archive.get(result.context_id)
         if existing:
@@ -116,7 +138,7 @@ class ContextService:
         items = []
         for pid in data.products:
             ctx = self.context(pid)
-            score = sum((policy.ranking_weights.get(s.code, Decimal(0)) for s in ctx.analysis.signals), Decimal(0))
+            score = sum((policy.ranking_weights.get(s.code, Decimal(str((policy.marketing_plan or {}).get('metrics',{}).get(s.code.removeprefix('MARKETING_').rsplit('_',1)[0].lower(),{}).get('weight',0)))) for s in ctx.analysis.signals), Decimal(0))
             if score > 0:
                 items.append(Issue(product_id=pid, product_name=ctx.product.name, score=score,
                                    signals=ctx.analysis.signals, context_id=ctx.context_id))

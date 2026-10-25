@@ -1,13 +1,13 @@
 {
   "context": {
     "schema_version": "1.0.0",
-    "context_id": "ctx_6b518f32429c0ddf651d428b",
+    "context_id": "ctx_f0ddd73f5bb442ace895bfbe",
     "snapshot_id": "snap_58a8f206b5b883331c0d04c9",
     "store_id": "demo-store",
     "source_mode": "mock",
-    "created_at": "2026-10-04T15:12:28.517410+09:00",
+    "created_at": "2026-10-06T21:11:43.989601+09:00",
     "policy_version": "draft-0.1.0",
-    "policy_digest": "f5c2f23d115ef7147eadefab",
+    "policy_digest": "02e42e4ed78b19007b0e1eac",
     "series_included": false,
     "product": {
       "product_id": "1001",
@@ -370,10 +370,1515 @@
           "evidence_refs": [
             "E_ADS_1001"
           ]
+        },
+        {
+          "code": "MARKETING_AD_CONVERSIONS_DOWN",
+          "kind": "observed_change",
+          "metric_ref": "/analysis/marketing/metrics/ad_conversions/short",
+          "evidence_refs": [
+            "E_ORDERS_1001",
+            "E_ADS_1001"
+          ]
+        },
+        {
+          "code": "MARKETING_AD_CVR_DOWN",
+          "kind": "observed_change",
+          "metric_ref": "/analysis/marketing/metrics/ad_cvr/short",
+          "evidence_refs": [
+            "E_ORDERS_1001",
+            "E_ADS_1001"
+          ]
+        },
+        {
+          "code": "MARKETING_CPA_UP",
+          "kind": "observed_change",
+          "metric_ref": "/analysis/marketing/metrics/cpa/short",
+          "evidence_refs": [
+            "E_ORDERS_1001",
+            "E_ADS_1001"
+          ]
+        },
+        {
+          "code": "MARKETING_AD_REVENUE_DOWN",
+          "kind": "observed_change",
+          "metric_ref": "/analysis/marketing/metrics/ad_revenue/short",
+          "evidence_refs": [
+            "E_ORDERS_1001",
+            "E_ADS_1001"
+          ]
+        },
+        {
+          "code": "MARKETING_ROAS_DOWN",
+          "kind": "observed_change",
+          "metric_ref": "/analysis/marketing/metrics/roas/short",
+          "evidence_refs": [
+            "E_ORDERS_1001",
+            "E_ADS_1001"
+          ]
         }
-      ]
+      ],
+      "sales_report": null,
+      "marketing": {
+        "periods": {
+          "previous": {
+            "start": "2026-08-08",
+            "end": "2026-09-04",
+            "days": 28
+          },
+          "recent": {
+            "start": "2026-09-05",
+            "end": "2026-10-02",
+            "days": 28
+          },
+          "previous_short": {
+            "start": "2026-09-19",
+            "end": "2026-09-25",
+            "days": 7
+          },
+          "recent_short": {
+            "start": "2026-09-26",
+            "end": "2026-10-02",
+            "days": 7
+          }
+        },
+        "metrics": {
+          "revenue": {
+            "label": "매출액",
+            "unit": "원",
+            "previous": "1960000.000000",
+            "recent": "980000.000000",
+            "difference": "-980000.000000",
+            "change_percent": "-50.000000",
+            "status": "complete",
+            "reason": null,
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "sales",
+            "enabled": true,
+            "formula": {
+              "operation": "total",
+              "numerator": "revenue",
+              "denominator": null,
+              "subtract": [],
+              "multiplier": 1
+            },
+            "short": {
+              "label": "매출액",
+              "unit": "원",
+              "previous": "245000.000000",
+              "recent": "245000.000000",
+              "difference": "0.000000",
+              "change_percent": "0.000000",
+              "status": "complete",
+              "reason": null,
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": "35000.000000",
+            "baseline_daily_average": "35000.000000",
+            "vs_baseline_percent": "0.000000",
+            "baseline_comparison_basis": "일평균",
+            "trend": "FLAT",
+            "trend_change_percent": "0.000000",
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": null,
+            "variable_aliases": {
+              "revenue_last_7d": "245000.000000",
+              "revenue_prev_7d": "245000.000000",
+              "revenue_wow_rate": "0.000000",
+              "revenue_avg_7d": "35000.000000",
+              "revenue_avg_28d": "35000.000000",
+              "revenue_vs_28d_rate": "0.000000",
+              "revenue_trend_7d": "FLAT"
+            }
+          },
+          "orders": {
+            "label": "주문수",
+            "unit": "건",
+            "previous": "28.000000",
+            "recent": "28.000000",
+            "difference": "0.000000",
+            "change_percent": "0.000000",
+            "status": "complete",
+            "reason": null,
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "sales",
+            "enabled": true,
+            "formula": {
+              "operation": "total",
+              "numerator": "orders",
+              "denominator": null,
+              "subtract": [],
+              "multiplier": 1
+            },
+            "short": {
+              "label": "주문수",
+              "unit": "건",
+              "previous": "7.000000",
+              "recent": "7.000000",
+              "difference": "0.000000",
+              "change_percent": "0.000000",
+              "status": "complete",
+              "reason": null,
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": "1.000000",
+            "baseline_daily_average": "1.000000",
+            "vs_baseline_percent": "0.000000",
+            "baseline_comparison_basis": "일평균",
+            "trend": "FLAT",
+            "trend_change_percent": "0.000000",
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": null,
+            "variable_aliases": {
+              "orders_last_7d": "7.000000",
+              "orders_prev_7d": "7.000000",
+              "orders_wow_rate": "0.000000",
+              "orders_avg_7d": "1.000000",
+              "orders_avg_28d": "1.000000",
+              "orders_vs_28d_rate": "0.000000",
+              "orders_trend_7d": "FLAT"
+            }
+          },
+          "units_sold": {
+            "label": "판매수량",
+            "unit": "개",
+            "previous": "56.000000",
+            "recent": "28.000000",
+            "difference": "-28.000000",
+            "change_percent": "-50.000000",
+            "status": "complete",
+            "reason": null,
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "sales",
+            "enabled": true,
+            "formula": {
+              "operation": "total",
+              "numerator": "units_sold",
+              "denominator": null,
+              "subtract": [],
+              "multiplier": 1
+            },
+            "short": {
+              "label": "판매수량",
+              "unit": "개",
+              "previous": "7.000000",
+              "recent": "7.000000",
+              "difference": "0.000000",
+              "change_percent": "0.000000",
+              "status": "complete",
+              "reason": null,
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": "1.000000",
+            "baseline_daily_average": "1.000000",
+            "vs_baseline_percent": "0.000000",
+            "baseline_comparison_basis": "일평균",
+            "trend": "FLAT",
+            "trend_change_percent": "0.000000",
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": null,
+            "variable_aliases": {
+              "units_sold_last_7d": "7.000000",
+              "units_sold_prev_7d": "7.000000",
+              "units_sold_wow_rate": "0.000000",
+              "units_sold_avg_7d": "1.000000",
+              "units_sold_avg_28d": "1.000000",
+              "units_sold_vs_28d_rate": "0.000000",
+              "units_sold_trend_7d": "FLAT"
+            }
+          },
+          "aov": {
+            "label": "객단가 (AOV)",
+            "unit": "원/건",
+            "previous": "70000.000000",
+            "recent": "35000.000000",
+            "difference": "-35000.000000",
+            "change_percent": "-50.000000",
+            "status": "complete",
+            "reason": null,
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "sales",
+            "enabled": true,
+            "formula": {
+              "operation": "ratio",
+              "numerator": "revenue",
+              "denominator": "orders",
+              "subtract": [],
+              "multiplier": 1
+            },
+            "short": {
+              "label": "객단가 (AOV)",
+              "unit": "원/건",
+              "previous": "35000.000000",
+              "recent": "35000.000000",
+              "difference": "0.000000",
+              "change_percent": "0.000000",
+              "status": "complete",
+              "reason": null,
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": null,
+            "baseline_daily_average": null,
+            "vs_baseline_percent": "0.000000",
+            "baseline_comparison_basis": "기간별 비율 비교",
+            "trend": "FLAT",
+            "trend_change_percent": "0.000000",
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": null,
+            "variable_aliases": {
+              "aov_last_7d": "35000.000000",
+              "aov_prev_7d": "35000.000000",
+              "aov_wow_rate": "0.000000",
+              "aov_avg_7d": null,
+              "aov_avg_28d": null,
+              "aov_vs_28d_rate": "0.000000",
+              "aov_trend_7d": "FLAT"
+            }
+          },
+          "cancel_rate": {
+            "label": "취소율",
+            "unit": "%",
+            "previous": "0.000000",
+            "recent": "0.000000",
+            "difference": "0.000000",
+            "change_percent": null,
+            "status": "complete",
+            "reason": "이전 값이 0이므로 변화율 계산 불가",
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "sales",
+            "enabled": true,
+            "formula": {
+              "operation": "ratio",
+              "numerator": "canceled_orders",
+              "denominator": "orders",
+              "subtract": [],
+              "multiplier": 100
+            },
+            "short": {
+              "label": "취소율",
+              "unit": "%",
+              "previous": "0.000000",
+              "recent": "0.000000",
+              "difference": "0.000000",
+              "change_percent": null,
+              "status": "complete",
+              "reason": "이전 값이 0이므로 변화율 계산 불가",
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": null,
+            "baseline_daily_average": null,
+            "vs_baseline_percent": null,
+            "baseline_comparison_basis": "기간별 비율 비교",
+            "trend": "FLAT",
+            "trend_change_percent": null,
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": null,
+            "variable_aliases": {
+              "cancel_rate_last_7d": "0.000000",
+              "cancel_rate_prev_7d": "0.000000",
+              "cancel_rate_wow_rate": null,
+              "cancel_rate_avg_7d": null,
+              "cancel_rate_avg_28d": null,
+              "cancel_rate_vs_28d_rate": null,
+              "cancel_rate_trend_7d": "FLAT"
+            }
+          },
+          "refund_rate": {
+            "label": "반품·환불률",
+            "unit": "%",
+            "previous": null,
+            "recent": null,
+            "difference": null,
+            "change_percent": null,
+            "status": "unavailable",
+            "reason": "필요 원자료·전체 날짜 커버리지 미확보 또는 분모 0",
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "sales",
+            "enabled": true,
+            "formula": {
+              "operation": "ratio",
+              "numerator": "refunded_orders",
+              "denominator": "completed_orders",
+              "subtract": [],
+              "multiplier": 100
+            },
+            "short": {
+              "label": "반품·환불률",
+              "unit": "%",
+              "previous": null,
+              "recent": null,
+              "difference": null,
+              "change_percent": null,
+              "status": "unavailable",
+              "reason": "필요 원자료·전체 날짜 커버리지 미확보 또는 분모 0",
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": null,
+            "baseline_daily_average": null,
+            "vs_baseline_percent": null,
+            "baseline_comparison_basis": "기간별 비율 비교",
+            "trend": null,
+            "trend_change_percent": null,
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": "일별 자료·최소 관측 일수 미충족",
+            "variable_aliases": {
+              "refund_rate_last_7d": null,
+              "refund_rate_prev_7d": null,
+              "refund_rate_wow_rate": null,
+              "refund_rate_avg_7d": null,
+              "refund_rate_avg_28d": null,
+              "refund_rate_vs_28d_rate": null,
+              "refund_rate_trend_7d": null
+            }
+          },
+          "product_views": {
+            "label": "상품 조회수",
+            "unit": "회",
+            "previous": null,
+            "recent": null,
+            "difference": null,
+            "change_percent": null,
+            "status": "unavailable",
+            "reason": "필요 원자료·전체 날짜 커버리지 미확보 또는 분모 0",
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "traffic",
+            "enabled": true,
+            "formula": {
+              "operation": "total",
+              "numerator": "product_views",
+              "denominator": null,
+              "subtract": [],
+              "multiplier": 1
+            },
+            "short": {
+              "label": "상품 조회수",
+              "unit": "회",
+              "previous": null,
+              "recent": null,
+              "difference": null,
+              "change_percent": null,
+              "status": "unavailable",
+              "reason": "필요 원자료·전체 날짜 커버리지 미확보 또는 분모 0",
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": null,
+            "baseline_daily_average": null,
+            "vs_baseline_percent": null,
+            "baseline_comparison_basis": "일평균",
+            "trend": null,
+            "trend_change_percent": null,
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": "일별 자료·최소 관측 일수 미충족",
+            "variable_aliases": {
+              "product_views_last_7d": null,
+              "product_views_prev_7d": null,
+              "product_views_wow_rate": null,
+              "product_views_avg_7d": null,
+              "product_views_avg_28d": null,
+              "product_views_vs_28d_rate": null,
+              "product_views_trend_7d": null
+            }
+          },
+          "visitors": {
+            "label": "순 방문자수",
+            "unit": "명",
+            "previous": null,
+            "recent": null,
+            "difference": null,
+            "change_percent": null,
+            "status": "unavailable",
+            "reason": "필요 원자료·전체 날짜 커버리지 미확보 또는 분모 0",
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "traffic",
+            "enabled": true,
+            "formula": {
+              "operation": "total",
+              "numerator": "visitors",
+              "denominator": null,
+              "subtract": [],
+              "multiplier": 1
+            },
+            "short": {
+              "label": "순 방문자수",
+              "unit": "명",
+              "previous": null,
+              "recent": null,
+              "difference": null,
+              "change_percent": null,
+              "status": "unavailable",
+              "reason": "필요 원자료·전체 날짜 커버리지 미확보 또는 분모 0",
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": null,
+            "baseline_daily_average": null,
+            "vs_baseline_percent": null,
+            "baseline_comparison_basis": "기간 길이가 달라 순 인원 기준선 비교하지 않음",
+            "trend": null,
+            "trend_change_percent": null,
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": "일별 자료·최소 관측 일수 미충족",
+            "variable_aliases": {
+              "visitors_last_7d": null,
+              "visitors_prev_7d": null,
+              "visitors_wow_rate": null,
+              "visitors_avg_7d": null,
+              "visitors_avg_28d": null,
+              "visitors_vs_28d_rate": null,
+              "visitors_trend_7d": null
+            }
+          },
+          "buyers": {
+            "label": "구매자수",
+            "unit": "명",
+            "previous": null,
+            "recent": null,
+            "difference": null,
+            "change_percent": null,
+            "status": "unavailable",
+            "reason": "필요 원자료·전체 날짜 커버리지 미확보 또는 분모 0",
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "traffic",
+            "enabled": true,
+            "formula": {
+              "operation": "total",
+              "numerator": "buyers",
+              "denominator": null,
+              "subtract": [],
+              "multiplier": 1
+            },
+            "short": {
+              "label": "구매자수",
+              "unit": "명",
+              "previous": null,
+              "recent": null,
+              "difference": null,
+              "change_percent": null,
+              "status": "unavailable",
+              "reason": "필요 원자료·전체 날짜 커버리지 미확보 또는 분모 0",
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": null,
+            "baseline_daily_average": null,
+            "vs_baseline_percent": null,
+            "baseline_comparison_basis": "기간 길이가 달라 순 인원 기준선 비교하지 않음",
+            "trend": null,
+            "trend_change_percent": null,
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": "일별 자료·최소 관측 일수 미충족",
+            "variable_aliases": {
+              "buyers_last_7d": null,
+              "buyers_prev_7d": null,
+              "buyers_wow_rate": null,
+              "buyers_avg_7d": null,
+              "buyers_avg_28d": null,
+              "buyers_vs_28d_rate": null,
+              "buyers_trend_7d": null
+            }
+          },
+          "purchase_cvr": {
+            "label": "구매 전환율",
+            "unit": "%",
+            "previous": null,
+            "recent": null,
+            "difference": null,
+            "change_percent": null,
+            "status": "unavailable",
+            "reason": "필요 원자료·전체 날짜 커버리지 미확보 또는 분모 0",
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "traffic",
+            "enabled": true,
+            "formula": {
+              "operation": "ratio",
+              "numerator": "buyers",
+              "denominator": "visitors",
+              "subtract": [],
+              "multiplier": 100
+            },
+            "short": {
+              "label": "구매 전환율",
+              "unit": "%",
+              "previous": null,
+              "recent": null,
+              "difference": null,
+              "change_percent": null,
+              "status": "unavailable",
+              "reason": "필요 원자료·전체 날짜 커버리지 미확보 또는 분모 0",
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": null,
+            "baseline_daily_average": null,
+            "vs_baseline_percent": null,
+            "baseline_comparison_basis": "기간별 비율 비교",
+            "trend": null,
+            "trend_change_percent": null,
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": "일별 자료·최소 관측 일수 미충족",
+            "variable_aliases": {
+              "purchase_cvr_last_7d": null,
+              "purchase_cvr_prev_7d": null,
+              "purchase_cvr_wow_rate": null,
+              "purchase_cvr_avg_7d": null,
+              "purchase_cvr_avg_28d": null,
+              "purchase_cvr_vs_28d_rate": null,
+              "purchase_cvr_trend_7d": null
+            }
+          },
+          "add_to_cart": {
+            "label": "장바구니 추가수",
+            "unit": "회",
+            "previous": null,
+            "recent": null,
+            "difference": null,
+            "change_percent": null,
+            "status": "unavailable",
+            "reason": "필요 원자료·전체 날짜 커버리지 미확보 또는 분모 0",
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "traffic",
+            "enabled": true,
+            "formula": {
+              "operation": "total",
+              "numerator": "add_to_cart",
+              "denominator": null,
+              "subtract": [],
+              "multiplier": 1
+            },
+            "short": {
+              "label": "장바구니 추가수",
+              "unit": "회",
+              "previous": null,
+              "recent": null,
+              "difference": null,
+              "change_percent": null,
+              "status": "unavailable",
+              "reason": "필요 원자료·전체 날짜 커버리지 미확보 또는 분모 0",
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": null,
+            "baseline_daily_average": null,
+            "vs_baseline_percent": null,
+            "baseline_comparison_basis": "일평균",
+            "trend": null,
+            "trend_change_percent": null,
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": "일별 자료·최소 관측 일수 미충족",
+            "variable_aliases": {
+              "add_to_cart_last_7d": null,
+              "add_to_cart_prev_7d": null,
+              "add_to_cart_wow_rate": null,
+              "add_to_cart_avg_7d": null,
+              "add_to_cart_avg_28d": null,
+              "add_to_cart_vs_28d_rate": null,
+              "add_to_cart_trend_7d": null
+            }
+          },
+          "cart_rate": {
+            "label": "장바구니 전환율",
+            "unit": "%",
+            "previous": null,
+            "recent": null,
+            "difference": null,
+            "change_percent": null,
+            "status": "unavailable",
+            "reason": "필요 원자료·전체 날짜 커버리지 미확보 또는 분모 0",
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "traffic",
+            "enabled": true,
+            "formula": {
+              "operation": "ratio",
+              "numerator": "add_to_cart",
+              "denominator": "product_visits",
+              "subtract": [],
+              "multiplier": 100
+            },
+            "short": {
+              "label": "장바구니 전환율",
+              "unit": "%",
+              "previous": null,
+              "recent": null,
+              "difference": null,
+              "change_percent": null,
+              "status": "unavailable",
+              "reason": "필요 원자료·전체 날짜 커버리지 미확보 또는 분모 0",
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": null,
+            "baseline_daily_average": null,
+            "vs_baseline_percent": null,
+            "baseline_comparison_basis": "기간별 비율 비교",
+            "trend": null,
+            "trend_change_percent": null,
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": "일별 자료·최소 관측 일수 미충족",
+            "variable_aliases": {
+              "cart_rate_last_7d": null,
+              "cart_rate_prev_7d": null,
+              "cart_rate_wow_rate": null,
+              "cart_rate_avg_7d": null,
+              "cart_rate_avg_28d": null,
+              "cart_rate_vs_28d_rate": null,
+              "cart_rate_trend_7d": null
+            }
+          },
+          "ad_spend": {
+            "label": "광고비",
+            "unit": "원",
+            "previous": "84000.000000",
+            "recent": "42000.000000",
+            "difference": "-42000.000000",
+            "change_percent": "-50.000000",
+            "status": "complete",
+            "reason": null,
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "ads",
+            "enabled": true,
+            "formula": {
+              "operation": "total",
+              "numerator": "ad_spend",
+              "denominator": null,
+              "subtract": [],
+              "multiplier": 1
+            },
+            "short": {
+              "label": "광고비",
+              "unit": "원",
+              "previous": "10500.000000",
+              "recent": "10500.000000",
+              "difference": "0.000000",
+              "change_percent": "0.000000",
+              "status": "complete",
+              "reason": null,
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": "1500.000000",
+            "baseline_daily_average": "1500.000000",
+            "vs_baseline_percent": "0.000000",
+            "baseline_comparison_basis": "일평균",
+            "trend": "FLAT",
+            "trend_change_percent": "0.000000",
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": null,
+            "variable_aliases": {
+              "ad_spend_last_7d": "10500.000000",
+              "ad_spend_prev_7d": "10500.000000",
+              "ad_spend_wow_rate": "0.000000",
+              "ad_spend_avg_7d": "1500.000000",
+              "ad_spend_avg_28d": "1500.000000",
+              "ad_spend_vs_28d_rate": "0.000000",
+              "ad_spend_trend_7d": "FLAT"
+            }
+          },
+          "impressions": {
+            "label": "광고 노출수",
+            "unit": "회",
+            "previous": "28000.000000",
+            "recent": "28000.000000",
+            "difference": "0.000000",
+            "change_percent": "0.000000",
+            "status": "complete",
+            "reason": null,
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "ads",
+            "enabled": true,
+            "formula": {
+              "operation": "total",
+              "numerator": "impressions",
+              "denominator": null,
+              "subtract": [],
+              "multiplier": 1
+            },
+            "short": {
+              "label": "광고 노출수",
+              "unit": "회",
+              "previous": "7000.000000",
+              "recent": "7000.000000",
+              "difference": "0.000000",
+              "change_percent": "0.000000",
+              "status": "complete",
+              "reason": null,
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": "1000.000000",
+            "baseline_daily_average": "1000.000000",
+            "vs_baseline_percent": "0.000000",
+            "baseline_comparison_basis": "일평균",
+            "trend": "FLAT",
+            "trend_change_percent": "0.000000",
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": null,
+            "variable_aliases": {
+              "impressions_last_7d": "7000.000000",
+              "impressions_prev_7d": "7000.000000",
+              "impressions_wow_rate": "0.000000",
+              "impressions_avg_7d": "1000.000000",
+              "impressions_avg_28d": "1000.000000",
+              "impressions_vs_28d_rate": "0.000000",
+              "impressions_trend_7d": "FLAT"
+            }
+          },
+          "clicks": {
+            "label": "광고 클릭수",
+            "unit": "회",
+            "previous": "840.000000",
+            "recent": "420.000000",
+            "difference": "-420.000000",
+            "change_percent": "-50.000000",
+            "status": "complete",
+            "reason": null,
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "ads",
+            "enabled": true,
+            "formula": {
+              "operation": "total",
+              "numerator": "clicks",
+              "denominator": null,
+              "subtract": [],
+              "multiplier": 1
+            },
+            "short": {
+              "label": "광고 클릭수",
+              "unit": "회",
+              "previous": "105.000000",
+              "recent": "105.000000",
+              "difference": "0.000000",
+              "change_percent": "0.000000",
+              "status": "complete",
+              "reason": null,
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": "15.000000",
+            "baseline_daily_average": "15.000000",
+            "vs_baseline_percent": "0.000000",
+            "baseline_comparison_basis": "일평균",
+            "trend": "FLAT",
+            "trend_change_percent": "0.000000",
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": null,
+            "variable_aliases": {
+              "clicks_last_7d": "105.000000",
+              "clicks_prev_7d": "105.000000",
+              "clicks_wow_rate": "0.000000",
+              "clicks_avg_7d": "15.000000",
+              "clicks_avg_28d": "15.000000",
+              "clicks_vs_28d_rate": "0.000000",
+              "clicks_trend_7d": "FLAT"
+            }
+          },
+          "ctr": {
+            "label": "클릭률 (CTR)",
+            "unit": "%",
+            "previous": "3.000000",
+            "recent": "1.500000",
+            "difference": "-1.500000",
+            "change_percent": "-50.000000",
+            "status": "complete",
+            "reason": null,
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "ads",
+            "enabled": true,
+            "formula": {
+              "operation": "ratio",
+              "numerator": "clicks",
+              "denominator": "impressions",
+              "subtract": [],
+              "multiplier": 100
+            },
+            "short": {
+              "label": "클릭률 (CTR)",
+              "unit": "%",
+              "previous": "1.500000",
+              "recent": "1.500000",
+              "difference": "0.000000",
+              "change_percent": "0.000000",
+              "status": "complete",
+              "reason": null,
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": null,
+            "baseline_daily_average": null,
+            "vs_baseline_percent": "0.000000",
+            "baseline_comparison_basis": "기간별 비율 비교",
+            "trend": "FLAT",
+            "trend_change_percent": "0.000000",
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": null,
+            "variable_aliases": {
+              "ctr_last_7d": "1.500000",
+              "ctr_prev_7d": "1.500000",
+              "ctr_wow_rate": "0.000000",
+              "ctr_avg_7d": null,
+              "ctr_avg_28d": null,
+              "ctr_vs_28d_rate": "0.000000",
+              "ctr_trend_7d": "FLAT"
+            }
+          },
+          "cpc": {
+            "label": "클릭당 비용 (CPC)",
+            "unit": "원/클릭",
+            "previous": "100.000000",
+            "recent": "100.000000",
+            "difference": "0.000000",
+            "change_percent": "0.000000",
+            "status": "complete",
+            "reason": null,
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "ads",
+            "enabled": true,
+            "formula": {
+              "operation": "ratio",
+              "numerator": "ad_spend",
+              "denominator": "clicks",
+              "subtract": [],
+              "multiplier": 1
+            },
+            "short": {
+              "label": "클릭당 비용 (CPC)",
+              "unit": "원/클릭",
+              "previous": "100.000000",
+              "recent": "100.000000",
+              "difference": "0.000000",
+              "change_percent": "0.000000",
+              "status": "complete",
+              "reason": null,
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": null,
+            "baseline_daily_average": null,
+            "vs_baseline_percent": "0.000000",
+            "baseline_comparison_basis": "기간별 비율 비교",
+            "trend": "FLAT",
+            "trend_change_percent": "0.000000",
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": null,
+            "variable_aliases": {
+              "cpc_last_7d": "100.000000",
+              "cpc_prev_7d": "100.000000",
+              "cpc_wow_rate": "0.000000",
+              "cpc_avg_7d": null,
+              "cpc_avg_28d": null,
+              "cpc_vs_28d_rate": "0.000000",
+              "cpc_trend_7d": "FLAT"
+            }
+          },
+          "ad_conversions": {
+            "label": "광고 구매 전환수",
+            "unit": "건",
+            "previous": "10.000000",
+            "recent": "9.000000",
+            "difference": "-1.000000",
+            "change_percent": "-10.000000",
+            "status": "complete",
+            "reason": null,
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "ads",
+            "enabled": true,
+            "formula": {
+              "operation": "total",
+              "numerator": "ad_conversions",
+              "denominator": null,
+              "subtract": [],
+              "multiplier": 1
+            },
+            "short": {
+              "label": "광고 구매 전환수",
+              "unit": "건",
+              "previous": "3.000000",
+              "recent": "2.000000",
+              "difference": "-1.000000",
+              "change_percent": "-33.333333",
+              "status": "complete",
+              "reason": null,
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": "0.285714",
+            "baseline_daily_average": "0.321429",
+            "vs_baseline_percent": "-11.111111",
+            "baseline_comparison_basis": "일평균",
+            "trend": "UP",
+            "trend_change_percent": "75.000000",
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": null,
+            "variable_aliases": {
+              "ad_conversions_last_7d": "2.000000",
+              "ad_conversions_prev_7d": "3.000000",
+              "ad_conversions_wow_rate": "-33.333333",
+              "ad_conversions_avg_7d": "0.285714",
+              "ad_conversions_avg_28d": "0.321429",
+              "ad_conversions_vs_28d_rate": "-11.111111",
+              "ad_conversions_trend_7d": "UP"
+            }
+          },
+          "ad_cvr": {
+            "label": "광고 구매 전환율",
+            "unit": "%",
+            "previous": "1.190476",
+            "recent": "2.142857",
+            "difference": "0.952381",
+            "change_percent": "80.000000",
+            "status": "complete",
+            "reason": null,
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "ads",
+            "enabled": true,
+            "formula": {
+              "operation": "ratio",
+              "numerator": "ad_conversions",
+              "denominator": "clicks",
+              "subtract": [],
+              "multiplier": 100
+            },
+            "short": {
+              "label": "광고 구매 전환율",
+              "unit": "%",
+              "previous": "2.857143",
+              "recent": "1.904762",
+              "difference": "-0.952381",
+              "change_percent": "-33.333333",
+              "status": "complete",
+              "reason": null,
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": null,
+            "baseline_daily_average": null,
+            "vs_baseline_percent": "-11.111111",
+            "baseline_comparison_basis": "기간별 비율 비교",
+            "trend": "UP",
+            "trend_change_percent": "75.000000",
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": null,
+            "variable_aliases": {
+              "ad_cvr_last_7d": "1.904762",
+              "ad_cvr_prev_7d": "2.857143",
+              "ad_cvr_wow_rate": "-33.333333",
+              "ad_cvr_avg_7d": null,
+              "ad_cvr_avg_28d": null,
+              "ad_cvr_vs_28d_rate": "-11.111111",
+              "ad_cvr_trend_7d": "UP"
+            }
+          },
+          "cpa": {
+            "label": "전환당 비용 (CPA)",
+            "unit": "원/전환",
+            "previous": "8400.000000",
+            "recent": "4666.666667",
+            "difference": "-3733.333333",
+            "change_percent": "-44.444444",
+            "status": "complete",
+            "reason": null,
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "ads",
+            "enabled": true,
+            "formula": {
+              "operation": "ratio",
+              "numerator": "ad_spend",
+              "denominator": "ad_conversions",
+              "subtract": [],
+              "multiplier": 1
+            },
+            "short": {
+              "label": "전환당 비용 (CPA)",
+              "unit": "원/전환",
+              "previous": "3500.000000",
+              "recent": "5250.000000",
+              "difference": "1750.000000",
+              "change_percent": "50.000000",
+              "status": "complete",
+              "reason": null,
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": null,
+            "baseline_daily_average": null,
+            "vs_baseline_percent": "12.500000",
+            "baseline_comparison_basis": "기간별 비율 비교",
+            "trend": null,
+            "trend_change_percent": null,
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": "일별 자료·최소 관측 일수 미충족",
+            "variable_aliases": {
+              "cpa_last_7d": "5250.000000",
+              "cpa_prev_7d": "3500.000000",
+              "cpa_wow_rate": "50.000000",
+              "cpa_avg_7d": null,
+              "cpa_avg_28d": null,
+              "cpa_vs_28d_rate": "12.500000",
+              "cpa_trend_7d": null
+            }
+          },
+          "ad_revenue": {
+            "label": "광고 집계 매출",
+            "unit": "원",
+            "previous": "350000.000000",
+            "recent": "315000.000000",
+            "difference": "-35000.000000",
+            "change_percent": "-10.000000",
+            "status": "complete",
+            "reason": null,
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "ads",
+            "enabled": true,
+            "formula": {
+              "operation": "total",
+              "numerator": "ad_revenue",
+              "denominator": null,
+              "subtract": [],
+              "multiplier": 1
+            },
+            "short": {
+              "label": "광고 집계 매출",
+              "unit": "원",
+              "previous": "105000.000000",
+              "recent": "70000.000000",
+              "difference": "-35000.000000",
+              "change_percent": "-33.333333",
+              "status": "complete",
+              "reason": null,
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": "10000.000000",
+            "baseline_daily_average": "11250.000000",
+            "vs_baseline_percent": "-11.111111",
+            "baseline_comparison_basis": "일평균",
+            "trend": "UP",
+            "trend_change_percent": "75.000000",
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": null,
+            "variable_aliases": {
+              "ad_revenue_last_7d": "70000.000000",
+              "ad_revenue_prev_7d": "105000.000000",
+              "ad_revenue_wow_rate": "-33.333333",
+              "ad_revenue_avg_7d": "10000.000000",
+              "ad_revenue_avg_28d": "11250.000000",
+              "ad_revenue_vs_28d_rate": "-11.111111",
+              "ad_revenue_trend_7d": "UP"
+            }
+          },
+          "roas": {
+            "label": "광고 비용 대비 발생한 매출액",
+            "unit": "%",
+            "previous": "416.666667",
+            "recent": "750.000000",
+            "difference": "333.333333",
+            "change_percent": "80.000000",
+            "status": "complete",
+            "reason": null,
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "ads",
+            "enabled": true,
+            "formula": {
+              "operation": "ratio",
+              "numerator": "ad_revenue",
+              "denominator": "ad_spend",
+              "subtract": [],
+              "multiplier": 100
+            },
+            "short": {
+              "label": "광고 비용 대비 발생한 매출액",
+              "unit": "%",
+              "previous": "1000.000000",
+              "recent": "666.666667",
+              "difference": "-333.333333",
+              "change_percent": "-33.333333",
+              "status": "complete",
+              "reason": null,
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": null,
+            "baseline_daily_average": null,
+            "vs_baseline_percent": "-11.111111",
+            "baseline_comparison_basis": "기간별 비율 비교",
+            "trend": "UP",
+            "trend_change_percent": "75.000000",
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": null,
+            "variable_aliases": {
+              "roas_last_7d": "666.666667",
+              "roas_prev_7d": "1000.000000",
+              "roas_wow_rate": "-33.333333",
+              "roas_avg_7d": null,
+              "roas_avg_28d": null,
+              "roas_vs_28d_rate": "-11.111111",
+              "roas_trend_7d": "UP"
+            }
+          },
+          "gross_profit": {
+            "label": "매출총이익",
+            "unit": "원",
+            "previous": null,
+            "recent": null,
+            "difference": null,
+            "change_percent": null,
+            "status": "unavailable",
+            "reason": "지표 사용 안 함",
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "profit",
+            "enabled": false,
+            "formula": {
+              "operation": "difference",
+              "numerator": "revenue",
+              "denominator": null,
+              "subtract": [
+                "cogs"
+              ],
+              "multiplier": 1
+            },
+            "short": {
+              "label": "매출총이익",
+              "unit": "원",
+              "previous": null,
+              "recent": null,
+              "difference": null,
+              "change_percent": null,
+              "status": "unavailable",
+              "reason": "지표 사용 안 함",
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": null,
+            "baseline_daily_average": null,
+            "vs_baseline_percent": null,
+            "baseline_comparison_basis": "일평균",
+            "trend": null,
+            "trend_change_percent": null,
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": "일별 자료·최소 관측 일수 미충족",
+            "variable_aliases": {
+              "gross_profit_last_7d": null,
+              "gross_profit_prev_7d": null,
+              "gross_profit_wow_rate": null,
+              "gross_profit_avg_7d": null,
+              "gross_profit_avg_28d": null,
+              "gross_profit_vs_28d_rate": null,
+              "gross_profit_trend_7d": null
+            }
+          },
+          "gross_margin": {
+            "label": "매출총이익률",
+            "unit": "%",
+            "previous": null,
+            "recent": null,
+            "difference": null,
+            "change_percent": null,
+            "status": "unavailable",
+            "reason": "지표 사용 안 함",
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "profit",
+            "enabled": false,
+            "formula": {
+              "operation": "ratio",
+              "numerator": "gross_profit",
+              "denominator": "revenue",
+              "subtract": [],
+              "multiplier": 100
+            },
+            "short": {
+              "label": "매출총이익률",
+              "unit": "%",
+              "previous": null,
+              "recent": null,
+              "difference": null,
+              "change_percent": null,
+              "status": "unavailable",
+              "reason": "지표 사용 안 함",
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": null,
+            "baseline_daily_average": null,
+            "vs_baseline_percent": null,
+            "baseline_comparison_basis": "기간별 비율 비교",
+            "trend": null,
+            "trend_change_percent": null,
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": "일별 자료·최소 관측 일수 미충족",
+            "variable_aliases": {
+              "gross_margin_last_7d": null,
+              "gross_margin_prev_7d": null,
+              "gross_margin_wow_rate": null,
+              "gross_margin_avg_7d": null,
+              "gross_margin_avg_28d": null,
+              "gross_margin_vs_28d_rate": null,
+              "gross_margin_trend_7d": null
+            }
+          },
+          "contribution_profit": {
+            "label": "공헌이익",
+            "unit": "원",
+            "previous": null,
+            "recent": null,
+            "difference": null,
+            "change_percent": null,
+            "status": "unavailable",
+            "reason": "지표 사용 안 함",
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "profit",
+            "enabled": false,
+            "formula": {
+              "operation": "difference",
+              "numerator": "revenue",
+              "denominator": null,
+              "subtract": [
+                "cogs",
+                "ad_spend",
+                "variable_costs"
+              ],
+              "multiplier": 1
+            },
+            "short": {
+              "label": "공헌이익",
+              "unit": "원",
+              "previous": null,
+              "recent": null,
+              "difference": null,
+              "change_percent": null,
+              "status": "unavailable",
+              "reason": "지표 사용 안 함",
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": null,
+            "baseline_daily_average": null,
+            "vs_baseline_percent": null,
+            "baseline_comparison_basis": "일평균",
+            "trend": null,
+            "trend_change_percent": null,
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": "일별 자료·최소 관측 일수 미충족",
+            "variable_aliases": {
+              "contribution_profit_last_7d": null,
+              "contribution_profit_prev_7d": null,
+              "contribution_profit_wow_rate": null,
+              "contribution_profit_avg_7d": null,
+              "contribution_profit_avg_28d": null,
+              "contribution_profit_vs_28d_rate": null,
+              "contribution_profit_trend_7d": null
+            }
+          },
+          "poas": {
+            "label": "광고이익률 (POAS)",
+            "unit": "%",
+            "previous": null,
+            "recent": null,
+            "difference": null,
+            "change_percent": null,
+            "status": "unavailable",
+            "reason": "지표 사용 안 함",
+            "evidence_refs": [
+              "E_ORDERS_1001",
+              "E_ADS_1001"
+            ],
+            "group": "profit",
+            "enabled": false,
+            "formula": {
+              "operation": "ratio",
+              "numerator": "ad_profit",
+              "denominator": "ad_spend",
+              "subtract": [],
+              "multiplier": 100
+            },
+            "short": {
+              "label": "광고이익률 (POAS)",
+              "unit": "%",
+              "previous": null,
+              "recent": null,
+              "difference": null,
+              "change_percent": null,
+              "status": "unavailable",
+              "reason": "지표 사용 안 함",
+              "evidence_refs": [
+                "E_ORDERS_1001",
+                "E_ADS_1001"
+              ]
+            },
+            "recent_daily_average": null,
+            "baseline_daily_average": null,
+            "vs_baseline_percent": null,
+            "baseline_comparison_basis": "기간별 비율 비교",
+            "trend": null,
+            "trend_change_percent": null,
+            "trend_method": "일별 값의 최소제곱 직선 기울기 × (일수−1) / |일평균| × 100",
+            "trend_reason": "일별 자료·최소 관측 일수 미충족",
+            "variable_aliases": {
+              "poas_last_7d": null,
+              "poas_prev_7d": null,
+              "poas_wow_rate": null,
+              "poas_avg_7d": null,
+              "poas_avg_28d": null,
+              "poas_vs_28d_rate": null,
+              "poas_trend_7d": null
+            }
+          }
+        },
+        "definition": {
+          "order_basis": "product_order",
+          "revenue_basis": "initial",
+          "quantity_basis": "initial",
+          "unique_count_rule": "순 방문자·구매자 수는 동일 기간 중복 제거 집계만 사용",
+          "baseline_note": "최근 기준선은 단기 기간을 포함. 전후 효과를 검증하는 대조군이 아님",
+          "missing_rule": "누락·분모 0은 null, 관측한 0만 0"
+        },
+        "source_notes": [
+          "주문·취소는 결제일 코호트의 최신 상품주문 상태 기준. 취소 발생일별 실적과 다름.",
+          "반품·환불률은 동일 코호트의 완료·환불 집계가 제공된 경우만 계산.",
+          "원가·변동비는 판매된 상품에 해당하는 기간 합계를 사용. 마진 범위를 원가로 환산하지 않음."
+        ]
+      }
     },
     "seller_conditions": {
+      "marketing_goal": null,
+      "fulfillment_capacity": null,
+      "inventory_status": null,
+      "available_actions": null,
+      "product_type": null,
+      "product_lifecycle_stage": null,
+      "margin_level": null,
+      "ad_budget_flexibility": null,
+      "max_daily_orders": null,
+      "inventory_quantity": null,
       "goal": "납기 유지",
       "advertising_budget_won": "100000",
       "additional_weekly_capacity": 0,

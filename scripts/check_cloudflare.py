@@ -37,7 +37,9 @@ with httpx.Client(base_url=url,timeout=90) as c:
     catalog=get('/materials/products');assert catalog['ocr_execution']=='browser';print('material products:',len(catalog['items']))
     detail=get('/materials/products/P003');assert len(detail['images'])>0
     assert c.get(detail['images'][0]['preview_url']).status_code==200
-    schema=get('/output/database-schema');assert sum(len(d['tables']) for d in schema['databases'])==5
+    schema=get('/output/database-schema')
+    table_names={t['name'] for d in schema['databases'] for t in d['tables']}
+    assert {'contexts','generations','collector_snapshots','collector_products','collector_active'} <= table_names
     report={'url':url,'generation_id':record['generation_id'],'context_id':ctx['context_id'],'mock_products':len(products['items']),'material_products':len(catalog['items']),'storage_engine':'D1','checks':['auth','context','preview','generation','requery','numeric_validation','materials','images','erd']}
     (ROOT/'var/deploy/smoke-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
     print('PASS:',', '.join(report['checks']))

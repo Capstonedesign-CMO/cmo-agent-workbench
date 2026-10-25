@@ -1,0 +1,17 @@
+.proposal-followup,.proposal-progress{margin:20px 0;padding:24px;border:1px solid #e1e7ef;border-radius:16px;background:#fff}
+.proposal-followup h3,.proposal-progress h4{margin:0 0 12px;line-height:1.55}
+.proposal-followup .brief-question{padding:18px 0;margin:0;border-bottom:1px solid #eef1f5}
+.proposal-followup .brief-question legend{padding-top:16px;line-height:1.6}
+.proposal-followup legend small{color:#68778d;font-weight:500}
+.proposal-progress{background:#f7f9fc}
+.proposal-progress p{white-space:pre-wrap;overflow-wrap:anywhere}
+.proposal-calendar{margin-top:28px;border-top:1px solid #e1e7ef;padding-top:18px}
+.proposal-calendar>summary{cursor:pointer;color:#68778d;font-weight:600;padding:10px 0}
+.result-panel .execution-copy p{white-space:pre-wrap;overflow-wrap:anywhere}
+.application-choice{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+.application-choice label{padding:12px;border:1px solid #dbe2ec;border-radius:10px;cursor:pointer}
+@media(max-width:700px){.proposal-followup,.proposal-progress{padding:18px}.proposal-progress .live-actions{flex-wrap:wrap}}
+
+.proposal-next-check{margin-top:24px;padding-top:20px;border-top:1px solid #e5eaf1}.proposal-next-check ul{padding-left:20px}.proposal-next-check li{margin:12px 0}.proposal-next-check li span{display:block;color:#64748b;font-size:14px;margin-top:4px}.proposal-next-check small{display:block;color:#64748b;line-height:1.65}.execution-copy.before{background:#f8fafc}.execution-copy p{white-space:pre-wrap}.proposal-evidence summary{cursor:pointer;font-weight:600}
+
+.proposal-facts{margin:20px 0}.proposal-facts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.proposal-facts-grid>div{padding:16px;border:1px solid #e5eaf1;border-radius:10px}.proposal-facts-grid span{display:block;color:#64748b;font-size:13px}.proposal-facts-grid strong{display:block;margin-top:7px;font-size:23px}.proposal-facts-grid small{font-size:13px;margin-left:5px;font-weight:500}.proposal-facts p{font-size:13px;color:#64748b;line-height:1.6}@media(max-width:550px){.proposal-facts-grid{gap:6px}.proposal-facts-grid>div{padding:11px}.proposal-facts-grid strong{font-size:19px}}
