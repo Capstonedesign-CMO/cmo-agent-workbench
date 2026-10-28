@@ -107,7 +107,8 @@ def build():
     for pid,observation in observations.items():write_json(CLOUD/f'.cloud-data/observations-{pid}.json',observation)
     write_json(CLOUD/'.cloud-data/table-info.json',TABLE_INFO)
     write_json(CLOUD/'.cloud-data/service-erd.json',files['docs/service-erd.v1.json'])
-    schemas={'collectorContext':Context.model_json_schema(),'collectorObservations':Observations.model_json_schema(),'decision':DecisionLLMResult.model_json_schema(),'generation':GenerationRequest.model_json_schema(),
+    from cmo_context.decision_input import DecisionInput
+    schemas={'decisionInput':DecisionInput.model_json_schema(),'collectorContext':Context.model_json_schema(),'collectorObservations':Observations.model_json_schema(),'decision':DecisionLLMResult.model_json_schema(),'generation':GenerationRequest.model_json_schema(),
         'validation':ManualValidationRequest.model_json_schema(),'contextRequest':ContextRequest.model_json_schema(),
         'prepare':PrepareRequest.model_json_schema(),'review':ReviewRequest.model_json_schema(),'html':HTMLRequest.model_json_schema(),
         'ocrImage':BrowserOCRImage.model_json_schema()}

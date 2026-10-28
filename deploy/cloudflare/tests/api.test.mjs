@@ -40,11 +40,24 @@ class DB {
     }
   }
 }
+// Fully synthetic material fixture; no local product export or images required.
+const syntheticMaterial={product_ref:'P003',product_id:'1003',name:'합성 원목 소품',observed_at:'2026-10-01T00:00:00Z',
+ parsed:{text:'소재: 원목',blocks:[{type:'text',text:'소재: 원목'}],html_character_count:6,source_html_sha256:null},
+ images:[{image_id:'SYNTH-IMAGE',image_sha256:'a'.repeat(64),source_url:'https://example.com/synthetic-detail.png',preview_url:'/synthetic-detail.png',role:'detail',availability:'available'}],
+ source_product:{name:'합성 원목 소품',binding:{originProductNo:'1003'},origin_product:{salePrice:'10000'},observed_at:'2026-10-01T00:00:00Z'}};
+function syntheticReview(body,reviews){
+ const a=body.generationConfig.responseFormat.text.schema.properties.analysis_checks;
+ if(!a)return {reviews};
+ reviews=reviews.map(r=>({...r,findings:r.findings.map(f=>({...f,violation:f.violation||'execution'}))}));
+ return {reviews,analysis_checks:a.items.properties.claim_id.enum.map(claim_id=>({claim_id,grounded:true,reason:'합성 모델 응답 계약 검증',source_refs:a.items.properties.source_refs.items.enum.slice(0,1)}))};
+}
 function env() {
   return {
     DB: new DB(),
     ASSETS: {
       fetch: async (url) => {
+        if(new URL(url).pathname.endsWith("/material-products.json"))return Response.json({source_mode:"synthetic",items:[{product_ref:"P003",product_id:"1003",name:syntheticMaterial.name,detail_image_count:1}]});
+        if(new URL(url).pathname.endsWith("/product-P003.json"))return Response.json(syntheticMaterial);
         const file = path.join(".cloud-data", new URL(url).pathname);
         return fs.existsSync(file)
           ? new Response(fs.readFileSync(file), {
@@ -468,7 +481,7 @@ test('real proposal generation invokes separate quality review, persists it and 
  const context=(await call('/products/1001/context',{seller_conditions:{goal:'납기 유지',additional_weekly_capacity:0}})).value;
  const {mockReply}=await import('../core.mjs');let calls=0;
  e.MODEL_FETCH=async(url,opt)=>{calls++;const b=JSON.parse(opt.body),judge=!!b.generationConfig.responseFormat.text.schema.properties.reviews;
- const text=judge?JSON.stringify({reviews:[{proposal_id:'p1',preservation:5,grounding:5,necessity:4,actionability:4,fact_checks:[],findings:[]}]}):mockReply(context);
+ const text=judge?JSON.stringify(syntheticReview(b,[{proposal_id:'p1',preservation:5,grounding:5,necessity:4,actionability:4,fact_checks:[],findings:[]}])):mockReply(context);
  return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text}]}}],usageMetadata:{promptTokenCount:10,candidatesTokenCount:20}});};
  const record=(await call('/generations',{context})).value;
  assert.equal(record.status,'completed');assert.equal(calls,2);assert.equal(record.usage.input_tokens,20);
@@ -483,8 +496,8 @@ test('unjustified copy review or broken judge never produce a usable proposal',a
  await call('/harness/settings',{settings:h.settings,expected_revision:0,change_note:'검토 실패 보류 테스트'});
  const context=(await call('/products/1001/context',{seller_conditions:{goal:'납기 유지',additional_weekly_capacity:0}})).value;
  const {mockReply}=await import('../core.mjs');let invalid=false;
- e.MODEL_FETCH=async(url,opt)=>{const judge=!!JSON.parse(opt.body).generationConfig.responseFormat.text.schema.properties.reviews;
- const text=judge?JSON.stringify({reviews:[{proposal_id:'p1',preservation:5,grounding:5,necessity:2,actionability:4,fact_checks:[],findings:invalid?[]:[{dimension:'necessity',reason:'현재 자료에서 작업 이유를 확인하지 못했습니다.',source_excerpt:'',output_excerpt:''}]}]}):mockReply(context);
+ e.MODEL_FETCH=async(url,opt)=>{const b=JSON.parse(opt.body),judge=!!b.generationConfig.responseFormat.text.schema.properties.reviews;
+ const text=judge?JSON.stringify(syntheticReview(b,[{proposal_id:'p1',preservation:5,grounding:5,necessity:2,actionability:4,fact_checks:[],findings:invalid?[]:[{dimension:'necessity',reason:'현재 자료에서 작업 이유를 확인하지 못했습니다.',source_excerpt:'',output_excerpt:''}]}])):mockReply(context);
  return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text}]}}]});};
  const record=(await call('/generations',{context})).value;
  assert.equal(record.status,'validation_failed');assert.equal(record.result,null);assert.equal(record.validation.issues[0].code,'WEAK_JUSTIFICATION');
@@ -560,4 +573,25 @@ test('progress starts before model completion, duplicates share one run, validat
  assert.equal(start.status,'pending');const duplicate=await api.fetch(request(),e);const shared=(await duplicate.text()).trim().split('\n').map(JSON.parse).find(x=>x.type==='result').record;assert.equal(shared.generation_id,start.generation_id);assert.equal(shared.status,'pending');
  release();let final;while(true){const {value,done}=await reader.read();if(done)break;for(const line of decoder.decode(value).trim().split('\n')){const event=JSON.parse(line);if(event.type==='result')final=event.record;}}
  assert.equal(final.status,'completed');assert.equal(calls,1);const cached=await api.fetch(request(),e);const reused=(await cached.text()).trim().split('\n').map(JSON.parse).find(x=>x.type==='result').record;assert.equal(reused.generation_id,final.generation_id);assert.equal(calls,1);assert.equal(reused.reused,true);
+});
+
+test('reading interrupted pending runs settles stale state but preserves recent work',async()=>{
+ const e=env(),call=client(e),context=(await call('/products/1001/context',{seller_conditions:{goal:'납기 유지',additional_weekly_capacity:0}})).value;
+ const g=(await call('/generations',{context_id:context.context_id})).value;
+ for(const age of [30000,181000]){
+  const pending={...g,status:'pending',updated_at:new Date(Date.now()-age).toISOString(),result:null};
+  e.DB.c.prepare('UPDATE generations SET body=? WHERE id=?').run(JSON.stringify(pending),g.generation_id);
+  const saved=(await call('/generations/'+g.generation_id)).value;
+  assert.equal(saved.status,age>180000?'provider_failed':'pending');
+  if(age>180000){assert.equal(saved.error_code,'GENERATION_INTERRUPTED');assert.equal(saved.progress,null);}
+ }
+});
+
+test('an unexpected progress write failure is persisted as interrupted instead of pending forever',async()=>{
+ const e=env(),call=client(e),context=(await call('/products/1001/context',{seller_conditions:{goal:'납기 유지',additional_weekly_capacity:0}})).value;
+ const stmt=e.DB.stmt.bind(e.DB);let injected=false;
+ e.DB.stmt=(sql,args)=>{const s=stmt(sql,args);if(!injected&&args.length&&sql==='UPDATE generations SET body=? WHERE id=?'&&JSON.parse(args[0]).progress){injected=true;s.run=async()=>{throw Error('temporary write failure');};}return s;};
+ const response=await api.fetch(new Request('https://test.example/generations?stream=1',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({context_id:context.context_id})}),e);
+ const events=(await response.text()).trim().split('\n').map(JSON.parse),final=events.find(x=>x.type==='result').record;
+ assert.equal(final.status,'provider_failed');assert.equal(final.error_code,'GENERATION_INTERRUPTED');assert.equal((await call('/generations/'+final.generation_id)).value.status,'provider_failed');
 });

@@ -1,0 +1,841 @@
+{
+  "version": "action-eval.draft.v0.1",
+  "status": "draft_replaceable",
+  "policy": {
+    "min_clicks": 50,
+    "min_spend_won": 10000,
+    "max_snapshot_age_hours": 48,
+    "status": "provisional engineering test policy, not empirically optimized thresholds"
+  },
+  "definitions": [
+    {
+      "id": "CHECK_DATA_SCOPE",
+      "problem": "DATA_SCOPE_UNCLEAR",
+      "variation": "MEASUREMENT_FIRST",
+      "name": "자료 기간·누락·상품 연결 범위 확인",
+      "metric": "자료 상태와 비교 가능 범위",
+      "risk": "low",
+      "approval_required": true,
+      "execution_authority": "preview_only",
+      "example_intent": {
+        "schema_version": "action-eval.draft.v0.1",
+        "product_id": "SYNTH-P1",
+        "snapshot_id": "SYNTH-S1",
+        "problem": {
+          "id": "DATA_SCOPE_UNCLEAR",
+          "observation_refs": [
+            "SYNTH-E1"
+          ]
+        },
+        "variation": {
+          "id": "MEASUREMENT_FIRST",
+          "cause_hypothesis": "자료로 확인할 작업 후보, 원인·효과는 후속 검토"
+        },
+        "action": {
+          "id": "CHECK_DATA_SCOPE",
+          "name": "자료 기간·누락·상품 연결 범위 확인",
+          "preconditions_checked": true,
+          "required_inputs": [
+            "complete",
+            "mapping",
+            "period_match"
+          ],
+          "knowledge_refs": [
+            "NAVER-STAT",
+            "GOOGLE-CONVERSION",
+            "POLICY-V01"
+          ],
+          "evidence_refs": [
+            "SYNTH-E1"
+          ],
+          "expected_metric": "자료 상태와 비교 가능 범위",
+          "effect_claim": "검증할 가설",
+          "estimated_execution_cost_won": null,
+          "risk": "low",
+          "approval_required": true,
+          "execution_authority": "preview_only",
+          "selected_reason": "관측 조건과 카탈로그의 적용·제외 조건 대조",
+          "follow_up": {
+            "completion": "자료 상태와 비교 가능 범위",
+            "business_metric": "같은 기간 최초 주문·광고 지표",
+            "attribution": "전후 차이를 인과효과로 자동 판정하지 않음"
+          }
+        }
+      },
+      "exclusion_rule": "experiments/action_eval/core.py::validate_choice",
+      "condition_rule": "core.py::choose_rule + jev_request",
+      "cause_hypothesis": "관측으로 확정한 원인이 아닌, 확인할 작업 가설",
+      "estimated_execution_cost_won": null
+    },
+    {
+      "id": "WAIT_FOR_RESULTS",
+      "problem": "WAITING_RESULT",
+      "variation": "WAIT_AND_MEASURE",
+      "name": "이미 적용한 작업의 확인일까지 관측",
+      "metric": "기존 작업의 관측 완료",
+      "risk": "low",
+      "approval_required": true,
+      "execution_authority": "preview_only",
+      "example_intent": {
+        "schema_version": "action-eval.draft.v0.1",
+        "product_id": "SYNTH-P1",
+        "snapshot_id": "SYNTH-S1",
+        "problem": {
+          "id": "WAITING_RESULT",
+          "observation_refs": [
+            "SYNTH-E1"
+          ]
+        },
+        "variation": {
+          "id": "WAIT_AND_MEASURE",
+          "cause_hypothesis": "자료로 확인할 작업 후보, 원인·효과는 후속 검토"
+        },
+        "action": {
+          "id": "WAIT_FOR_RESULTS",
+          "name": "이미 적용한 작업의 확인일까지 관측",
+          "preconditions_checked": true,
+          "required_inputs": [
+            "complete",
+            "mapping",
+            "period_match"
+          ],
+          "knowledge_refs": [
+            "NAVER-STAT",
+            "GOOGLE-CONVERSION",
+            "POLICY-V01"
+          ],
+          "evidence_refs": [
+            "SYNTH-E1"
+          ],
+          "expected_metric": "기존 작업의 관측 완료",
+          "effect_claim": "검증할 가설",
+          "estimated_execution_cost_won": null,
+          "risk": "low",
+          "approval_required": true,
+          "execution_authority": "preview_only",
+          "selected_reason": "관측 조건과 카탈로그의 적용·제외 조건 대조",
+          "follow_up": {
+            "completion": "기존 작업의 관측 완료",
+            "business_metric": "같은 기간 최초 주문·광고 지표",
+            "attribution": "전후 차이를 인과효과로 자동 판정하지 않음"
+          }
+        }
+      },
+      "exclusion_rule": "experiments/action_eval/core.py::validate_choice",
+      "condition_rule": "core.py::choose_rule + jev_request",
+      "cause_hypothesis": "관측으로 확정한 원인이 아닌, 확인할 작업 가설",
+      "estimated_execution_cost_won": null
+    },
+    {
+      "id": "REVIEW_AD_PAUSE",
+      "problem": "AVAILABILITY_AD_CONFLICT",
+      "variation": "EXPOSURE_CONTROL",
+      "name": "판매 불가가 확인된 상품의 광고 중지 검토",
+      "metric": "확인된 판매 불가 기간 광고비",
+      "risk": "medium",
+      "approval_required": true,
+      "execution_authority": "preview_only",
+      "example_intent": {
+        "schema_version": "action-eval.draft.v0.1",
+        "product_id": "SYNTH-P1",
+        "snapshot_id": "SYNTH-S1",
+        "problem": {
+          "id": "AVAILABILITY_AD_CONFLICT",
+          "observation_refs": [
+            "SYNTH-E1"
+          ]
+        },
+        "variation": {
+          "id": "EXPOSURE_CONTROL",
+          "cause_hypothesis": "자료로 확인할 작업 후보, 원인·효과는 후속 검토"
+        },
+        "action": {
+          "id": "REVIEW_AD_PAUSE",
+          "name": "판매 불가가 확인된 상품의 광고 중지 검토",
+          "preconditions_checked": true,
+          "required_inputs": [
+            "confirmed_unavailable",
+            "accepting_orders",
+            "cost"
+          ],
+          "knowledge_refs": [
+            "GOOGLE-AVAILABILITY",
+            "POLICY-V01"
+          ],
+          "evidence_refs": [
+            "SYNTH-E1"
+          ],
+          "expected_metric": "확인된 판매 불가 기간 광고비",
+          "effect_claim": "검증할 가설",
+          "estimated_execution_cost_won": null,
+          "risk": "medium",
+          "approval_required": true,
+          "execution_authority": "preview_only",
+          "selected_reason": "관측 조건과 카탈로그의 적용·제외 조건 대조",
+          "follow_up": {
+            "completion": "확인된 판매 불가 기간 광고비",
+            "business_metric": "같은 기간 최초 주문·광고 지표",
+            "attribution": "전후 차이를 인과효과로 자동 판정하지 않음"
+          }
+        }
+      },
+      "exclusion_rule": "experiments/action_eval/core.py::validate_choice",
+      "condition_rule": "core.py::choose_rule + jev_request",
+      "cause_hypothesis": "관측으로 확정한 원인이 아닌, 확인할 작업 가설",
+      "estimated_execution_cost_won": null
+    },
+    {
+      "id": "CHECK_FULFILLMENT",
+      "problem": "FULFILLMENT_UNKNOWN",
+      "variation": "CLARIFY_CONSTRAINT",
+      "name": "추가 주문·발송 가능 여부 확인",
+      "metric": "판매 가능 상태 확인",
+      "risk": "low",
+      "approval_required": true,
+      "execution_authority": "preview_only",
+      "example_intent": {
+        "schema_version": "action-eval.draft.v0.1",
+        "product_id": "SYNTH-P1",
+        "snapshot_id": "SYNTH-S1",
+        "problem": {
+          "id": "FULFILLMENT_UNKNOWN",
+          "observation_refs": [
+            "SYNTH-E1"
+          ]
+        },
+        "variation": {
+          "id": "CLARIFY_CONSTRAINT",
+          "cause_hypothesis": "자료로 확인할 작업 후보, 원인·효과는 후속 검토"
+        },
+        "action": {
+          "id": "CHECK_FULFILLMENT",
+          "name": "추가 주문·발송 가능 여부 확인",
+          "preconditions_checked": true,
+          "required_inputs": [
+            "complete",
+            "mapping",
+            "period_match"
+          ],
+          "knowledge_refs": [
+            "GOOGLE-AVAILABILITY",
+            "POLICY-V01"
+          ],
+          "evidence_refs": [
+            "SYNTH-E1"
+          ],
+          "expected_metric": "판매 가능 상태 확인",
+          "effect_claim": "검증할 가설",
+          "estimated_execution_cost_won": null,
+          "risk": "low",
+          "approval_required": true,
+          "execution_authority": "preview_only",
+          "selected_reason": "관측 조건과 카탈로그의 적용·제외 조건 대조",
+          "follow_up": {
+            "completion": "판매 가능 상태 확인",
+            "business_metric": "같은 기간 최초 주문·광고 지표",
+            "attribution": "전후 차이를 인과효과로 자동 판정하지 않음"
+          }
+        }
+      },
+      "exclusion_rule": "experiments/action_eval/core.py::validate_choice",
+      "condition_rule": "core.py::choose_rule + jev_request",
+      "cause_hypothesis": "관측으로 확정한 원인이 아닌, 확인할 작업 가설",
+      "estimated_execution_cost_won": null
+    },
+    {
+      "id": "REVIEW_BUDGET_LIMIT",
+      "problem": "BUDGET_LIMIT_EXCEEDED",
+      "variation": "EXPOSURE_CONTROL",
+      "name": "승인된 기간 지출 한도에 맞춰 광고 설정 검토",
+      "metric": "같은 기간의 광고비와 승인 상한",
+      "risk": "medium",
+      "approval_required": true,
+      "execution_authority": "preview_only",
+      "example_intent": {
+        "schema_version": "action-eval.draft.v0.1",
+        "product_id": "SYNTH-P1",
+        "snapshot_id": "SYNTH-S1",
+        "problem": {
+          "id": "BUDGET_LIMIT_EXCEEDED",
+          "observation_refs": [
+            "SYNTH-E1"
+          ]
+        },
+        "variation": {
+          "id": "EXPOSURE_CONTROL",
+          "cause_hypothesis": "자료로 확인할 작업 후보, 원인·효과는 후속 검토"
+        },
+        "action": {
+          "id": "REVIEW_BUDGET_LIMIT",
+          "name": "승인된 기간 지출 한도에 맞춰 광고 설정 검토",
+          "preconditions_checked": true,
+          "required_inputs": [
+            "cap_confirmed",
+            "approved_cap",
+            "period_match",
+            "cost"
+          ],
+          "knowledge_refs": [
+            "NAVER-STAT",
+            "GOOGLE-CONVERSION",
+            "POLICY-V01"
+          ],
+          "evidence_refs": [
+            "SYNTH-E1"
+          ],
+          "expected_metric": "같은 기간의 광고비와 승인 상한",
+          "effect_claim": "검증할 가설",
+          "estimated_execution_cost_won": null,
+          "risk": "medium",
+          "approval_required": true,
+          "execution_authority": "preview_only",
+          "selected_reason": "관측 조건과 카탈로그의 적용·제외 조건 대조",
+          "follow_up": {
+            "completion": "같은 기간의 광고비와 승인 상한",
+            "business_metric": "같은 기간 최초 주문·광고 지표",
+            "attribution": "전후 차이를 인과효과로 자동 판정하지 않음"
+          }
+        }
+      },
+      "exclusion_rule": "experiments/action_eval/core.py::validate_choice",
+      "condition_rule": "core.py::choose_rule + jev_request",
+      "cause_hypothesis": "관측으로 확정한 원인이 아닌, 확인할 작업 가설",
+      "estimated_execution_cost_won": null
+    },
+    {
+      "id": "CHECK_BUDGET",
+      "problem": "BUDGET_UNKNOWN",
+      "variation": "CLARIFY_CONSTRAINT",
+      "name": "판매자 승인 예산·대상 기간 확인",
+      "metric": "승인 조건 확보",
+      "risk": "low",
+      "approval_required": true,
+      "execution_authority": "preview_only",
+      "example_intent": {
+        "schema_version": "action-eval.draft.v0.1",
+        "product_id": "SYNTH-P1",
+        "snapshot_id": "SYNTH-S1",
+        "problem": {
+          "id": "BUDGET_UNKNOWN",
+          "observation_refs": [
+            "SYNTH-E1"
+          ]
+        },
+        "variation": {
+          "id": "CLARIFY_CONSTRAINT",
+          "cause_hypothesis": "자료로 확인할 작업 후보, 원인·효과는 후속 검토"
+        },
+        "action": {
+          "id": "CHECK_BUDGET",
+          "name": "판매자 승인 예산·대상 기간 확인",
+          "preconditions_checked": true,
+          "required_inputs": [
+            "complete",
+            "mapping",
+            "period_match"
+          ],
+          "knowledge_refs": [
+            "NAVER-STAT",
+            "GOOGLE-CONVERSION",
+            "POLICY-V01"
+          ],
+          "evidence_refs": [
+            "SYNTH-E1"
+          ],
+          "expected_metric": "승인 조건 확보",
+          "effect_claim": "검증할 가설",
+          "estimated_execution_cost_won": null,
+          "risk": "low",
+          "approval_required": true,
+          "execution_authority": "preview_only",
+          "selected_reason": "관측 조건과 카탈로그의 적용·제외 조건 대조",
+          "follow_up": {
+            "completion": "승인 조건 확보",
+            "business_metric": "같은 기간 최초 주문·광고 지표",
+            "attribution": "전후 차이를 인과효과로 자동 판정하지 않음"
+          }
+        }
+      },
+      "exclusion_rule": "experiments/action_eval/core.py::validate_choice",
+      "condition_rule": "core.py::choose_rule + jev_request",
+      "cause_hypothesis": "관측으로 확정한 원인이 아닌, 확인할 작업 가설",
+      "estimated_execution_cost_won": null
+    },
+    {
+      "id": "CHECK_CONVERSION_TRACKING",
+      "problem": "CONVERSION_MEASUREMENT_UNKNOWN",
+      "variation": "MEASUREMENT_FIRST",
+      "name": "구매 전환 수집 설정 확인",
+      "metric": "전환 수집 상태",
+      "risk": "low",
+      "approval_required": true,
+      "execution_authority": "preview_only",
+      "example_intent": {
+        "schema_version": "action-eval.draft.v0.1",
+        "product_id": "SYNTH-P1",
+        "snapshot_id": "SYNTH-S1",
+        "problem": {
+          "id": "CONVERSION_MEASUREMENT_UNKNOWN",
+          "observation_refs": [
+            "SYNTH-E1"
+          ]
+        },
+        "variation": {
+          "id": "MEASUREMENT_FIRST",
+          "cause_hypothesis": "자료로 확인할 작업 후보, 원인·효과는 후속 검토"
+        },
+        "action": {
+          "id": "CHECK_CONVERSION_TRACKING",
+          "name": "구매 전환 수집 설정 확인",
+          "preconditions_checked": true,
+          "required_inputs": [
+            "complete",
+            "mapping",
+            "period_match"
+          ],
+          "knowledge_refs": [
+            "NAVER-STAT",
+            "GOOGLE-CONVERSION",
+            "POLICY-V01"
+          ],
+          "evidence_refs": [
+            "SYNTH-E1"
+          ],
+          "expected_metric": "전환 수집 상태",
+          "effect_claim": "검증할 가설",
+          "estimated_execution_cost_won": null,
+          "risk": "low",
+          "approval_required": true,
+          "execution_authority": "preview_only",
+          "selected_reason": "관측 조건과 카탈로그의 적용·제외 조건 대조",
+          "follow_up": {
+            "completion": "전환 수집 상태",
+            "business_metric": "같은 기간 최초 주문·광고 지표",
+            "attribution": "전후 차이를 인과효과로 자동 판정하지 않음"
+          }
+        }
+      },
+      "exclusion_rule": "experiments/action_eval/core.py::validate_choice",
+      "condition_rule": "core.py::choose_rule + jev_request",
+      "cause_hypothesis": "관측으로 확정한 원인이 아닌, 확인할 작업 가설",
+      "estimated_execution_cost_won": null
+    },
+    {
+      "id": "WAIT_FOR_CONVERSIONS",
+      "problem": "CONVERSION_WINDOW_OPEN",
+      "variation": "WAIT_AND_MEASURE",
+      "name": "전환 집계 대기 후 재확인",
+      "metric": "집계 지연이 끝난 구매 전환",
+      "risk": "low",
+      "approval_required": true,
+      "execution_authority": "preview_only",
+      "example_intent": {
+        "schema_version": "action-eval.draft.v0.1",
+        "product_id": "SYNTH-P1",
+        "snapshot_id": "SYNTH-S1",
+        "problem": {
+          "id": "CONVERSION_WINDOW_OPEN",
+          "observation_refs": [
+            "SYNTH-E1"
+          ]
+        },
+        "variation": {
+          "id": "WAIT_AND_MEASURE",
+          "cause_hypothesis": "자료로 확인할 작업 후보, 원인·효과는 후속 검토"
+        },
+        "action": {
+          "id": "WAIT_FOR_CONVERSIONS",
+          "name": "전환 집계 대기 후 재확인",
+          "preconditions_checked": true,
+          "required_inputs": [
+            "complete",
+            "mapping",
+            "period_match"
+          ],
+          "knowledge_refs": [
+            "NAVER-STAT",
+            "GOOGLE-CONVERSION",
+            "POLICY-V01"
+          ],
+          "evidence_refs": [
+            "SYNTH-E1"
+          ],
+          "expected_metric": "집계 지연이 끝난 구매 전환",
+          "effect_claim": "검증할 가설",
+          "estimated_execution_cost_won": null,
+          "risk": "low",
+          "approval_required": true,
+          "execution_authority": "preview_only",
+          "selected_reason": "관측 조건과 카탈로그의 적용·제외 조건 대조",
+          "follow_up": {
+            "completion": "집계 지연이 끝난 구매 전환",
+            "business_metric": "같은 기간 최초 주문·광고 지표",
+            "attribution": "전후 차이를 인과효과로 자동 판정하지 않음"
+          }
+        }
+      },
+      "exclusion_rule": "experiments/action_eval/core.py::validate_choice",
+      "condition_rule": "core.py::choose_rule + jev_request",
+      "cause_hypothesis": "관측으로 확정한 원인이 아닌, 확인할 작업 가설",
+      "estimated_execution_cost_won": null
+    },
+    {
+      "id": "REVIEW_AD_TARGETING",
+      "problem": "ZERO_CONVERSION_REVIEW",
+      "variation": "MEASUREMENT_FIRST",
+      "name": "검색어·소재·랜딩 연결 점검",
+      "metric": "광고 클릭·구매 전환·비용",
+      "risk": "medium",
+      "approval_required": true,
+      "execution_authority": "preview_only",
+      "example_intent": {
+        "schema_version": "action-eval.draft.v0.1",
+        "product_id": "SYNTH-P1",
+        "snapshot_id": "SYNTH-S1",
+        "problem": {
+          "id": "ZERO_CONVERSION_REVIEW",
+          "observation_refs": [
+            "SYNTH-E1"
+          ]
+        },
+        "variation": {
+          "id": "MEASUREMENT_FIRST",
+          "cause_hypothesis": "자료로 확인할 작업 후보, 원인·효과는 후속 검토"
+        },
+        "action": {
+          "id": "REVIEW_AD_TARGETING",
+          "name": "검색어·소재·랜딩 연결 점검",
+          "preconditions_checked": true,
+          "required_inputs": [
+            "clicks",
+            "cost",
+            "conversions",
+            "tracking",
+            "mature_window"
+          ],
+          "knowledge_refs": [
+            "NAVER-STAT",
+            "GOOGLE-CONVERSION",
+            "POLICY-V01"
+          ],
+          "evidence_refs": [
+            "SYNTH-E1"
+          ],
+          "expected_metric": "광고 클릭·구매 전환·비용",
+          "effect_claim": "검증할 가설",
+          "estimated_execution_cost_won": null,
+          "risk": "medium",
+          "approval_required": true,
+          "execution_authority": "preview_only",
+          "selected_reason": "관측 조건과 카탈로그의 적용·제외 조건 대조",
+          "follow_up": {
+            "completion": "광고 클릭·구매 전환·비용",
+            "business_metric": "같은 기간 최초 주문·광고 지표",
+            "attribution": "전후 차이를 인과효과로 자동 판정하지 않음"
+          }
+        }
+      },
+      "exclusion_rule": "experiments/action_eval/core.py::validate_choice",
+      "condition_rule": "core.py::choose_rule + jev_request",
+      "cause_hypothesis": "관측으로 확정한 원인이 아닌, 확인할 작업 가설",
+      "estimated_execution_cost_won": null
+    },
+    {
+      "id": "CHECK_PRODUCT_FACTS",
+      "problem": "PRODUCT_FACT_UNVERIFIED",
+      "variation": "INFORMATION_ALIGNMENT",
+      "name": "본상품 용도·소재 원문 확인",
+      "metric": "확인된 본상품 사실",
+      "risk": "low",
+      "approval_required": true,
+      "execution_authority": "preview_only",
+      "example_intent": {
+        "schema_version": "action-eval.draft.v0.1",
+        "product_id": "SYNTH-P1",
+        "snapshot_id": "SYNTH-S1",
+        "problem": {
+          "id": "PRODUCT_FACT_UNVERIFIED",
+          "observation_refs": [
+            "SYNTH-E1"
+          ]
+        },
+        "variation": {
+          "id": "INFORMATION_ALIGNMENT",
+          "cause_hypothesis": "자료로 확인할 작업 후보, 원인·효과는 후속 검토"
+        },
+        "action": {
+          "id": "CHECK_PRODUCT_FACTS",
+          "name": "본상품 용도·소재 원문 확인",
+          "preconditions_checked": true,
+          "required_inputs": [
+            "complete",
+            "mapping",
+            "period_match"
+          ],
+          "knowledge_refs": [
+            "NAVER-SEO",
+            "ATTRIBUTE-2016",
+            "POLICY-V01"
+          ],
+          "evidence_refs": [
+            "SYNTH-E1"
+          ],
+          "expected_metric": "확인된 본상품 사실",
+          "effect_claim": "검증할 가설",
+          "estimated_execution_cost_won": null,
+          "risk": "low",
+          "approval_required": true,
+          "execution_authority": "preview_only",
+          "selected_reason": "관측 조건과 카탈로그의 적용·제외 조건 대조",
+          "follow_up": {
+            "completion": "확인된 본상품 사실",
+            "business_metric": "같은 기간 최초 주문·광고 지표",
+            "attribution": "전후 차이를 인과효과로 자동 판정하지 않음"
+          }
+        }
+      },
+      "exclusion_rule": "experiments/action_eval/core.py::validate_choice",
+      "condition_rule": "core.py::choose_rule + jev_request",
+      "cause_hypothesis": "관측으로 확정한 원인이 아닌, 확인할 작업 가설",
+      "estimated_execution_cost_won": null
+    },
+    {
+      "id": "REVIEW_PRODUCT_INFORMATION",
+      "problem": "PRODUCT_INFO_INCONSISTENT",
+      "variation": "INFORMATION_ALIGNMENT",
+      "name": "확인된 본상품 정보로 상품명·설명 정리",
+      "metric": "등록값과 변경안 일치",
+      "risk": "medium",
+      "approval_required": true,
+      "execution_authority": "preview_only",
+      "example_intent": {
+        "schema_version": "action-eval.draft.v0.1",
+        "product_id": "SYNTH-P1",
+        "snapshot_id": "SYNTH-S1",
+        "problem": {
+          "id": "PRODUCT_INFO_INCONSISTENT",
+          "observation_refs": [
+            "SYNTH-E1"
+          ]
+        },
+        "variation": {
+          "id": "INFORMATION_ALIGNMENT",
+          "cause_hypothesis": "자료로 확인할 작업 후보, 원인·효과는 후속 검토"
+        },
+        "action": {
+          "id": "REVIEW_PRODUCT_INFORMATION",
+          "name": "확인된 본상품 정보로 상품명·설명 정리",
+          "preconditions_checked": true,
+          "required_inputs": [
+            "current_text",
+            "fact_verified",
+            "fact_product_id",
+            "information_mismatch",
+            "edit_allowed"
+          ],
+          "knowledge_refs": [
+            "NAVER-SEO",
+            "ATTRIBUTE-2016",
+            "POLICY-V01"
+          ],
+          "evidence_refs": [
+            "SYNTH-E1"
+          ],
+          "expected_metric": "등록값과 변경안 일치",
+          "effect_claim": "검증할 가설",
+          "estimated_execution_cost_won": null,
+          "risk": "medium",
+          "approval_required": true,
+          "execution_authority": "preview_only",
+          "selected_reason": "관측 조건과 카탈로그의 적용·제외 조건 대조",
+          "follow_up": {
+            "completion": "등록값과 변경안 일치",
+            "business_metric": "같은 기간 최초 주문·광고 지표",
+            "attribution": "전후 차이를 인과효과로 자동 판정하지 않음"
+          }
+        }
+      },
+      "exclusion_rule": "experiments/action_eval/core.py::validate_choice",
+      "condition_rule": "core.py::choose_rule + jev_request",
+      "cause_hypothesis": "관측으로 확정한 원인이 아닌, 확인할 작업 가설",
+      "estimated_execution_cost_won": null
+    },
+    {
+      "id": "DEFER_EDIT",
+      "problem": "SELLER_EDIT_RESTRICTED",
+      "variation": "CLARIFY_CONSTRAINT",
+      "name": "판매자 수정 제한에 따라 변경 보류",
+      "metric": "수정 가능 범위 확인",
+      "risk": "low",
+      "approval_required": true,
+      "execution_authority": "preview_only",
+      "example_intent": {
+        "schema_version": "action-eval.draft.v0.1",
+        "product_id": "SYNTH-P1",
+        "snapshot_id": "SYNTH-S1",
+        "problem": {
+          "id": "SELLER_EDIT_RESTRICTED",
+          "observation_refs": [
+            "SYNTH-E1"
+          ]
+        },
+        "variation": {
+          "id": "CLARIFY_CONSTRAINT",
+          "cause_hypothesis": "자료로 확인할 작업 후보, 원인·효과는 후속 검토"
+        },
+        "action": {
+          "id": "DEFER_EDIT",
+          "name": "판매자 수정 제한에 따라 변경 보류",
+          "preconditions_checked": true,
+          "required_inputs": [
+            "complete",
+            "mapping",
+            "period_match"
+          ],
+          "knowledge_refs": [
+            "NAVER-SEO",
+            "ATTRIBUTE-2016",
+            "POLICY-V01"
+          ],
+          "evidence_refs": [
+            "SYNTH-E1"
+          ],
+          "expected_metric": "수정 가능 범위 확인",
+          "effect_claim": "검증할 가설",
+          "estimated_execution_cost_won": null,
+          "risk": "low",
+          "approval_required": true,
+          "execution_authority": "preview_only",
+          "selected_reason": "관측 조건과 카탈로그의 적용·제외 조건 대조",
+          "follow_up": {
+            "completion": "수정 가능 범위 확인",
+            "business_metric": "같은 기간 최초 주문·광고 지표",
+            "attribution": "전후 차이를 인과효과로 자동 판정하지 않음"
+          }
+        }
+      },
+      "exclusion_rule": "experiments/action_eval/core.py::validate_choice",
+      "condition_rule": "core.py::choose_rule + jev_request",
+      "cause_hypothesis": "관측으로 확정한 원인이 아닌, 확인할 작업 가설",
+      "estimated_execution_cost_won": null
+    },
+    {
+      "id": "OBSERVE_ONLY",
+      "problem": "NO_ACTION_SIGNAL",
+      "variation": "WAIT_AND_MEASURE",
+      "name": "현재 상태 유지·다음 관측",
+      "metric": "동일 기간 최초 주문·광고 지표",
+      "risk": "low",
+      "approval_required": true,
+      "execution_authority": "preview_only",
+      "example_intent": {
+        "schema_version": "action-eval.draft.v0.1",
+        "product_id": "SYNTH-P1",
+        "snapshot_id": "SYNTH-S1",
+        "problem": {
+          "id": "NO_ACTION_SIGNAL",
+          "observation_refs": [
+            "SYNTH-E1"
+          ]
+        },
+        "variation": {
+          "id": "WAIT_AND_MEASURE",
+          "cause_hypothesis": "자료로 확인할 작업 후보, 원인·효과는 후속 검토"
+        },
+        "action": {
+          "id": "OBSERVE_ONLY",
+          "name": "현재 상태 유지·다음 관측",
+          "preconditions_checked": true,
+          "required_inputs": [
+            "complete",
+            "mapping",
+            "period_match"
+          ],
+          "knowledge_refs": [
+            "NAVER-STAT",
+            "GOOGLE-CONVERSION",
+            "POLICY-V01"
+          ],
+          "evidence_refs": [
+            "SYNTH-E1"
+          ],
+          "expected_metric": "동일 기간 최초 주문·광고 지표",
+          "effect_claim": "검증할 가설",
+          "estimated_execution_cost_won": null,
+          "risk": "low",
+          "approval_required": true,
+          "execution_authority": "preview_only",
+          "selected_reason": "관측 조건과 카탈로그의 적용·제외 조건 대조",
+          "follow_up": {
+            "completion": "동일 기간 최초 주문·광고 지표",
+            "business_metric": "같은 기간 최초 주문·광고 지표",
+            "attribution": "전후 차이를 인과효과로 자동 판정하지 않음"
+          }
+        }
+      },
+      "exclusion_rule": "experiments/action_eval/core.py::validate_choice",
+      "condition_rule": "core.py::choose_rule + jev_request",
+      "cause_hypothesis": "관측으로 확정한 원인이 아닌, 확인할 작업 가설",
+      "estimated_execution_cost_won": null
+    },
+    {
+      "id": "KEEP_PRODUCT_INFORMATION",
+      "problem": "INFORMATION_ALIGNED",
+      "variation": "INFORMATION_ALIGNMENT",
+      "name": "확인된 정보가 일치하여 현재 문구 유지",
+      "metric": "등록값 유지",
+      "risk": "low",
+      "approval_required": true,
+      "execution_authority": "preview_only",
+      "example_intent": {
+        "schema_version": "action-eval.draft.v0.1",
+        "product_id": "SYNTH-P1",
+        "snapshot_id": "SYNTH-S1",
+        "problem": {
+          "id": "INFORMATION_ALIGNED",
+          "observation_refs": [
+            "SYNTH-E1"
+          ]
+        },
+        "variation": {
+          "id": "INFORMATION_ALIGNMENT",
+          "cause_hypothesis": "자료로 확인할 작업 후보, 원인·효과는 후속 검토"
+        },
+        "action": {
+          "id": "KEEP_PRODUCT_INFORMATION",
+          "name": "확인된 정보가 일치하여 현재 문구 유지",
+          "preconditions_checked": true,
+          "required_inputs": [
+            "complete",
+            "mapping",
+            "period_match"
+          ],
+          "knowledge_refs": [
+            "NAVER-SEO",
+            "ATTRIBUTE-2016",
+            "POLICY-V01"
+          ],
+          "evidence_refs": [
+            "SYNTH-E1"
+          ],
+          "expected_metric": "등록값 유지",
+          "effect_claim": "검증할 가설",
+          "estimated_execution_cost_won": null,
+          "risk": "low",
+          "approval_required": true,
+          "execution_authority": "preview_only",
+          "selected_reason": "관측 조건과 카탈로그의 적용·제외 조건 대조",
+          "follow_up": {
+            "completion": "등록값 유지",
+            "business_metric": "같은 기간 최초 주문·광고 지표",
+            "attribution": "전후 차이를 인과효과로 자동 판정하지 않음"
+          }
+        }
+      },
+      "exclusion_rule": "experiments/action_eval/core.py::validate_choice",
+      "condition_rule": "core.py::choose_rule + jev_request",
+      "cause_hypothesis": "관측으로 확정한 원인이 아닌, 확인할 작업 가설",
+      "estimated_execution_cost_won": null
+    }
+  ]
+}

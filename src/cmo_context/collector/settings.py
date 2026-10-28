@@ -23,6 +23,12 @@ class Settings(BaseModel):
     max_pages: int = Field(default=1000, ge=1, le=10000)
     max_ads: int = Field(default=300, ge=1, le=5000)
     max_days: int = Field(default=180, ge=1, le=366)
+    extended_ad_stats: bool = True
+    collect_extended_sources: bool = True
+    report_poll_attempts: int = Field(default=3, ge=1, le=20)
+    report_poll_interval: float = Field(default=1, ge=0, le=10)
+    max_report_bytes: int = Field(default=10_000_000, ge=1000, le=50_000_000)
+    max_extended_rows: int = Field(default=10000, ge=100, le=100000)
     history_days: int = Field(default=56, ge=56, le=366)
     workbench_url: str = ''
     workbench_password: SecretStr = SecretStr('')

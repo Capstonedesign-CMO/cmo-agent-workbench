@@ -1,4 +1,5 @@
 .venv/
+.venv-forecast/
 __pycache__/
 .pytest_cache/
 *.egg-info/
@@ -38,3 +39,21 @@ deploy/cloudflare/public/
 *.pfx
 id_ed25519*
 id_rsa*
+
+# Local presentation authoring and private experiment evidence.
+/experiments/presentation_*/
+/experiments/team_input_review.py
+/experiments/team_catalog_review/
+/experiments/decision_workflow/build_report.py
+/experiments/decision_workflow/build_live_report.py
+/scripts/build_midterm*
+/scripts/build_development_story.py
+/scripts/capture_mvp_v2_presentation.mjs
+/scripts/run_midterm_forecast_variants.py
+/config/action-eval/cases.json
+/config/decision-v2/sources/
+
+# Environment-specific deployment configurations remain local.
+/deploy/cloudflare/wrangler.jsonc
+/deploy/cloudflare/wrangler.gateway.jsonc
+/deploy/cloudflare/wrangler.mvp-v2.jsonc

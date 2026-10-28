@@ -181,3 +181,13 @@ journalctl -u cmo-refresh.service -n 30 --no-pager
 현재 갱신은 전체 기간을 다시 수집하므로 180일로 늘리면 호출 수와 실행 시간이 증가합니다. 소규모 스토어의 첫 장기 수집은 이 방식으로 검증하되, 대규모 운영 확장 시에는 변경 주문 조회·기존 자료 병합 방식으로 전환해야 합니다. 실제 API 조회 범위와 수집 완료 날짜를 검증하기 전에는 장기 수집 완료로 표시하지 않습니다. 광고 소재의 과거 상품 연결 여부가 확인되지 않은 날짜는 연결 미확인으로 남깁니다.
 
 참조: [네이버 주문 조회 사용 지침](https://github.com/commerce-api-naver/commerce-api/discussions/1875), [검색광고 통계 조회 범위](https://github.com/naver/searchad-apidoc/wiki/FAQ-stat).
+
+### 확장 수집과 판단 입력 v2 (2026-10-27 로컬 구현)
+
+단일 기준은 [판단 입력 명세](../../docs/decision-context/spec.html)와 런타임 `DecisionInput`입니다. 이전 handoff v1은 대체되었습니다. 주문 유입·클레임 사유/상태·할인·옵션·배송·선물/멤버십, 현재 혜택과 광고 설정, 키워드 성과·검색어·제외 검색어·키워드 도구·입찰 추정·기기/요일/시간/지역 성과·상품/고객 문의·추천/제한 태그·정산을 19개 영역으로 연결합니다.
+
+`CMO_COLLECT_EXTENDED_SOURCES=true`, `CMO_EXTENDED_AD_STATS=true`가 기본입니다. 추가 조회가 많으므로 첫 운영 검증은 1일 범위로 수행한 뒤 수집 기간을 늘립니다. 확장 API 실패는 manifest의 `source_attempts`와 `collection_warnings`에 남기고 정상 기본 수집을 버리지 않습니다. 광고 확장 통계의 HTTP 400은 기본 5개 필드로 재조회하며 추가 지표를 0으로 만들지 않습니다. 보고서 생성은 최대 `CMO_REPORT_POLL_ATTEMPTS`회(기본 3회), 간격 `CMO_REPORT_POLL_INTERVAL`초(기본 1초)로 확인하고 아직 생성 중이면 pending으로 남깁니다.
+
+수집기 패키지와 워크벤치의 계약 검증기를 함께 갱신해야 합니다. `scripts/build_cloudflare.py` 및 `deploy/cloudflare/build-validators.mjs`가 새 계약을 반영합니다. 이 변경 자체로 서버에 배포하거나 과거 자료를 재수집하지는 않습니다. 과거 주문에서 버린 필드는 저장 파일만 다시 읽어 복원할 수 없습니다. 각 API의 실제 권한·제공 기간·열 형식은 계정에서 별도로 확인해야 합니다.
+
+로컬/수집기 API의 `GET /products/{product_id}/decision-context`는 S2 `fact_pack`, 검증된 기간의 `forecast`, 19개 `source_availability`를 반환합니다. 예측 등록이 없으면 명시적으로 unavailable입니다. `GET /input/decision-context-schema`로 실제 DTO의 스키마를 확인합니다. 문의·정산의 내부 연결 ID는 모델 입력에서 제거합니다. 정산 혜택 금액을 리뷰 수로 환산하지 않습니다. 헤더 없는 검색어 보고서는 원형을 보존하고 열 정의를 확인하기 전에는 지표로 추정하지 않습니다.

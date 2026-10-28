@@ -8,6 +8,8 @@ from cmo_context.provider import FileSnapshotProvider
 from .clients import CollectorError
 from .ad_mapping import shared_links, ad_inventory, merge_links
 from .customers import customer_link
+from cmo_context.source_details import (ORDER_DETAIL_KEYS, ORDER_LEVEL_KEYS, CAMPAIGN_KEYS,
+                                       GROUP_KEYS, EXTENDED_STATS, project_fields, project_claims)
 
 
 ORDER_KEYS = {'productOrderId', 'productId', 'originalProductId', 'productOrderStatus',
@@ -15,7 +17,7 @@ ORDER_KEYS = {'productOrderId', 'productId', 'originalProductId', 'productOrderS
 
 
 def safe_orders(body, customer_key='', store_id='imwood'):
-    """Keep source field names needed by the adapter; drop names, phones, addresses and claim text."""
+    """Preserve structured diagnostic fields; exclude PII and free-text claim/customization."""
     rows = []
     try:
         for row in body['data']['contents']:
@@ -23,10 +25,20 @@ def safe_orders(body, customer_key='', store_id='imwood'):
             order = content['order']
             po = content['productOrder']
             projected = {k: order[k] for k in ('orderId', 'paymentDate') if k in order}
+            projected.update(project_fields(order, ORDER_LEVEL_KEYS))
             if customer_key:
                 projected['customerLink'] = customer_link(order, customer_key, store_id)
-            rows.append({'content': {'order': projected,
-                         'productOrder': {k: po[k] for k in ORDER_KEYS if k in po}}})
+            safe_content = {'order': projected,
+                            'productOrder': {k: po[k] for k in ORDER_KEYS if k in po}}
+            safe_content['productOrder'].update(project_fields(po, ORDER_DETAIL_KEYS))
+            if isinstance(po.get('productOption'), str):
+                from .extended import scrub
+                private = [order.get('ordererName'), order.get('ordererTel'),
+                           (po.get('shippingAddress') or {}).get('name'),
+                           (po.get('shippingAddress') or {}).get('baseAddress')]
+                safe_content['productOrder']['productOption'] = scrub(po['productOption'], private)
+            safe_content.update(project_claims(content))
+            rows.append({'content': safe_content})
         pagination = body['data']['pagination']
         return {'data': {'contents': rows, 'pagination': {k: pagination[k] for k in ('page', 'hasNext')}}}
     except (KeyError, TypeError):
@@ -68,7 +80,7 @@ def collect(settings, clients, start: date, end: date, directory: Path):
         clients.outbound_ipv4()  # Abort before NAVER calls if the actual source IP changed.
     directory.mkdir(parents=True, mode=0o700, exist_ok=False)
     os.chmod(directory, 0o700)
-    entries, warnings, ads = [], [], []
+    entries, warnings, ads, product_details = [], [], [], {}
     def add(kind, body, **metadata):
         name = f'{len(entries):06d}-{kind}.json'
         write_private(directory / name, body)
@@ -108,6 +120,7 @@ def collect(settings, clients, start: date, end: date, directory: Path):
             if not isinstance(detail, dict) or not isinstance(detail.get('originProduct'), dict):
                 raise CollectorError('INVALID_PRODUCT_DETAIL', 'commerce.detail')
             add('commerce_detail', detail, origin_product_id=pid)
+            product_details[pid] = detail
         day = start
         while day <= end:
             query = {'from': datetime.combine(day, time.min, KST).isoformat(timespec='milliseconds'),
@@ -135,9 +148,11 @@ def collect(settings, clients, start: date, end: date, directory: Path):
             try:
                 ads = []
                 campaigns = cursor_rows(clients, '/ncc/campaigns', 'nccCampaignId', settings.max_pages)
+                add('searchad_campaigns', [project_fields(row, CAMPAIGN_KEYS) for row in campaigns])
                 for campaign in campaigns:
                     groups = cursor_rows(clients, '/ncc/adgroups', 'nccAdgroupId', settings.max_pages,
                                          {'nccCampaignId': campaign['nccCampaignId']})
+                    add('searchad_adgroups', [project_fields(row, GROUP_KEYS) for row in groups])
                     for group in groups:
                         rows = clients.searchad('/ncc/ads', {'nccAdgroupId': group['nccAdgroupId']})
                         if not isinstance(rows, list) or any(not isinstance(r, dict) or not r.get('nccAdId') for r in rows):
@@ -153,9 +168,19 @@ def collect(settings, clients, start: date, end: date, directory: Path):
                     while first <= end:
                         last = min(first + timedelta(days=6), end)
                         try:
-                            stats = clients.searchad('/stats', {
-                                'id': ad['nccAdId'], 'fields': json.dumps(['impCnt', 'clkCnt', 'salesAmt', 'purchaseCcnt', 'purchaseConvAmt']),
-                                'timeRange': json.dumps({'since': first.isoformat(), 'until': last.isoformat()}), 'timeIncrement': '1'})
+                            fields = ['impCnt', 'clkCnt', 'salesAmt', 'purchaseCcnt', 'purchaseConvAmt']
+                            requested = fields + EXTENDED_STATS if settings.extended_ad_stats else fields
+                            query = {'id': ad['nccAdId'], 'fields': json.dumps(requested),
+                                     'timeRange': json.dumps({'since': first.isoformat(), 'until': last.isoformat()}), 'timeIncrement': '1'}
+                            try:
+                                stats = clients.searchad('/stats', query)
+                            except CollectorError as exc:
+                                if not settings.extended_ad_stats or exc.status != 400:
+                                    raise
+                                warnings.append({'code': 'EXTENDED_STATS_UNSUPPORTED', 'stage': 'searchad.stats', 'ad_id': ad['nccAdId']})
+                                query['fields'] = json.dumps(fields)
+                                requested = fields
+                                stats = clients.searchad('/stats', query)
                             payload = stats.get('dailyStatResponse', stats)
                             rows = payload['data']
                             if not isinstance(rows, list):
@@ -165,12 +190,15 @@ def collect(settings, clients, start: date, end: date, directory: Path):
                                 if observed < first or observed > last or row['dateEnd'] != row['dateStart']:
                                     raise CollectorError('INVALID_STATS_DATE', 'searchad.stats')
                             add('searchad_stats', stats, ad_id=ad['nccAdId'], time_increment='1', all_rows_collected=True,
-                                complete_dates=sorted({row['dateStart'] for row in rows}))
+                                requested_fields=requested, complete_dates=sorted({row['dateStart'] for row in rows}))
                         except CollectorError as exc:
                             warnings.append({**exc.public(), 'ad_id': ad['nccAdId'], 'from': first.isoformat(), 'to': last.isoformat()})
                         first = last + timedelta(days=1)
             except CollectorError as exc:
                 warnings.append(exc.public())
+        from .extended import collect_extended
+        source_attempts = collect_extended(settings, clients, start, end, products, ads,
+                                           product_details, add, warnings)
         links, mapping_revision = shared_links(settings)
         known_ads = {row['nccAdId'] for row in ads}
         valid_links = [l for l in links if l['ad_id'] in known_ads and l['product_id'] in seen]
@@ -182,7 +210,9 @@ def collect(settings, clients, start: date, end: date, directory: Path):
                     'collected_at': datetime.now(KST).isoformat(), 'as_of': (end + timedelta(days=1)).isoformat(),
                     'files': entries, 'ad_product_links': links, 'ad_inventory': inventory, 'mapping_revision': mapping_revision, 'collection_warnings': warnings,
                     'requested_period': {'from': start.isoformat(), 'to': end.isoformat()},
-                    'privacy_projection': 'order identifiers, payment date, state, quantity and amount; optional store-scoped HMAC customer link; no buyer names, raw numbers, phone or address'}
+                    'privacy_projection': 'structured order diagnostics, quantities/amounts, claim reason codes and shipment dates; optional store-scoped HMAC customer link; no customer names, raw customer numbers, contact/address, free-text claims or custom options',
+                    'source_details_version': 'cmo.source-details.v1'}
+        manifest['source_attempts'] = source_attempts
         if settings.customer_hmac_key.get_secret_value():
             manifest['customer_linkage'] = {'source_field': 'ordererNo', 'key_version': settings.customer_key_version}
         write_private(directory / 'manifest.json', manifest)

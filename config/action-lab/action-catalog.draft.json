@@ -1,0 +1,218 @@
+{
+  "version": "action-intent.draft.0.1",
+  "status": "design_draft_not_runtime_policy",
+  "decisions": {
+    "keep": "현재 정보가 충분하고 확인된 변경 필요가 없음. 작업을 억지로 만들지 않음.",
+    "check": "추가로 확인할 위치·자료가 구체적임. 실제 문구는 변경하지 않음.",
+    "propose_change": "확인한 정보 문제와 필요한 근거·조건이 있고 작은 변경안을 작성할 수 있음.",
+    "defer": "필수 근거·작업 가능 조건이 부족함. 충족되지 않은 조건을 명시."
+  },
+  "observed_state_note": "주문 감소·예측 차이는 관측 신호이다. 상세페이지 문제나 매출 감소 원인으로 자동 변환하지 않는다.",
+  "operations": [
+    {
+      "operation": "INSPECT_SOURCE",
+      "label": "정보·등록값 확인",
+      "purpose": "수정 전에 모르는 사실을 확인",
+      "apply_when": [
+        "확인해야 할 필드나 원문 위치를 특정할 수 있음"
+      ],
+      "do_not_apply_when": [
+        "이미 확인된 사실을 반복 질문하는 경우"
+      ],
+      "required_bindings": [
+        "확인할 등록값 또는 자료 상태"
+      ],
+      "code_checks": [
+        "상품·수집본 일치",
+        "허용된 읽기 대상",
+        "점검의 완료 조건"
+      ],
+      "intended_outcome": "확인한 사실과 미확인을 구분",
+      "knowledge_refs": [
+        "DRAFT_PROCESS"
+      ],
+      "current_lab_relation": "기존 CHECK_DELIVERY_NOTICE, REVIEW_AD_SETTINGS와 부분 대응",
+      "domain_rule_status": "draft; seller/domain review pending"
+    },
+    {
+      "operation": "REMOVE_REDUNDANT_TEXT",
+      "label": "중복 표현 제거",
+      "purpose": "같은 의미를 불필요하게 반복한 구절 정리",
+      "apply_when": [
+        "중복 구절을 정확히 특정",
+        "제거해도 상품 정체성·옵션·유효한 조건이 보존"
+      ],
+      "do_not_apply_when": [
+        "유사해 보이지만 서로 다른 정보",
+        "상품명 품질 검토 없이 일괄 단축"
+      ],
+      "required_bindings": [
+        "중복 구절",
+        "현재 등록값"
+      ],
+      "code_checks": [
+        "정확한 원문·위치",
+        "중요 조건 보존",
+        "작업 간 충돌"
+      ],
+      "intended_outcome": "상품 정보를 간결하게 정리",
+      "knowledge_refs": [
+        "NAVER_GUIDANCE",
+        "DRAFT_TEXT_RULE"
+      ],
+      "current_lab_relation": "현재 title 조각보다 세분화한 초안",
+      "domain_rule_status": "draft; seller/domain review pending"
+    },
+    {
+      "operation": "INSERT_VERIFIED_FACT",
+      "label": "확인된 사실 배치",
+      "purpose": "필요한 상품 사실을 적합한 등록 위치에 배치",
+      "apply_when": [
+        "본상품 사실을 원문에서 확인",
+        "대상 위치에 해당 정보가 필요하다는 판단 근거 있음"
+      ],
+      "do_not_apply_when": [
+        "배송·효능·혜택을 추정",
+        "이미 충분한 정보의 반복 삽입",
+        "증정품 특성을 본상품으로 사용"
+      ],
+      "required_bindings": [
+        "본상품 사실",
+        "현재 등록값",
+        "배치 기준 앵커"
+      ],
+      "code_checks": [
+        "상품·이벤트 범위",
+        "출처 인용",
+        "중복·사실 추가 검사"
+      ],
+      "intended_outcome": "등록 정보와 확인된 상품 사실의 일치",
+      "knowledge_refs": [
+        "NAVER_GUIDANCE",
+        "DRAFT_TEXT_RULE"
+      ],
+      "current_lab_relation": "title/seo/intro의 사실 조합을 분해한 초안",
+      "domain_rule_status": "draft; seller/domain review pending"
+    },
+    {
+      "operation": "MOVE_VERIFIED_BLOCK",
+      "label": "확인된 문단 이동",
+      "purpose": "필요한 구매 정보를 찾기 쉬운 순서로 정리",
+      "apply_when": [
+        "옮길 문단과 도착 위치의 정확한 앵커 확보",
+        "현재 순서의 문제에 대한 별도 판단 있음"
+      ],
+      "do_not_apply_when": [
+        "HTML 텍스트만으로 실제 첫 화면 배치를 단정",
+        "이미지·이벤트 안내 보존을 확인할 수 없음"
+      ],
+      "required_bindings": [
+        "이동할 문단",
+        "도착 앵커"
+      ],
+      "code_checks": [
+        "원문·앵커 고유성",
+        "범위 충돌",
+        "이미지·조건 보존 확인"
+      ],
+      "intended_outcome": "구매 정보 탐색을 돕는다는 가설",
+      "knowledge_refs": [
+        "DRAFT_TEXT_RULE"
+      ],
+      "current_lab_relation": "현재 intro는 문단 재작성이며 이동 연산과 같지 않음",
+      "domain_rule_status": "draft; seller/domain review pending"
+    },
+    {
+      "operation": "FORMAT_VERIFIED_SPECS",
+      "label": "확인된 규격 정리",
+      "purpose": "소재·옵션·크기 정보를 비교 가능한 형식으로 정리",
+      "apply_when": [
+        "옵션과 규격을 원문에서 확인",
+        "구성 요소·단위·오차 안내를 보존 가능"
+      ],
+      "do_not_apply_when": [
+        "이미 충분한 규격을 이유 없이 다시 작성",
+        "부속품 소재와 본상품 소재를 혼합",
+        "mm→cm 등을 임의 변환"
+      ],
+      "required_bindings": [
+        "옵션",
+        "소재",
+        "크기·단위",
+        "오차·줄길이 등 유효 조건"
+      ],
+      "code_checks": [
+        "원문 숫자·단위 보존",
+        "옵션별 연결",
+        "내용 누락·출처 범위"
+      ],
+      "intended_outcome": "상품 구성과 규격의 비교 편의",
+      "knowledge_refs": [
+        "DRAFT_TEXT_RULE"
+      ],
+      "current_lab_relation": "기존 specs 조각과 연결 가능; 필요성 판단은 별도",
+      "domain_rule_status": "draft; seller/domain review pending"
+    },
+    {
+      "operation": "OBSERVE_METRIC",
+      "label": "지표 재확인",
+      "purpose": "수정 없이 다음 관측에서 흐름 확인",
+      "apply_when": [
+        "현재 확보한 지표의 범위·기간을 확인",
+        "표본이 적거나 변경 근거가 부족"
+      ],
+      "do_not_apply_when": [
+        "미수집 방문·검색 순위를 0으로 채움",
+        "광고 클릭을 자연 검색 성과로 사용"
+      ],
+      "required_bindings": [
+        "관측 지표",
+        "현재 기준값과 기간"
+      ],
+      "code_checks": [
+        "지표 경로·수집 가능 여부",
+        "관측 일정과 실행 완료 구분"
+      ],
+      "intended_outcome": "추가 관측 자료 확보",
+      "knowledge_refs": [
+        "DRAFT_PROCESS"
+      ],
+      "current_lab_relation": "기존 OBSERVE_ORDERS와 부분 대응",
+      "domain_rule_status": "draft; seller/domain review pending"
+    }
+  ],
+  "source_ledger": [
+    {
+      "id": "NAVER_GUIDANCE",
+      "type": "official_guidance_reference",
+      "title": "네이버 쇼핑 검색 SEO 가이드",
+      "url": "https://join.shopping.naver.com/misc/download/seo_guide.pdf",
+      "local_reference": "src/cmo_context/web/action-lab/seo-checklist.mjs",
+      "status": "기존 점검표의 공식 안내 참고. 이번 세부 연산 선택 규칙의 전문가 검토는 미실시.",
+      "supports": "상품 정보의 관련성·정확성·불필요한 반복 등 등록 방향",
+      "does_not_support": "크모의 임계값·자동 수정 필요성·검색 순위 상승·매출 효과"
+    },
+    {
+      "id": "DRAFT_TEXT_RULE",
+      "type": "developer_hypothesis",
+      "title": "원문 보존·정보 정리 작업의 적용 가설",
+      "status": "문헌·실무 검토 및 판매자 기준 답변 작성 필요",
+      "supports": "초기 작업 분해와 검증 항목 설계",
+      "does_not_support": "이미 최적인 문구를 바꿔야 한다는 주장"
+    },
+    {
+      "id": "DRAFT_PROCESS",
+      "type": "engineering_policy",
+      "title": "근거 부족 시 확인·관찰·보류",
+      "status": "프로젝트 설계 정책. 판단 정확도는 평가셋에서 검증해야 함",
+      "supports": "모르는 사실을 만들어 변경하지 않는 흐름",
+      "does_not_support": "특정 관측 간격의 통계적 유의성"
+    }
+  ],
+  "runtime_boundary": {
+    "existing_schema": "src/cmo_context/decision_contract.py",
+    "existing_action_codes": "src/cmo_context/output_contract.py",
+    "current_lab": "src/cmo_context/web/action-lab/catalog.mjs",
+    "note": "이 초안은 운영 규격을 교체하거나 현재 연산 구현을 확장하지 않는다."
+  }
+}

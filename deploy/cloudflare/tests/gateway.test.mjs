@@ -104,3 +104,13 @@ test("expired or tampered sessions fail", async () => {
     false,
   );
 });
+
+test('MVP ver2 uses the same session but an isolated read-only service binding',async()=>{
+ assert.equal((await gateway.fetch(req('/mvp-v2/overview'),env)).status,401);
+ assert.match(await (await gateway.fetch(req('/mvp-v2'),env)).text(),/접속 코드/);
+ const cookie='__Host-cmo-session='+await sessionCookie(password);let routed=false;
+ const e={...env,MVP_V2_SERVICE_KEY:'separate-test-only-v2-service-key-1234567890',MVP_V2_API:{fetch:async r=>{routed=true;assert.equal(r.headers.get('Cookie'),null);assert.ok(r.headers.get('X-CMO-V2-Ticket'));return new Response('{"version":"v2"}');}}};
+ const response=await gateway.fetch(req('/mvp-v2/overview',{headers:{Cookie:cookie}}),e);assert.equal(response.status,200);assert.ok(routed);
+ let assetPath='';const page=await gateway.fetch(req('/mvp-v2',{headers:{Cookie:cookie}}),{...e,ASSETS:{fetch:async r=>{assetPath=new URL(r.url).pathname;return new Response('v2 page');}}});assert.equal(page.status,200);assert.equal(assetPath,'/workbench-assets/mvp-v2/index.html');
+ assert.equal((await gateway.fetch(req('/mvp-v2/overview',{method:'POST',headers:{Cookie:cookie,Origin:'https://test.example','Content-Type':'application/json'},body:'{}'}),e)).status,405);
+});

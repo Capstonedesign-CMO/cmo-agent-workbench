@@ -1,0 +1,7 @@
+{
+  "from_version": "action-eval.draft.v0.1",
+  "to_version": "TEAM_SCHEMA_PENDING",
+  "mapping": {},
+  "unknown_id_policy": "reject",
+  "adapter_boundary": "validate source and target contracts before mapping; no silent defaults"
+}

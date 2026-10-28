@@ -118,8 +118,12 @@ def domain_router(service,archive,root,materials):
             policy=DomainPolicy.model_validate(row['policy']);svc.policy_loader=lambda:(policy,row['policy_digest'])
             contexts={p.product_id:svc.context(p.product_id,request=body.sample_request).model_dump(mode='json') for p in svc.products().items}
             first=next(iter(contexts.values()),None)
-            try:mvp=mvp_data(root,svc,materials)['contexts']
-            except FileNotFoundError:mvp={}
+            # A clean checkout has no private product ZIP. Preview the demo data
+            # without requiring or accidentally loading a local store export.
+            mvp = {}
+            if materials and materials.export_path and materials.export_path.is_file():
+                try:mvp=mvp_data(root,svc,materials)['contexts']
+                except FileNotFoundError:mvp={}
             return rank(contexts,policy),rank(mvp,policy),({k:first[k] for k in ['policy_version','policy_digest','missing_information','input_harness']}|{'product_id':first['product']['product_id'],'signals':first['analysis']['signals'],'marketing':first['analysis']['marketing']} if first else None)
         before=sample(active);after=sample(candidate)
         return {'base_revision':active['revision'],'candidate':describe(candidate),'datasets':[{'label':'목 상품','before':before[0],'after':after[0]},{'label':'아임우드 파일','before':before[1],'after':after[1]}],'input_before':before[2],'input_after':after[2]}

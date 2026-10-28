@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 from .html_content import extract_content
 from .models import AdLink, Product
 from .provider import DataError, RawSnapshot
+from .source_details import EXTRA_CAPTURE_KINDS, ORDER_DETAIL_KEYS, ORDER_LEVEL_KEYS, CLAIM_KEYS, DELIVERY_KEYS, project_fields, project_claims
 
 KST = ZoneInfo("Asia/Seoul")
 
@@ -51,6 +52,7 @@ class Order:
     values: dict[str, Decimal | None]
     status: str | None
     payment_order_id: str | None = None
+    details: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -58,6 +60,7 @@ class AdDay:
     ad_id: str
     day: date
     values: dict[str, Decimal | None]
+    extra_values: dict[str, Decimal | None] = field(default_factory=dict)
 
 
 @dataclass
@@ -140,7 +143,7 @@ def normalize(snapshot: RawSnapshot, max_detail_chars: int) -> Normalized:
     files = manifest["files"]
 
     for entry in files:
-        if entry["kind"] not in {"commerce_detail", "commerce_products", "commerce_orders", "commerce_order_query", "searchad_ads", "searchad_stats"}:
+        if entry["kind"] not in {"commerce_detail", "commerce_products", "commerce_orders", "commerce_order_query", "searchad_ads", "searchad_stats"} | EXTRA_CAPTURE_KINDS:
             raise DataError("unknown capture kind: " + entry["kind"])
         if entry["kind"] == "commerce_detail":
             pid = identifier(entry["origin_product_id"], "origin_product_id")
@@ -183,6 +186,8 @@ def normalize(snapshot: RawSnapshot, max_detail_chars: int) -> Normalized:
                 detail_image_urls=list(dict.fromkeys(optional + html_images)),
                 detail_text_status=text_status, options=attributes.get("optionInfo"),
                 seo=attributes.get("seoInfo"),
+                customer_benefits=origin.get("customerBenefit"),
+                delivery_info=origin.get("deliveryInfo"),
                 collected_at=detail_collected_at.get(pid, instant(entry.get("collected_at", manifest["collected_at"]))),
                 evidence_refs=["E_PRODUCT_" + pid],
             )
@@ -220,6 +225,17 @@ def normalize(snapshot: RawSnapshot, max_detail_chars: int) -> Normalized:
                     warnings.setdefault(pid, []).append("주문 최초·잔여 필드 미확보")
                 order = Order(oid, pid, instant(paid).astimezone(KST).date(), observed,
                               values, po.get("productOrderStatus"), str(record["order"]["orderId"]) if record["order"].get("orderId") is not None else None)
+                order.details.update(project_fields(po, ORDER_DETAIL_KEYS))
+                if isinstance(po.get('productOption'), str):
+                    order.details['productOption'] = po['productOption']
+                order.details.update(project_fields(record['order'], ORDER_LEVEL_KEYS))
+                claims = project_claims(record)
+                order.details.update(project_fields(claims, {'claimType', 'claimStatus'}))
+                for container in (claims, claims.get('currentClaim', {})):
+                    order.details.update(project_fields(container, {'claimType', 'claimStatus'}))
+                    for kind, fields in CLAIM_KEYS.items():
+                        order.details.update(project_fields(container.get(kind), fields))
+                order.details.update(project_fields(claims.get('delivery'), DELIVERY_KEYS))
                 old = order_records.get(oid)
                 if old and old.observed_at == observed and old != order:
                     raise DataError("conflicting duplicate productOrderId: " + oid)
@@ -244,7 +260,8 @@ def normalize(snapshot: RawSnapshot, max_detail_chars: int) -> Normalized:
                     raise DataError("multi-day stats row cannot be treated as a daily row")
                 if row.get("id") is not None and str(row["id"]) != aid:
                     raise DataError("stats response entity differs from request ad_id")
-                record = AdDay(aid, day, {k: number(row.get(v), v) for k, v in AD_FIELDS.items()})
+                record = AdDay(aid, day, {k: number(row.get(v), v) for k, v in AD_FIELDS.items()},
+                               {k: number(row.get(k), k) for k in ('avgRnk', 'ccnt', 'convAmt') if k in row})
                 if (aid, day) in ad_days and ad_days[aid, day] != record:
                     raise DataError("conflicting duplicate ad/date stats")
                 ad_days[aid, day] = record

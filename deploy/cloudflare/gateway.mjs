@@ -1,3 +1,4 @@
+import {issueV2Ticket} from './mvp-v2-auth.mjs';
 const encoder = new TextEncoder();
 const cookieName = "__Host-cmo-session";
 const lifetime = 8 * 60 * 60;
@@ -137,7 +138,7 @@ export default {
     }
     const authenticated = await validSession(request, env.WORKBENCH_PASSWORD);
     if (!authenticated) {
-      if ((path === "/" || path === "/workbench" || path === '/mvp') && request.method === "GET")
+      if ((path === "/" || path === "/workbench" || ['/mvp','/mvp-v2'].includes(path)) && request.method === "GET")
         return reply(login, 200, "text/html; charset=utf-8");
       return reply(
         JSON.stringify({ detail: "워크벤치에 먼저 접속해 주세요" }),
@@ -151,12 +152,13 @@ export default {
       path.startsWith("/ocr-assets/") ||
       path.startsWith("/material-images/") ||
       path === "/" ||
-      path === "/workbench" || path === '/mvp'
+      path === "/workbench" || ['/mvp','/mvp-v2'].includes(path)
     ) {
       const assetUrl = new URL(url);
       if (path === "/" || path === "/workbench")
         assetUrl.pathname = "/index.html";
-      if (path === '/mvp') assetUrl.pathname='/workbench-assets/mvp/index.html';
+      if (path==='/mvp') assetUrl.pathname='/workbench-assets/mvp/index.html';
+      if (path==='/mvp-v2') assetUrl.pathname='/workbench-assets/mvp-v2/index.html';
       const asset = await env.ASSETS.fetch(
         new Request(assetUrl, { method: request.method }),
       );
@@ -164,6 +166,13 @@ export default {
       headers.set("Cache-Control", "private, no-store");
       headers.set("X-Robots-Tag", "noindex, nofollow");
       return new Response(asset.body, { status: asset.status, headers });
+    }
+    if(path==='/mvp-v2/overview'){
+      if(!['GET','HEAD'].includes(request.method))return reply('{}',405);
+      if(!env.MVP_V2_API||!env.MVP_V2_SERVICE_KEY||env.MVP_V2_SERVICE_KEY.length<32)return reply(JSON.stringify({detail:'MVP ver2 연결 설정이 필요합니다'}),503);
+      const headers=new Headers(request.headers);headers.delete('Cookie');headers.delete('Authorization');
+      try{headers.set('X-CMO-V2-Ticket',await issueV2Ticket(env.MVP_V2_SERVICE_KEY));const r=await env.MVP_V2_API.fetch(new Request(request,{headers}));return new Response(r.body,{status:r.status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}});}
+      catch{return reply(JSON.stringify({detail:'ver2 자료를 불러오지 못했습니다'}),502);}
     }
     if (
       /^\/(tracking|service|content|harness|store|collector|domain|health|products|issues|contexts|generations|output|materials|decisions|executions|performance-reviews|mvp|docs|openapi\.json)(\/|$)/.test(

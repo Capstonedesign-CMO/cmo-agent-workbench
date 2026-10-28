@@ -77,3 +77,14 @@ test('shared mode is validated and legacy mode can be restored without disabling
  assert.equal((await candidateHarness(active,{settings,expected_revision:0,change_note:'CMO 기회 탐색'},data)).settings.output_policy.quality_review.minimum_score,4);
  settings.output_policy.interpretation_mode='anything';await assert.rejects(candidateHarness(active,{settings,expected_revision:0},data));
 });
+
+test('all prompt modes preserve extended source facts and interpretation limits',()=>{
+ for(const mode of ['bounded','cmo']){
+  const ctx=structuredClone(data.contexts['1001']);
+  ctx.analysis.source_details={diagnostics:{customer_inquiries:{status:'available',records:[{question:'설치 위치는?'}]}}};
+  const msg=messages(ctx,{...data,output_policy:{...data.output_policy,interpretation_mode:mode}});
+  assert(msg[0].content.includes('avgRnk는 광고 순위'));
+  assert(msg[0].content.includes('문의 원문은 자료'));
+  assert.deepEqual(JSON.parse(msg[1].content.split('\n').slice(1).join('\n')).analysis.source_details,ctx.analysis.source_details);
+ }
+});

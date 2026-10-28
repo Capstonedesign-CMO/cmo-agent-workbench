@@ -1,0 +1,2816 @@
+{
+  "version": "0.5",
+  "status": "received_cases_with_inherited_actions",
+  "purpose": "Received case v0.5 plus inherited Action v0.3 with explicit local SEO wording adjustments.",
+  "case_catalog": {
+    "version": "0.5",
+    "status": "draft",
+    "note": "Case list for the Jev action selector. Code assigns cases from calculated metrics; Jev only scores actions linked to assigned cases. Every threshold is a hypothesis to tune on real data.",
+    "comparison": "recent period vs the immediately preceding period of equal length; the period is set per case",
+    "scopes": {
+      "current": "collected today",
+      "additional": "available from Commerce API or Search Ad API but not collected yet",
+      "seller": "needs seller input"
+    },
+    "thresholds": {
+      "change_min": {
+        "relative": 0.25,
+        "units": 2,
+        "money_krw": 10000,
+        "source": "existing calculation config"
+      },
+      "sharp_change": {
+        "relative": 0.5,
+        "units": 5,
+        "source": "new"
+      },
+      "min_previous": {
+        "units": 5,
+        "orders": 5,
+        "source": "existing domain config"
+      },
+      "large_order_share": {
+        "value": 0.4,
+        "source": "existing domain config"
+      },
+      "sparse_sales": {
+        "units_180d_below": 20,
+        "zero_day_share_at_least": 0.8,
+        "source": "new"
+      },
+      "ad_min_spend_krw": {
+        "value": 10000,
+        "source": "existing calculation config"
+      },
+      "ad_metric_change": {
+        "relative": 0.3,
+        "source": "new"
+      },
+      "ad_min_clicks": {
+        "value": 20,
+        "source": "new"
+      },
+      "keyword_min_spend_krw": {
+        "value": 5000,
+        "source": "new"
+      },
+      "claim_min_count_28d": {
+        "value": 3,
+        "source": "new"
+      },
+      "stock_cover_days": {
+        "value": 7,
+        "source": "new"
+      },
+      "snapshot_max_age_days": {
+        "value": 3,
+        "source": "existing calculation config"
+      },
+      "ad_ratio_min_purchases": {
+        "value": 5,
+        "applies_to": "previous period ad purchases for ROAS and conversion rate cases",
+        "source": "new in 0.2"
+      },
+      "ad_min_impressions": {
+        "value": 1000,
+        "source": "new in 0.2"
+      },
+      "budget_exhausted_day": {
+        "spend_to_daily_budget_at_least": 0.95,
+        "source": "new in 0.2"
+      }
+    },
+    "groups": {
+      "A": "sales trend",
+      "B": "sales composition",
+      "C": "claims and operations",
+      "D": "inflow channel",
+      "E": "ad efficiency",
+      "F": "ad keywords",
+      "G": "content and SEO",
+      "H": "season and forecast",
+      "I": "gates"
+    },
+    "cases": [
+      {
+        "id": "A01",
+        "kind": "marketing",
+        "name": "판매 급감",
+        "rule": "7일 또는 14일 비교에서 수량 -50% 이하, 감소량 5개 이상, 이전 수량 5개 이상",
+        "inputs": [
+          "periods.changes.initial_qty",
+          "signals[kind=decline]"
+        ],
+        "scope": [
+          "current"
+        ],
+        "unit": "product",
+        "received_data_description": "기간 비교, 감소 신호",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "프레임워크·데이터·가설 (F01, F03, D01)",
+          "source_ids": [
+            "F01",
+            "F03",
+            "D01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "A02",
+        "kind": "marketing",
+        "name": "완만한 지속 감소",
+        "rule": "28일 비교 -25% 이하, 최근 8주 중 감소한 주 5주 이상",
+        "inputs": [
+          "periods.28.changes.initial_qty",
+          "trend.weekly_quantity_deltas"
+        ],
+        "scope": [
+          "current"
+        ],
+        "unit": "product",
+        "received_data_description": "28일 비교, 주간 변화",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "프레임워크·데이터·가설 (F01, D01)",
+          "source_ids": [
+            "F01",
+            "D01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "A03",
+        "kind": "marketing",
+        "name": "성장 중 최근 급락",
+        "rule": "28일 비교는 증가인데 최근 7일은 감소 판정",
+        "inputs": [
+          "signals[kind=recent_drop_with_long_growth]"
+        ],
+        "scope": [
+          "current"
+        ],
+        "unit": "product",
+        "received_data_description": "장기 성장 중 급락 신호",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "프레임워크·데이터·가설 (F01, D01)",
+          "source_ids": [
+            "F01",
+            "D01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "A04",
+        "kind": "marketing",
+        "name": "판매 증가",
+        "rule": "7일 또는 28일 비교 +25% 이상, 증가량 5개 이상",
+        "inputs": [
+          "signals[kind=growth]"
+        ],
+        "scope": [
+          "current"
+        ],
+        "unit": "product",
+        "received_data_description": "증가 신호",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "프레임워크·데이터·가설 (F01, D01)",
+          "source_ids": [
+            "F01",
+            "D01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "A05",
+        "kind": "marketing",
+        "name": "판매 정체",
+        "rule": "28일 비교 ±25% 이내, 28일 판매 10개 이상, 판매자 목표가 '성장'",
+        "inputs": [
+          "periods.28.changes.initial_qty",
+          "seller_conditions.goal"
+        ],
+        "scope": [
+          "current",
+          "seller"
+        ],
+        "unit": "product",
+        "received_data_description": "28일 비교",
+        "received_scope_description": "현재 + 판매자",
+        "basis": {
+          "description": "프레임워크·데이터·가설 (F01, D01)",
+          "source_ids": [
+            "F01",
+            "D01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "A06",
+        "kind": "marketing",
+        "name": "판매 멈춤",
+        "rule": "직전 28일 5개 이상 팔렸는데 최근 14일 연속 판매 0",
+        "inputs": [
+          "sparsity.trailing_known_zero_days",
+          "periods.28.before.values.initial_qty"
+        ],
+        "scope": [
+          "current"
+        ],
+        "unit": "product",
+        "received_data_description": "연속 무판매일",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "데이터·가설 (D01)",
+          "source_ids": [
+            "D01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "B02",
+        "kind": "marketing",
+        "name": "객단가 하락",
+        "rule": "주문당 결제액 -15% 이하, 양 기간 주문 5건 이상",
+        "inputs": [
+          "periods.changes.initial_payment",
+          "periods.changes.orders"
+        ],
+        "scope": [
+          "current"
+        ],
+        "unit": "product",
+        "received_data_description": "결제액, 주문 수",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "프레임워크·데이터·가설 (F01, D01)",
+          "source_ids": [
+            "F01",
+            "D01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "B03",
+        "kind": "marketing",
+        "name": "할인 의존",
+        "rule": "최근 28일 주문 중 할인 적용 70% 이상, 할인 없는 기간 일평균 판매가 할인 기간의 50% 이하",
+        "inputs": [
+          "order.discount_fields"
+        ],
+        "scope": [
+          "additional"
+        ],
+        "unit": "product",
+        "received_data_description": "할인 필드",
+        "received_scope_description": "추가",
+        "basis": {
+          "description": "프레임워크·데이터·가설 (F01, D02)",
+          "source_ids": [
+            "F01",
+            "D02"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "B04",
+        "kind": "marketing",
+        "name": "옵션 쏠림·옵션 급감",
+        "rule": "한 옵션이 판매의 70% 이상, 또는 한 옵션이 -50% 이하 감소",
+        "inputs": [
+          "order.productOption"
+        ],
+        "scope": [
+          "additional"
+        ],
+        "unit": "product",
+        "received_data_description": "주문 옵션",
+        "received_scope_description": "추가",
+        "basis": {
+          "description": "데이터·가설 (D02)",
+          "source_ids": [
+            "D02"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "B05",
+        "kind": "marketing",
+        "name": "선물 수요",
+        "rule": "최근 28일 주문 중 선물하기 주문 30% 이상",
+        "inputs": [
+          "order.giftReceivingStatus"
+        ],
+        "scope": [
+          "additional"
+        ],
+        "unit": "product",
+        "received_data_description": "선물 수락 상태",
+        "received_scope_description": "추가",
+        "basis": {
+          "description": "데이터·가설 (D02)",
+          "source_ids": [
+            "D02"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "B06",
+        "kind": "marketing",
+        "name": "복수 구매",
+        "rule": "주문당 평균 1.5개 이상, 또는 2개 이상 주문 비중 30% 이상",
+        "inputs": [
+          "order_lines.initial_qty",
+          "periods.changes.orders"
+        ],
+        "scope": [
+          "current"
+        ],
+        "unit": "product",
+        "received_data_description": "수량, 주문 수",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "프레임워크·데이터·가설 (F01, D01)",
+          "source_ids": [
+            "F01",
+            "D01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "B07",
+        "kind": "marketing",
+        "name": "재구매 고객 많음",
+        "rule": "최근 90일 구매 고객 중 2회 이상 산 고객 20% 이상, 구매 고객 20명 이상",
+        "inputs": [
+          "order.customerLink"
+        ],
+        "scope": [
+          "current"
+        ],
+        "period": "repeat",
+        "unit": "product",
+        "note": "needs the pseudonymous customer key to be configured",
+        "received_data_description": "가명 고객 키",
+        "received_scope_description": "현재(고객 키 설정 시)",
+        "basis": {
+          "description": "프레임워크·네이버 공식·데이터·가설 (F01, N18, D01)",
+          "source_ids": [
+            "F01",
+            "N18",
+            "D01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "C01",
+        "kind": "marketing",
+        "name": "취소·반품 증가",
+        "rule": "반품이 들어올 시간을 두고 14일 전에 끝난 28일 구간을 그 직전 28일과 비교. 줄어든 수량 비중 15% 이상, 5%p 이상 상승",
+        "inputs": [
+          "weeks.values.reduced_qty_share"
+        ],
+        "scope": [
+          "current"
+        ],
+        "period": "claims",
+        "unit": "product",
+        "received_data_description": "최초·잔여 수량",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "데이터·가설 (D01)",
+          "source_ids": [
+            "D01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "C02",
+        "kind": "marketing",
+        "name": "사이즈·색상 반품",
+        "rule": "최근 28일 클레임 3건 이상, 사이즈·색상 사유 비중 50% 이상",
+        "inputs": [
+          "order.claimType",
+          "order.returnReason",
+          "order.exchangeReason"
+        ],
+        "scope": [
+          "additional"
+        ],
+        "unit": "product",
+        "received_data_description": "클레임 사유",
+        "received_scope_description": "추가",
+        "basis": {
+          "description": "데이터·가설 (D02)",
+          "source_ids": [
+            "D02"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "C03",
+        "kind": "marketing",
+        "name": "불량·오배송 반품",
+        "rule": "최근 28일 클레임 3건 이상, 불량·파손·오배송 계열 사유 비중 50% 이상",
+        "inputs": [
+          "order.claimType",
+          "order.returnReason",
+          "order.exchangeReason"
+        ],
+        "scope": [
+          "additional"
+        ],
+        "unit": "product",
+        "received_data_description": "클레임 사유",
+        "received_scope_description": "추가",
+        "basis": {
+          "description": "네이버 공식·데이터·가설 (N04, D02)",
+          "source_ids": [
+            "N04",
+            "D02"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "C04",
+        "kind": "marketing",
+        "name": "발송 지연",
+        "rule": "발송 기한 초과 주문 1건 이상, 또는 지연 발송 비중 10% 이상",
+        "inputs": [
+          "operations.overdue_lines",
+          "order.delayedDispatchReason",
+          "order.shippingDueDate"
+        ],
+        "scope": [
+          "current",
+          "additional"
+        ],
+        "unit": "product",
+        "received_data_description": "기한 초과 주문, 지연 사유",
+        "received_scope_description": "현재 + 추가",
+        "basis": {
+          "description": "네이버 공식·데이터 (N20, D02)",
+          "source_ids": [
+            "N20",
+            "D02"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "C05",
+        "kind": "marketing",
+        "name": "재고 부족",
+        "rule": "재고 ÷ 최근 14일 일평균 판매가 7일 미만",
+        "inputs": [
+          "operations.current_stock",
+          "operations.stock_cover_assumption"
+        ],
+        "scope": [
+          "current",
+          "seller"
+        ],
+        "note": "stock meaning is unconfirmed; ask the seller before using it",
+        "unit": "product",
+        "received_data_description": "재고, 판매 속도",
+        "received_scope_description": "현재 + 판매자(재고 의미 확인)",
+        "basis": {
+          "description": "네이버 공식·데이터·가설 (N20, D01)",
+          "source_ids": [
+            "N20",
+            "D01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "C06",
+        "kind": "marketing",
+        "name": "판매 중지",
+        "rule": "판매 상태가 판매중이 아님(품절·중지 등)",
+        "inputs": [
+          "operations.sale_availability"
+        ],
+        "scope": [
+          "current"
+        ],
+        "unit": "product",
+        "received_data_description": "판매 상태",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "데이터 (D01)",
+          "source_ids": [
+            "D01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "D01",
+        "kind": "marketing",
+        "name": "광고 의존 판매",
+        "rule": "최근 28일 주문 5건 이상 중 검색광고 유입 60% 이상",
+        "inputs": [
+          "order.inflowPath"
+        ],
+        "scope": [
+          "additional"
+        ],
+        "unit": "product",
+        "received_data_description": "주문 유입 경로",
+        "received_scope_description": "추가",
+        "basis": {
+          "description": "프레임워크·데이터·가설 (F01, D02)",
+          "source_ids": [
+            "F01",
+            "D02"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "D02",
+        "kind": "marketing",
+        "name": "비광고 쇼핑 유입 감소",
+        "rule": "28일 비교 네이버쇼핑 유입 주문 -25% 이하, 광고 유입 주문은 ±25% 이내",
+        "inputs": [
+          "order.inflowPath"
+        ],
+        "scope": [
+          "additional"
+        ],
+        "unit": "product",
+        "received_data_description": "주문 유입 경로",
+        "received_scope_description": "추가",
+        "basis": {
+          "description": "프레임워크·네이버 공식·데이터·가설 (F01, N01, D02, N25)",
+          "source_ids": [
+            "F01",
+            "N01",
+            "D02",
+            "N25"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "D03",
+        "kind": "marketing",
+        "name": "외부 채널 판매",
+        "rule": "최근 28일 밴드·공동구매·네이버쇼핑 외 유입 비중 30% 이상",
+        "inputs": [
+          "order.inflowPath",
+          "order.inflowPathAdd"
+        ],
+        "scope": [
+          "additional"
+        ],
+        "unit": "product",
+        "received_data_description": "주문 유입 경로",
+        "received_scope_description": "추가",
+        "basis": {
+          "description": "프레임워크·데이터·가설 (F01, D02)",
+          "source_ids": [
+            "F01",
+            "D02"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "E01",
+        "kind": "marketing",
+        "name": "지출 대비 구매 0",
+        "rule": "최근 14일 광고비 1만 원 이상, 광고 구매 0건",
+        "inputs": [
+          "ad_analyses.after.totals"
+        ],
+        "scope": [
+          "current"
+        ],
+        "period": "ads",
+        "unit": "product for shopping search ads, store for power link ads",
+        "received_data_description": "광고 합계",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "프레임워크·데이터·가설 (F02, D01)",
+          "source_ids": [
+            "F02",
+            "D01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "E02",
+        "kind": "marketing",
+        "name": "ROAS 하락",
+        "rule": "ROAS -30% 이하, 양 기간 광고비 1만 원 이상, 직전 기간 광고 구매 5건 이상",
+        "inputs": [
+          "ad_analyses..ratios.purchase_roas"
+        ],
+        "scope": [
+          "current"
+        ],
+        "period": "ads",
+        "unit": "product for shopping search ads, store for power link ads",
+        "received_data_description": "ROAS, 광고 구매",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "프레임워크·데이터·가설 (F02, F03, D01)",
+          "source_ids": [
+            "F02",
+            "F03",
+            "D01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "E03",
+        "kind": "marketing",
+        "name": "클릭당 비용 상승",
+        "rule": "CPC +30% 이상, 양 기간 클릭 20회 이상",
+        "inputs": [
+          "ad_analyses..ratios.cpc"
+        ],
+        "scope": [
+          "current"
+        ],
+        "period": "ads",
+        "unit": "product for shopping search ads, store for power link ads",
+        "received_data_description": "CPC",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "프레임워크·데이터·가설 (F02, D01)",
+          "source_ids": [
+            "F02",
+            "D01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "E04",
+        "kind": "marketing",
+        "name": "클릭률 하락",
+        "rule": "노출 ±25% 이내인데 CTR -30% 이하, 직전 기간 클릭 20회 이상",
+        "inputs": [
+          "ad_analyses..ratios.ctr",
+          "ad_analyses..totals.impressions"
+        ],
+        "scope": [
+          "current"
+        ],
+        "period": "ads",
+        "unit": "product for shopping search ads, store for power link ads",
+        "received_data_description": "CTR, 노출",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "프레임워크·데이터·가설 (F02, D01)",
+          "source_ids": [
+            "F02",
+            "D01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "E05",
+        "kind": "marketing",
+        "name": "광고 전환율 하락",
+        "rule": "구매 전환율 -30% 이하, 직전 기간 광고 구매 5건 이상",
+        "inputs": [
+          "ad_analyses..ratios.purchase_cvr"
+        ],
+        "scope": [
+          "current"
+        ],
+        "period": "ads",
+        "unit": "product for shopping search ads, store for power link ads",
+        "received_data_description": "구매 전환율",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "프레임워크·데이터·가설 (F02, F03, D01)",
+          "source_ids": [
+            "F02",
+            "F03",
+            "D01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "E06",
+        "kind": "marketing",
+        "name": "효율 좋은데 노출 제한",
+        "rule": "ROAS 300% 이상인데 일예산 소진일(광고비가 하루예산의 95% 이상인 날) 비중 50% 이상, 또는 평균 노출 순위 5위 밖. 두 경우 모두 최근 14일 광고 구매 5건 이상",
+        "inputs": [
+          "adgroup.dailyBudget",
+          "stats.daily.salesAmt",
+          "stats.avgRnk",
+          "operations.current_budget_excess_count"
+        ],
+        "scope": [
+          "additional"
+        ],
+        "period": "ads",
+        "unit": "product for shopping search ads, store for power link ads",
+        "received_data_description": "일예산 설정, 일별 광고비, 평균 순위",
+        "received_scope_description": "추가",
+        "basis": {
+          "description": "프레임워크·네이버 공식·데이터·가설 (F02, S01, S02)",
+          "source_ids": [
+            "F02",
+            "S01",
+            "S02"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "E07",
+        "kind": "marketing",
+        "name": "노출 순위 하락",
+        "rule": "평균 노출 순위 2단계 이상 하락, 양 기간 노출 1,000회 이상",
+        "inputs": [
+          "stats.avgRnk"
+        ],
+        "scope": [
+          "additional"
+        ],
+        "period": "ads",
+        "unit": "product for shopping search ads, store for power link ads",
+        "received_data_description": "평균 순위",
+        "received_scope_description": "추가",
+        "basis": {
+          "description": "프레임워크·네이버 공식·데이터·가설 (F02, S02)",
+          "source_ids": [
+            "F02",
+            "S02"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "E08",
+        "kind": "marketing",
+        "name": "노출 급감",
+        "rule": "노출 -50% 이하, 직전 기간 노출 1,000회 이상",
+        "inputs": [
+          "ad_analyses..totals.impressions"
+        ],
+        "scope": [
+          "current"
+        ],
+        "period": "ads",
+        "unit": "product for shopping search ads, store for power link ads",
+        "received_data_description": "노출",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "프레임워크·데이터·가설 (F02, D01)",
+          "source_ids": [
+            "F02",
+            "D01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "E09",
+        "kind": "marketing",
+        "name": "광고 미집행",
+        "rule": "판매중 상품에 연결된 쇼핑검색광고가 없고, A01·A02·A04·A05 중 하나가 함께 붙음 (감소·정체든 성장이든)",
+        "inputs": [
+          "ads.product_links",
+          "unallocated_ads"
+        ],
+        "scope": [
+          "current"
+        ],
+        "period": "ads",
+        "unit": "product",
+        "received_data_description": "광고-상품 연결",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "프레임워크·데이터 (F01, D01)",
+          "source_ids": [
+            "F01",
+            "D01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "F01",
+        "kind": "marketing",
+        "name": "낭비 검색어",
+        "rule": "구매 0인데 클릭 비용 5천 원 이상 쓴 검색어가 있음",
+        "inputs": [
+          "report.EXPKEYWORD",
+          "report.SHOPPINGKEYWORD_DETAIL"
+        ],
+        "scope": [
+          "additional"
+        ],
+        "period": "keywords",
+        "unit": "ad group for shopping search, store for power link",
+        "received_data_description": "검색어 보고서",
+        "received_scope_description": "추가",
+        "basis": {
+          "description": "프레임워크·네이버 공식·가설 (F02, S02)",
+          "source_ids": [
+            "F02",
+            "S02"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "F02",
+        "kind": "marketing",
+        "name": "전환 검색어 미활용",
+        "rule": "구매가 나온 검색어가 등록 키워드·상품명·태그에 없음 (의미가 같은지는 Jev 판단)",
+        "inputs": [
+          "report.SHOPPINGKEYWORD_CONVERSION_DETAIL",
+          "ncc.keywords",
+          "[product.name](http://product.name/)",
+          "product.seo.sellerTags"
+        ],
+        "scope": [
+          "additional"
+        ],
+        "jev": "decide whether the term and an existing keyword mean the same thing",
+        "period": "keywords",
+        "unit": "ad group for shopping search, store for power link",
+        "received_data_description": "검색어 보고서, 키워드 목록",
+        "received_scope_description": "추가",
+        "basis": {
+          "description": "프레임워크·네이버 공식·가설 (F02, S02, N02)",
+          "source_ids": [
+            "F02",
+            "S02",
+            "N02"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "F03",
+        "kind": "marketing",
+        "name": "키워드 효율 격차",
+        "rule": "같은 그룹 키워드의 ROAS가 상위·하위 2배 이상 차이, 각 지출 5천 원 이상",
+        "inputs": [
+          "stats[keyword]"
+        ],
+        "scope": [
+          "additional"
+        ],
+        "period": "keywords",
+        "unit": "ad group for shopping search, store for power link",
+        "received_data_description": "키워드별 성과",
+        "received_scope_description": "추가",
+        "basis": {
+          "description": "프레임워크·네이버 공식·가설 (F02, S02)",
+          "source_ids": [
+            "F02",
+            "S02"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "F04",
+        "kind": "marketing",
+        "name": "기기·시간대 편차",
+        "rule": "기기 또는 시간대 간 ROAS 2배 이상 차이, 각 지출 5천 원 이상",
+        "inputs": [
+          "stats.breakdown.pcMblTp",
+          "stats.breakdown.hh24"
+        ],
+        "scope": [
+          "additional"
+        ],
+        "period": "keywords",
+        "unit": "ad group for shopping search, store for power link",
+        "received_data_description": "기기·시간대별 성과",
+        "received_scope_description": "추가",
+        "basis": {
+          "description": "프레임워크·네이버 공식·가설 (F02, S02)",
+          "source_ids": [
+            "F02",
+            "S02"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "G01",
+        "kind": "marketing",
+        "name": "고검색 키워드 누락",
+        "rule": "관련 키워드 중 월간 검색수 상위 키워드가 상품명·태그에 없음 (관련성은 Jev 판단)",
+        "inputs": [
+          "keywordstool.monthlyPcQcCnt",
+          "keywordstool.monthlyMobileQcCnt",
+          "[product.name](http://product.name/)",
+          "product.seo.sellerTags"
+        ],
+        "scope": [
+          "additional"
+        ],
+        "jev": "decide whether the keyword is relevant to the product",
+        "unit": "product",
+        "received_data_description": "키워드 도구, 상품명, 태그",
+        "received_scope_description": "추가",
+        "basis": {
+          "description": "네이버 공식·가설 (N02, S03, N25)",
+          "source_ids": [
+            "N02",
+            "S03",
+            "N25"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "G02",
+        "kind": "marketing",
+        "name": "상품명 품질 문제",
+        "rule": "같은 단어 반복, 과도한 길이, 할인·배송 문구, 장식용 특수문자, 판매처·다른 브랜드 이름, 상품과 무관한 단어 포함 (문구·특수문자는 코드, 무관한 단어는 Jev 판단)",
+        "inputs": [
+          "[product.name](http://product.name/)"
+        ],
+        "scope": [
+          "current"
+        ],
+        "jev": "Only semantic relevance needs a model; lexical repeats/promotions/decorations are code review signals.",
+        "unit": "product",
+        "received_data_description": "상품명",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "네이버 공식 (N05, N04, N25)",
+          "source_ids": [
+            "N05",
+            "N04",
+            "N25"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "G03",
+        "kind": "marketing",
+        "name": "태그 품질 문제",
+        "rule": "제한 태그, 카테고리·브랜드·판매처명과 같은 태그, 할인·배송 같은 홍보 문구 태그가 있음 (코드 판단), 또는 상품과 무관한 태그가 있음 (Jev 판단)",
+        "inputs": [
+          "product.seo.sellerTags",
+          "product.search_fields",
+          "product.store_name",
+          "restricted_tags"
+        ],
+        "scope": [
+          "current",
+          "additional"
+        ],
+        "unit": "product",
+        "received_data_description": "판매자 태그(원상품 seoInfo), 제한 태그 조회 API, 상품명·상세 본문",
+        "received_scope_description": "현재 + 추가",
+        "basis": {
+          "description": "네이버 공식·데이터·가설 (N06, N25, N26, D03)",
+          "source_ids": [
+            "N06",
+            "N25",
+            "N26",
+            "D03"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        },
+        "jev": "Unrelated meaning remains unassessed without a separate evidence-backed semantic review."
+      },
+      {
+        "id": "G04",
+        "kind": "marketing",
+        "name": "상세 정보 공백",
+        "rule": "문의·반품 사유가 가리키는 정보(사이즈·구성·배송)가 상세페이지에 없음 (Jev 판단)",
+        "inputs": [
+          "inquiries",
+          "order.claim_reasons",
+          "product.detail_text"
+        ],
+        "scope": [
+          "additional"
+        ],
+        "jev": "judge whether the detail page answers each inquiry topic",
+        "unit": "product",
+        "received_data_description": "문의, 클레임 사유, 상세 본문",
+        "received_scope_description": "추가",
+        "basis": {
+          "description": "프레임워크·가설 (F01)",
+          "source_ids": [
+            "F01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "G05",
+        "kind": "marketing",
+        "name": "상세페이지 부실",
+        "rule": "상세 텍스트가 없거나 300자 미만 (이미지 전용일 수 있어 판매자 확인)",
+        "inputs": [
+          "product.detail_text",
+          "product.detail_text_status"
+        ],
+        "scope": [
+          "current"
+        ],
+        "note": "may be an image-only page; confirm with the seller",
+        "unit": "product",
+        "received_data_description": "상세 본문 상태",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "프레임워크·가설 (F01)",
+          "source_ids": [
+            "F01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "G06",
+        "kind": "marketing",
+        "name": "혜택 미설정",
+        "rule": "리뷰 포인트·알림받기 혜택·복수구매 할인 중 설정 안 된 항목이 있음",
+        "inputs": [
+          "origin_product.customerBenefit"
+        ],
+        "scope": [
+          "current"
+        ],
+        "note": "present in the raw product detail, not in the normalized input",
+        "unit": "product",
+        "received_data_description": "상품 상세 원본의 혜택 설정",
+        "received_scope_description": "현재(원본에만 있음)",
+        "basis": {
+          "description": "네이버 공식·데이터 (N09, N11, N16, N04)",
+          "source_ids": [
+            "N09",
+            "N11",
+            "N16",
+            "N04"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "H01",
+        "kind": "marketing",
+        "name": "예측 대비 미달",
+        "rule": "실제 판매가 Prophet 예측 구간 하단 미만",
+        "inputs": [
+          "forecast.interval",
+          "forecast.actual"
+        ],
+        "scope": [
+          "current"
+        ],
+        "note": "needs interval output; current settings use uncertainty_samples = 0",
+        "unit": "product",
+        "received_data_description": "Prophet 예측 구간",
+        "received_scope_description": "현재(구간 산출 추가 필요)",
+        "basis": {
+          "description": "프레임워크·가설 (F04)",
+          "source_ids": [
+            "F04"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "H02",
+        "kind": "marketing",
+        "name": "예측 대비 초과",
+        "rule": "실제 판매가 예측 구간 상단 초과",
+        "inputs": [
+          "forecast.interval",
+          "forecast.actual"
+        ],
+        "scope": [
+          "current"
+        ],
+        "note": "needs interval output",
+        "unit": "product",
+        "received_data_description": "Prophet 예측 구간",
+        "received_scope_description": "현재(구간 산출 추가 필요)",
+        "basis": {
+          "description": "프레임워크·가설 (F04)",
+          "source_ids": [
+            "F04"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "H03",
+        "kind": "marketing",
+        "name": "성수기 임박",
+        "rule": "전년 같은 시기 4주 안에 판매가 연평균의 1.5배 이상으로 오른 이력",
+        "inputs": [
+          "year.comparison",
+          "order_lines"
+        ],
+        "scope": [
+          "current"
+        ],
+        "requires": "at least 1 year of order history",
+        "unit": "product",
+        "received_data_description": "1년 이상 주문 이력",
+        "received_scope_description": "현재(이력 1년 이상일 때)",
+        "basis": {
+          "description": "프레임워크·가설 (F04)",
+          "source_ids": [
+            "F04"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "H04",
+        "kind": "marketing",
+        "name": "시즌 종료",
+        "rule": "전년 같은 시기 이후 판매가 연평균 이하로 떨어진 이력 + 최근 감소",
+        "inputs": [
+          "year.comparison",
+          "order_lines"
+        ],
+        "scope": [
+          "current"
+        ],
+        "requires": "at least 1 year of order history",
+        "unit": "product",
+        "received_data_description": "1년 이상 주문 이력",
+        "received_scope_description": "현재(이력 1년 이상일 때)",
+        "basis": {
+          "description": "프레임워크·가설 (F04)",
+          "source_ids": [
+            "F04"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "I01",
+        "kind": "gate",
+        "name": "판매 희소",
+        "rule": "180일 판매 20개 미만, 또는 판매 없는 날 80% 이상",
+        "inputs": [
+          "sparsity"
+        ],
+        "scope": [
+          "current"
+        ],
+        "effect": {
+          "disable": [
+            "A*",
+            "H01",
+            "H02"
+          ]
+        },
+        "unit": "product",
+        "received_data_description": "A·H01·H02 끔. 노출·콘텐츠 케이스만 남김",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "프레임워크·가설 (F03)",
+          "source_ids": [
+            "F03"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "I02",
+        "kind": "gate",
+        "name": "신규 상품",
+        "rule": "첫 판매 또는 등록 후 28일 미만",
+        "inputs": [
+          "product.registered_at",
+          "order_lines.paid_at"
+        ],
+        "scope": [
+          "current"
+        ],
+        "effect": {
+          "disable": [
+            "A*",
+            "H*"
+          ]
+        },
+        "note": "confirm that registration date is available",
+        "unit": "product",
+        "received_data_description": "A·H 끔",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "프레임워크·네이버 공식·가설 (F03, N25)",
+          "source_ids": [
+            "F03",
+            "N25"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "I03",
+        "kind": "gate",
+        "name": "데이터 불완전",
+        "rule": "비교 기간에 누락 날짜가 있거나 수집 시점이 3일 넘게 지남",
+        "inputs": [
+          "order_coverage",
+          "operations.snapshot_age_days",
+          "ads.daily.status"
+        ],
+        "scope": [
+          "current"
+        ],
+        "effect": {
+          "defer": "cases of the affected area"
+        },
+        "unit": "product",
+        "received_data_description": "해당 영역 케이스 보류",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "데이터 (D01)",
+          "source_ids": [
+            "D01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "I04",
+        "kind": "gate",
+        "name": "광고 연결 미검증",
+        "rule": "광고-상품 연결이 검증되지 않음",
+        "inputs": [
+          "ads.product_links.verified"
+        ],
+        "scope": [
+          "current"
+        ],
+        "effect": {
+          "disable": [
+            "E*",
+            "F*"
+          ]
+        },
+        "unit": "product",
+        "received_data_description": "E·F 끔",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "데이터 (D01)",
+          "source_ids": [
+            "D01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "I05",
+        "kind": "gate",
+        "name": "원인 구분 불가",
+        "rule": "판매 감소 케이스가 있는데 D·E·C 그룹으로 설명되지 않음",
+        "inputs": [
+          "assigned_cases"
+        ],
+        "scope": [
+          "seller"
+        ],
+        "effect": {
+          "ask_seller": "Did product views drop recently? (Smart Store statistics)"
+        },
+        "unit": "product",
+        "received_data_description": "판매자에게 조회수 변화 질문",
+        "received_scope_description": "판매자",
+        "basis": {
+          "description": "프레임워크·네이버 공식 (F01, N24)",
+          "source_ids": [
+            "F01",
+            "N24"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "I06",
+        "kind": "gate",
+        "name": "판매자 조건 미입력",
+        "rule": "목표·광고 예산 여력이 비어 있음",
+        "inputs": [
+          "seller_conditions.goal",
+          "seller_conditions.ad_budget_flexibility"
+        ],
+        "scope": [
+          "seller"
+        ],
+        "effect": {
+          "intensity": "conservative",
+          "ask_seller_max": 1
+        },
+        "unit": "product",
+        "received_data_description": "수치 강도를 보수적으로, 질문 최대 1개",
+        "received_scope_description": "판매자",
+        "basis": {
+          "description": "프레임워크 (F01)",
+          "source_ids": [
+            "F01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      },
+      {
+        "id": "I07",
+        "kind": "gate",
+        "name": "대량주문 착시",
+        "rule": "기간 최대 주문 1건이 수량의 40% 이상이고, 그 1건을 빼면 추세 판정이 바뀜",
+        "inputs": [
+          "periods.*.bulk_sensitivity"
+        ],
+        "scope": [
+          "current"
+        ],
+        "effect": "re-evaluate group A without the largest order of each period",
+        "unit": "product",
+        "note": "was B01 until 0.2",
+        "received_data_description": "A 그룹을 최대 주문 1건을 뺀 수치로 다시 판정 (v0.2까지 B01)",
+        "received_scope_description": "현재",
+        "basis": {
+          "description": "프레임워크·데이터·가설 (F03, D01)",
+          "source_ids": [
+            "F03",
+            "D01"
+          ],
+          "numeric_thresholds": "project_hypothesis_unless_explicitly_stated"
+        }
+      }
+    ],
+    "resolution_order": [
+      {
+        "step": 1,
+        "rule": "apply gates: I03 defers its area, I04 disables E and F, I01 and I02 disable trend cases"
+      },
+      {
+        "step": 2,
+        "rule": "I07 re-evaluates group A without the largest order of each period"
+      },
+      {
+        "step": 3,
+        "rule": "parent case replaces child cases",
+        "replaces": {
+          "A03": [
+            "A01"
+          ],
+          "E01": [
+            "E02",
+            "E05"
+          ],
+          "E08": [
+            "E04"
+          ]
+        }
+      },
+      {
+        "step": 4,
+        "rule": "C05 or C06 forbids promotion actions such as ad increase or discount (enforced in the action catalog)"
+      },
+      {
+        "step": 5,
+        "rule": "all remaining cases coexist; Jev scores the union of linked actions and code keeps the top 3 to 5"
+      },
+      {
+        "step": 6,
+        "rule": "at most 2 seller questions; I05 before I06"
+      }
+    ],
+    "periods": {
+      "sales": "7, 14 or 28 days as the rule says",
+      "ads": "14 days",
+      "keywords": "28 days",
+      "claims": "28 days ending 14 days ago, so late returns are counted",
+      "repeat": "90 days"
+    },
+    "units": {
+      "product": "one product",
+      "store": "the whole store; power link ads cannot be tied to one product",
+      "ad_group": "one shopping search ad group"
+    },
+    "changelog": [
+      {
+        "version": "0.3",
+        "date": "2026-10-27",
+        "changes": [
+          "B01 moved to gate I07",
+          "E10 merged into E09",
+          "every marketing case links to at least 2 suitable actions except C03, F01, G03"
+        ]
+      },
+      {
+        "version": "0.2",
+        "date": "2026-10-27",
+        "changes": [
+          "minimum purchases for ad ratio cases",
+          "period and unit per case",
+          "A05 needs seller goal growth",
+          "C01 lag for late returns",
+          "added B07 and E10"
+        ]
+      },
+      {
+        "version": "0.1",
+        "date": "2026-10-27",
+        "changes": [
+          "first draft, 50 cases"
+        ]
+      }
+    ],
+    "sources": {
+      "N01": {
+        "id": "N01",
+        "type": "네이버 공식",
+        "title": "상품정보 검색품질(SEO)이란 무엇인가요?",
+        "claim": "네이버쇼핑 검색 순위 = 적합도·인기도·신뢰도",
+        "received_checked_at": "2026-10-28"
+      },
+      "N02": {
+        "id": "N02",
+        "type": "네이버 공식",
+        "title": "SEO 요소 중 '적합도'란 무엇인가요?",
+        "claim": "검색어와 상품명·카테고리·제조사/브랜드·속성/태그의 연관도",
+        "received_checked_at": "2026-10-28"
+      },
+      "N03": {
+        "id": "N03",
+        "type": "네이버 공식",
+        "title": "SEO 요소 중 '인기도'란 무엇인가요?",
+        "claim": "클릭수·판매실적·리뷰수·최신성·배송 유형이 인기도에 반영",
+        "received_checked_at": "2026-10-28"
+      },
+      "N04": {
+        "id": "N04",
+        "type": "네이버 공식",
+        "title": "SEO 요소 중 '신뢰도'란 무엇인가요?",
+        "claim": "페널티·혜택·상품명 SEO가 신뢰도에 반영",
+        "received_checked_at": "2026-10-28"
+      },
+      "N05": {
+        "id": "N05",
+        "type": "네이버 공식",
+        "title": "상품명 등록 기준을 알고 싶어요",
+        "claim": "중복 단어·무관 키워드·할인 정보 제외, 잘못된 상품명은 검색 불이익",
+        "received_checked_at": "2026-10-28"
+      },
+      "N06": {
+        "id": "N06",
+        "type": "네이버 공식",
+        "title": "태그는 직접입력형으로 몇개까지 설정 가능한가요?",
+        "claim": "태그 최대 10개, 일부 태그는 검색 미적용",
+        "received_checked_at": "2026-10-28"
+      },
+      "N07": {
+        "id": "N07",
+        "type": "네이버 공식",
+        "title": "브랜드는 왜 입력해야 하나요?",
+        "claim": "브랜드 항목 입력 시 검색 적합도 상승",
+        "received_checked_at": "2026-10-28"
+      },
+      "N08": {
+        "id": "N08",
+        "type": "네이버 공식",
+        "title": "상품 등록 시 카테고리는 어떻게 설정해야 하나요?",
+        "claim": "맞지 않는 카테고리는 강제 이동·판매중지 가능, 속성 입력 안내",
+        "received_checked_at": "2026-10-28"
+      },
+      "N09": {
+        "id": "N09",
+        "type": "네이버 공식",
+        "title": "'복수구매할인'은 무엇인가요?",
+        "claim": "설정 수량·금액 이상 구매 시 할인 기능",
+        "received_checked_at": "2026-10-28"
+      },
+      "N10": {
+        "id": "N10",
+        "type": "네이버 공식",
+        "title": "'즉시할인'은 어떻게 설정하나요?",
+        "claim": "즉시할인 설정 기능, 과도한 할인율 등록은 제재 대상",
+        "received_checked_at": "2026-10-28"
+      },
+      "N11": {
+        "id": "N11",
+        "type": "네이버 공식",
+        "title": "상품 구매/리뷰 작성 시 Npay 포인트를 지급할 수 있나요?",
+        "claim": "구매·리뷰 포인트 지급 설정 기능",
+        "received_checked_at": "2026-10-28"
+      },
+      "N12": {
+        "id": "N12",
+        "type": "네이버 공식",
+        "title": "오늘출발은 어떻게 등록하나요?",
+        "claim": "상품별 오늘출발 설정 기능",
+        "received_checked_at": "2026-10-28"
+      },
+      "N13": {
+        "id": "N13",
+        "type": "네이버 공식",
+        "title": "'추가상품'은 어떻게 등록하나요?",
+        "claim": "세트로 함께 사기 좋은 추가상품 등록 기능",
+        "received_checked_at": "2026-10-28"
+      },
+      "N14": {
+        "id": "N14",
+        "type": "네이버 공식",
+        "title": "대표이미지를 수정했으나 네이버쇼핑 썸네일이 반영되지 않아요",
+        "claim": "대표이미지가 네이버쇼핑 썸네일로 쓰임, 반영 1~2일",
+        "received_checked_at": "2026-10-28"
+      },
+      "N15": {
+        "id": "N15",
+        "type": "네이버 공식",
+        "title": "공지사항 관리 메뉴 활용방법",
+        "claim": "배송지연 등 상품 공지사항 등록 기능",
+        "received_checked_at": "2026-10-28"
+      },
+      "N16": {
+        "id": "N16",
+        "type": "네이버 공식",
+        "title": "혜택 등록: '타겟팅 대상'이 무엇인가요?",
+        "claim": "전체·첫구매·재구매·알림받기 등 타겟 혜택",
+        "received_checked_at": "2026-10-28"
+      },
+      "N17": {
+        "id": "N17",
+        "type": "네이버 공식",
+        "title": "혜택 등록: 알림받기 동의 고객에게 쿠폰을 발행하고 싶어요",
+        "claim": "알림받기 고객 대상 쿠폰",
+        "received_checked_at": "2026-10-28"
+      },
+      "N18": {
+        "id": "N18",
+        "type": "네이버 공식",
+        "title": "혜택 등록: 재구매 고객에게 쿠폰을 발행하고 싶어요",
+        "claim": "재구매 고객 = 최근 180일 1회 이상 구매확정",
+        "received_checked_at": "2026-10-28"
+      },
+      "N19": {
+        "id": "N19",
+        "type": "네이버 공식",
+        "title": "마케팅메시지: 마케팅메시지는 무엇인가요?",
+        "claim": "대상 선정·쿠폰 첨부·톡톡 발송 기능",
+        "received_checked_at": "2026-10-28"
+      },
+      "N20": {
+        "id": "N20",
+        "type": "네이버 공식",
+        "title": "어떤 경우에 페널티를 받게 되나요?",
+        "claim": "발송처리 지연·품절취소·반품/교환 처리지연은 판매관리 페널티",
+        "received_checked_at": "2026-10-28"
+      },
+      "N21": {
+        "id": "N21",
+        "type": "네이버 공식",
+        "title": "쇼핑라이브 소개: 쇼핑라이브 안내",
+        "claim": "새싹 등급 이상 판매자 쇼핑라이브 가능",
+        "received_checked_at": "2026-10-28"
+      },
+      "N22": {
+        "id": "N22",
+        "type": "네이버 공식",
+        "title": "AI FAQ: AI FAQ 서비스가 무엇인가요?",
+        "claim": "톡톡 AI FAQ로 반복 문의 감소",
+        "received_checked_at": "2026-10-28"
+      },
+      "N23": {
+        "id": "N23",
+        "type": "네이버 공식",
+        "title": "스토어홈 베스트 상품 컴포넌트 노출 기준",
+        "claim": "스토어홈 베스트 상품은 판매량 기준 자동 전시",
+        "received_checked_at": "2026-10-28"
+      },
+      "N24": {
+        "id": "N24",
+        "type": "네이버 공식",
+        "title": "API데이터솔루션(통계) 사용 방법",
+        "claim": "통계 API 신규 구독 중단(2026-03-17), 기존 서비스 2026-06경 종료 예정",
+        "received_checked_at": "2026-10-28"
+      },
+      "N25": {
+        "id": "N25",
+        "type": "네이버 공식",
+        "title": "네이버 쇼핑 검색 SEO 가이드 (2026-08, PDF 28쪽)",
+        "claim": "검색어·상품정보·인기도·신뢰도 4요소, 상품명·카테고리·브랜드·속성·태그 등록 기준, 인기도는 최근 1달, 어뷰징 페널티. 네이버 사이트에서 받은 원본. 쪽 번호로 인용하고, N+스토어 Only 내용은 근거로 쓰지 않음",
+        "received_checked_at": "2026-10-28"
+      },
+      "N26": {
+        "id": "N26",
+        "type": "네이버 공식",
+        "title": "커머스 API: 제한 태그 여부 조회",
+        "claim": "GET /v2/tags/restricted-tags 로 제한 태그 여부 조회, 추천 태그 검색 API도 있음. 요청·응답 필드는 미확인",
+        "received_checked_at": "2026-10-28"
+      },
+      "S01": {
+        "id": "S01",
+        "type": "네이버 공식",
+        "title": "검색광고 API 문서: 캠페인·광고그룹·키워드·확장소재·타게팅",
+        "claim": "일예산·입찰가·ON/OFF·검수 상태·기기/요일시간 타게팅·확장소재·제외키워드(웹사이트 캠페인만)",
+        "received_checked_at": "2026-10-28"
+      },
+      "S02": {
+        "id": "S02",
+        "type": "네이버 공식",
+        "title": "검색광고 API 문서: 실적(stats)·대용량 보고서",
+        "claim": "평균 순위, 기기·요일·시간별 실적, 파워링크·쇼핑검색 검색어 보고서",
+        "received_checked_at": "2026-10-28"
+      },
+      "S03": {
+        "id": "S03",
+        "type": "네이버 공식",
+        "title": "검색광고 API 문서: 키워드 도구·입찰 추정",
+        "claim": "월간 검색수, 순위별 입찰가 추정",
+        "received_checked_at": "2026-10-28"
+      },
+      "D01": {
+        "id": "D01",
+        "type": "데이터",
+        "title": "NAVER 공식 명세 확인 기록 (`docs/naver-specs.md`, 팀 내부)",
+        "claim": "주문·상품·광고 실적 필드와 서비스 필드 대응",
+        "received_checked_at": "2026-10-03"
+      },
+      "D02": {
+        "id": "D02",
+        "type": "데이터",
+        "title": "커머스 API: 상품 주문 상세 내역 조회",
+        "claim": "유입 경로·클레임 사유·할인·옵션·선물·발송기한 필드. 필드는 10-27 확인, 10-28은 페이지만 재확인",
+        "received_checked_at": "2026-10-27"
+      },
+      "D03": {
+        "id": "D03",
+        "type": "데이터",
+        "title": "프로젝트 코드 src/cmo_context/adapters.py",
+        "claim": "원상품 조회의 seoInfo(판매자 태그·페이지 제목)를 이미 수집 중",
+        "received_checked_at": "2026-10-28"
+      },
+      "F01": {
+        "id": "F01",
+        "type": "프레임워크",
+        "title": "매출 분해: 매출 = 유입 × 전환율 × 객단가 (+ 재구매)",
+        "claim": "판매 변화를 유입·전환·객단가·재구매로 나눠 원인 탐색",
+        "received_checked_at": "—"
+      },
+      "F02": {
+        "id": "F02",
+        "type": "프레임워크",
+        "title": "광고 퍼널: 노출 → 클릭(CTR) → 구매(CVR), 비용(CPC)·수익(ROAS)",
+        "claim": "광고 성과 악화를 단계별로 분리",
+        "received_checked_at": "—"
+      },
+      "F03": {
+        "id": "F03",
+        "type": "프레임워크",
+        "title": "작은 표본의 비율 변화는 불안정하다",
+        "claim": "최소 기준량 이하에서는 증감률 판정 보류",
+        "received_checked_at": "—"
+      },
+      "F04": {
+        "id": "F04",
+        "type": "프레임워크",
+        "title": "시계열 = 추세 + 시즌성 + 잔차",
+        "claim": "예측 구간 밖 실적, 전년 같은 시기 패턴으로 시즌 판단",
+        "received_checked_at": "—"
+      }
+    }
+  },
+  "actions": [
+    {
+      "id": "AD01",
+      "name": "일예산 증액 [강도]",
+      "family": "AD",
+      "what": "ROAS가 좋고 예산 소진으로 노출이 끊길 때, 성수기 직전",
+      "not_for": "구매 0, 재고 부족, 판매 중지",
+      "case_ids": [
+        "E06",
+        "A04",
+        "H03",
+        "H02"
+      ],
+      "execution_target_description": "캐페인·광고그룹 하루예산",
+      "follow_up_description": "노출, 예산 소진일, ROAS (7일)",
+      "requires_intensity": true,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "AD02",
+      "name": "일예산 감액 [강도]",
+      "family": "AD",
+      "what": "지출 대비 구매가 없거나 ROAS 하락이 이어질 때, 시즌 종료",
+      "not_for": "광고를 시작한 지 얼마 안 됨, 데이터 불완전",
+      "case_ids": [
+        "E01",
+        "E02",
+        "H04"
+      ],
+      "execution_target_description": "캐페인·광고그룹 하루예산",
+      "follow_up_description": "ROAS, 광고 구매 (14일)",
+      "requires_intensity": true,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "AD03",
+      "name": "입찰가 인상 [강도]",
+      "family": "AD",
+      "what": "전환은 좋은데 노출 순위가 낮거나 떨어졌을 때",
+      "not_for": "구매 0, CPC가 이미 급등",
+      "case_ids": [
+        "E06",
+        "E07",
+        "E08"
+      ],
+      "execution_target_description": "광고그룹·키워드 입찰가",
+      "follow_up_description": "평균 순위, CPC, ROAS",
+      "requires_intensity": true,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "AD04",
+      "name": "입찰가 인하 [강도]",
+      "family": "AD",
+      "what": "CPC는 올랐는데 전환이 늘지 않았을 때, 효율 낮은 키워드",
+      "not_for": "노출 순위가 이미 낮거나 노출 급감",
+      "case_ids": [
+        "E03",
+        "E02",
+        "F03"
+      ],
+      "execution_target_description": "광고그룹·키워드 입찰가",
+      "follow_up_description": "CPC, 노출, ROAS",
+      "requires_intensity": true,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "AD05",
+      "name": "제외검색어 등록",
+      "family": "AD",
+      "what": "구매 없이 비용만 쓴 검색어가 상품과 무관할 때",
+      "not_for": "검색어가 상품과 관련 있고 클릭이 적을 때",
+      "case_ids": [
+        "F01",
+        "E01"
+      ],
+      "execution_target_description": "광고그룹 제외검색어",
+      "follow_up_description": "비용, ROAS (14일)",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "AD06",
+      "name": "전환 검색어를 키워드로 추가",
+      "family": "AD",
+      "what": "구매가 나온 검색어가 파워링크 키워드에 없을 때",
+      "not_for": "쇼핑검색광고만 운영 중(키워드 등록 없음)",
+      "case_ids": [
+        "F02"
+      ],
+      "execution_target_description": "파워링크 키워드",
+      "follow_up_description": "키워드별 전환",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "AD07",
+      "name": "비효율 키워드 중지",
+      "family": "AD",
+      "what": "구매 없이 비용만 쓰고 같은 그룹에서 효율이 가장 낮은 키워드",
+      "not_for": "브랜드 키워드, 등록한 지 얼마 안 된 키워드",
+      "case_ids": [
+        "F03",
+        "E01"
+      ],
+      "execution_target_description": "키워드 ON/OFF",
+      "follow_up_description": "그룹 ROAS",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "AD08",
+      "name": "효율 키워드에 입찰 집중 [강도]",
+      "family": "AD",
+      "what": "같은 그룹에서 효율이 뚜렷하게 높은 키워드",
+      "not_for": "상위 키워드도 구매가 적어 근거가 약함",
+      "case_ids": [
+        "F03"
+      ],
+      "execution_target_description": "키워드 입찰가",
+      "follow_up_description": "키워드별 ROAS",
+      "requires_intensity": true,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "AD09",
+      "name": "기기별 입찰 가중치 조정 [강도]",
+      "family": "AD",
+      "what": "PC와 모바일 중 한쪽 효율이 뚜렷하게 낮음",
+      "not_for": "한쪽 지출이 너무 적어 비교 근거가 약함",
+      "case_ids": [
+        "F04"
+      ],
+      "execution_target_description": "광고그룹 기기 입찰 가중치",
+      "follow_up_description": "기기별 ROAS",
+      "requires_intensity": true,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "AD10",
+      "name": "요일·시간대 타게팅 조정",
+      "family": "AD",
+      "what": "특정 요일·시간대 효율이 뚜렷하게 낮음",
+      "not_for": "시간대별 지출이 너무 적어 비교 근거가 약함",
+      "case_ids": [
+        "F04"
+      ],
+      "execution_target_description": "광고그룹 요일·시간 설정",
+      "follow_up_description": "시간대별 ROAS",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "AD11",
+      "name": "광고 소재 개선 [문구]",
+      "family": "AD",
+      "what": "노출은 그대로인데 클릭률이 떨어졌을 때, 클릭당 비용 상승·노출 순위 하락을 광고 품질로 개선하려 할 때",
+      "not_for": "노출 자체가 급감",
+      "case_ids": [
+        "E04",
+        "E03",
+        "E07"
+      ],
+      "execution_target_description": "파워링크 소재, 쇼핑검색은 상품명·대표이미지 연동",
+      "follow_up_description": "CTR (14일)",
+      "requires_intensity": false,
+      "requires_copy": true,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "AD12",
+      "name": "확장소재 추가",
+      "family": "AD",
+      "what": "파워링크 클릭률이 낮고 확장소재가 없을 때",
+      "not_for": "쇼핑검색광고만 운영 중",
+      "case_ids": [
+        "E04"
+      ],
+      "execution_target_description": "파워링크 확장소재",
+      "follow_up_description": "CTR",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "AD13",
+      "name": "쇼핑검색광고 시작 [강도]",
+      "family": "AD",
+      "what": "판매중 상품에 광고가 없고, 판매가 정체·감소하거나 성장 중이라 더 키울 수 있을 때",
+      "not_for": "재고 부족, 판매 중지, 상세페이지 부실",
+      "case_ids": [
+        "E09",
+        "A02",
+        "A05"
+      ],
+      "execution_target_description": "검색광고 캠페인 생성",
+      "follow_up_description": "노출, 클릭, 구매 (14일)",
+      "requires_intensity": true,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "AD14",
+      "name": "광고 상태 점검",
+      "family": "AD",
+      "what": "노출이 급감했을 때 (검수 반려, 중지, 예산 소진, 입찰 경쟁 확인)",
+      "not_for": "노출 변화가 없을 때",
+      "case_ids": [
+        "E08",
+        "A01",
+        "A06",
+        "A03"
+      ],
+      "execution_target_description": "광고 관리 상태",
+      "follow_up_description": "노출",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "AD15",
+      "name": "광고 일시 중지",
+      "family": "AD",
+      "what": "판매 중지·품절인데 광고가 켜져 있을 때",
+      "not_for": "재고가 곧 들어오는데 순위 유지가 중요할 때",
+      "case_ids": [
+        "C06",
+        "C05"
+      ],
+      "execution_target_description": "광고 ON/OFF",
+      "follow_up_description": "광고비",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "PR01",
+      "name": "상품 할인 쿠폰 발행 [강도]",
+      "family": "PR",
+      "what": "클릭·유입은 있는데 전환이 떨어지거나 판매가 정체",
+      "not_for": "할인 의존, 재고 부족, 판매 중지",
+      "case_ids": [
+        "A02",
+        "A05",
+        "E05",
+        "H01"
+      ],
+      "execution_target_description": "혜택 등록 (쿠폰)",
+      "follow_up_description": "전환율, 판매량, 객단가",
+      "requires_intensity": true,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "PR02",
+      "name": "즉시할인 적용 [강도]",
+      "family": "PR",
+      "what": "검색 결과에 보이는 가격을 낮춰 클릭을 늘리려 할 때",
+      "not_for": "할인 의존, 재고 부족",
+      "case_ids": [
+        "E04",
+        "D02",
+        "H04"
+      ],
+      "execution_target_description": "상품 수정 > 즉시할인",
+      "follow_up_description": "CTR, 판매량",
+      "requires_intensity": true,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "PR03",
+      "name": "할인 축소·종료 [강도]",
+      "family": "PR",
+      "what": "할인 없이는 팔리지 않거나 객단가가 떨어졌을 때",
+      "not_for": "판매 급감 중",
+      "case_ids": [
+        "B03",
+        "B02"
+      ],
+      "execution_target_description": "혜택 관리, 즉시할인",
+      "follow_up_description": "객단가, 판매량",
+      "requires_intensity": true,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "PR04",
+      "name": "복수구매 할인 설정 [강도]",
+      "family": "PR",
+      "what": "여러 개 사는 고객이 많거나 객단가를 올리려 할 때",
+      "not_for": "재고 부족, 이미 설정됨",
+      "case_ids": [
+        "B06",
+        "B02",
+        "G06"
+      ],
+      "execution_target_description": "상품 수정 > 복수구매 할인",
+      "follow_up_description": "주문당 수량, 객단가",
+      "requires_intensity": true,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "PR05",
+      "name": "리뷰 포인트 설정·상향 [강도]",
+      "family": "PR",
+      "what": "리뷰 포인트가 없거나, 신규·희소 상품이라 후기가 필요할 때",
+      "not_for": "이미 충분히 설정됨",
+      "case_ids": [
+        "G06",
+        "I01",
+        "I02"
+      ],
+      "execution_target_description": "상품 수정 > 리뷰 포인트",
+      "follow_up_description": "리뷰 포인트 지급 건수",
+      "requires_intensity": true,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "PR06",
+      "name": "알림받기·찜·재구매 고객 대상 혜택",
+      "family": "PR",
+      "what": "광고 외 고객층을 만들거나 재구매를 늘리려 할 때, 전체 할인 대신 특정 고객에게만 혜택을 줄 때",
+      "not_for": "판매 중지",
+      "case_ids": [
+        "D01",
+        "A04",
+        "G06",
+        "B07",
+        "B03",
+        "D03"
+      ],
+      "execution_target_description": "혜택 등록 (타겟 고객)",
+      "follow_up_description": "알림받기 고객 수, 재구매 주문",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "PR07",
+      "name": "가격 인하 [강도]",
+      "family": "PR",
+      "what": "클릭은 많은데 전환이 낮고 상세페이지·배송 문제가 없을 때",
+      "not_for": "가격 외 원인이 확인됨, 할인 의존, 재고 부족",
+      "case_ids": [
+        "E05",
+        "A05"
+      ],
+      "execution_target_description": "상품 수정 > 판매가",
+      "follow_up_description": "전환율, 판매량",
+      "requires_intensity": true,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "PR08",
+      "name": "세트·추가상품 구성",
+      "family": "PR",
+      "what": "복수 구매가 많거나 객단가를 올리려 할 때, 할인 대신 구성으로 가치를 높이거나 선물 세트를 만들 때",
+      "not_for": "옵션·재고 관리가 어려운 상품",
+      "case_ids": [
+        "B06",
+        "B02",
+        "B03",
+        "B05"
+      ],
+      "execution_target_description": "상품 수정 > 추가상품·옵션",
+      "follow_up_description": "객단가",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "PR09",
+      "name": "가격 인상 [강도]",
+      "family": "PR",
+      "what": "판매가 급증해 재고가 빨리 줄거나, 할인 없이도 잘 팔릴 때",
+      "not_for": "판매 감소 중, 전환율 하락 중",
+      "case_ids": [
+        "A04",
+        "C05"
+      ],
+      "execution_target_description": "상품 수정 > 판매가",
+      "follow_up_description": "판매량, 객단가, 전환율",
+      "requires_intensity": true,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "CT01",
+      "name": "상품명 키워드 보강 [문구]",
+      "family": "CT",
+      "what": "검색량 많은 관련 키워드나 전환 검색어가 상품명에 없을 때",
+      "not_for": "키워드가 상품과 무관",
+      "case_ids": [
+        "G01",
+        "F02",
+        "D02"
+      ],
+      "execution_target_description": "상품 수정 > 상품명",
+      "follow_up_description": "비광고 쇼핑 유입 주문",
+      "requires_intensity": false,
+      "requires_copy": true,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "CT02",
+      "name": "상품명 정리 [문구]",
+      "family": "CT",
+      "what": "같은 단어 반복, 과도한 길이, 무관한 단어가 있을 때",
+      "not_for": "상품명이 짧고 명확함",
+      "case_ids": [
+        "G02"
+      ],
+      "execution_target_description": "상품 수정 > 상품명",
+      "follow_up_description": "광고 CTR, 비광고 유입 주문",
+      "requires_intensity": false,
+      "requires_copy": true,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "CT03",
+      "name": "판매자 태그 보강·정리",
+      "family": "CT",
+      "what": "제한·브랜드/카테고리 중복·홍보성 태그를 정리하고, 근거가 확인된 관련 키워드만 보완할 때",
+      "not_for": "태그 개수가 적다는 이유만으로 추가하거나, 상품명에서 뺀 표현을 관련성 확인 없이 이동할 때",
+      "case_ids": [
+        "G03",
+        "G01",
+        "G02"
+      ],
+      "execution_target_description": "상품 수정 > 검색설정 태그",
+      "follow_up_description": "비광고 유입 주문",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3",
+      "local_revision": "seo-review.1",
+      "inherited_definition": {
+        "id": "CT03",
+        "name": "판매자 태그 보강·정리",
+        "family": "CT",
+        "what": "태그가 부족하거나 제한 태그가 있을 때, 상품명에서 뺀 키워드를 태그로 옮길 때",
+        "not_for": "관련 태그가 이미 충분함",
+        "case_ids": [
+          "G03",
+          "G01",
+          "G02"
+        ],
+        "execution_target_description": "상품 수정 > 검색설정 태그",
+        "follow_up_description": "비광고 유입 주문",
+        "requires_intensity": false,
+        "requires_copy": false
+      }
+    },
+    {
+      "id": "CT04",
+      "name": "상세페이지 정보 보완 [문구]",
+      "family": "CT",
+      "what": "문의·반품 사유가 가리키는 정보(사이즈·구성·배송)가 없을 때, 광고 전환율 하락",
+      "not_for": "해당 정보가 이미 있음",
+      "case_ids": [
+        "G04",
+        "C02",
+        "E05",
+        "C01"
+      ],
+      "execution_target_description": "상품 수정 > 상세설명",
+      "follow_up_description": "같은 주제 문의 수, 반품률, 전환율",
+      "requires_intensity": false,
+      "requires_copy": true,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "CT05",
+      "name": "상세페이지 텍스트 추가 [문구]",
+      "family": "CT",
+      "what": "상세 텍스트가 없거나 매우 짧음",
+      "not_for": "판매자가 이미지 안에 충분한 정보가 있다고 확인",
+      "case_ids": [
+        "G05"
+      ],
+      "execution_target_description": "상품 수정 > 상세설명",
+      "follow_up_description": "전환율",
+      "requires_intensity": false,
+      "requires_copy": true,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "CT06",
+      "name": "대표이미지 개선",
+      "family": "CT",
+      "what": "노출은 있는데 클릭률이 낮거나 떨어졌을 때, 인기 옵션을 대표이미지로 보여줄 때",
+      "not_for": "노출 자체가 부족",
+      "case_ids": [
+        "E04",
+        "D02",
+        "A05",
+        "B04"
+      ],
+      "execution_target_description": "상품 수정 > 대표이미지",
+      "follow_up_description": "광고 CTR",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "CT07",
+      "name": "상품 속성·카테고리 정보 입력",
+      "family": "CT",
+      "what": "검색 필터에 쓰이는 속성이 비어 있고 비광고 유입이 줄었을 때",
+      "not_for": "속성이 이미 채워짐",
+      "case_ids": [
+        "D02",
+        "G01"
+      ],
+      "execution_target_description": "상품 수정 > 상품 속성",
+      "follow_up_description": "비광고 유입 주문",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "CT08",
+      "name": "선물 수요 대응 [문구]",
+      "family": "CT",
+      "what": "선물 주문이 많거나 선물 시즌이 다가올 때 (포장·메시지 옵션, 상세에 선물 용도 강조)",
+      "not_for": "선물 수요 근거 없음",
+      "case_ids": [
+        "B05",
+        "H03"
+      ],
+      "execution_target_description": "상품 수정 > 옵션·상세설명",
+      "follow_up_description": "선물 주문 비중",
+      "requires_intensity": false,
+      "requires_copy": true,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "CT09",
+      "name": "옵션 구성 정리",
+      "family": "CT",
+      "what": "한 옵션에 판매가 쏠리거나 특정 옵션이 급감했을 때",
+      "not_for": "옵션이 1개",
+      "case_ids": [
+        "B04"
+      ],
+      "execution_target_description": "상품 수정 > 옵션",
+      "follow_up_description": "옵션별 판매",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "CT10",
+      "name": "상품 공지사항 등록 [문구]",
+      "family": "CT",
+      "what": "발송 지연·재고 부족을 고객에게 미리 알려야 할 때",
+      "not_for": "문제가 해결됨",
+      "case_ids": [
+        "C04",
+        "C05"
+      ],
+      "execution_target_description": "상품 공지사항",
+      "follow_up_description": "취소율, 문의 수",
+      "requires_intensity": false,
+      "requires_copy": true,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "CH01",
+      "name": "마케팅 메시지 발송 [문구]",
+      "family": "CH",
+      "what": "알림받기 고객에게 신상·혜택·시즌을 알릴 때, 판매 정체",
+      "not_for": "재고 부족, 판매 중지, 최근에 이미 발송함",
+      "case_ids": [
+        "A02",
+        "A05",
+        "H03",
+        "B07"
+      ],
+      "execution_target_description": "고객 관리 > 마케팅 메시지",
+      "follow_up_description": "발송 후 7일 주문",
+      "requires_intensity": false,
+      "requires_copy": true,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "CH02",
+      "name": "쇼핑라이브 진행",
+      "family": "CH",
+      "what": "판매가 늘고 있거나 성수기가 다가올 때",
+      "not_for": "재고 부족, 신규·희소 상품",
+      "case_ids": [
+        "A04",
+        "H03"
+      ],
+      "execution_target_description": "네이버 쇼핑라이브",
+      "follow_up_description": "라이브 주문, 알림받기 증가",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "CH03",
+      "name": "기획전·프로모션 신청",
+      "family": "CH",
+      "what": "성수기 직전이거나 판매가 정체일 때",
+      "not_for": "재고 부족, 할인 의존",
+      "case_ids": [
+        "H03",
+        "A05"
+      ],
+      "execution_target_description": "스마트스토어센터 기획전",
+      "follow_up_description": "기간 주문",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "CH04",
+      "name": "스토어 전시 강화",
+      "family": "CH",
+      "what": "성장 중인 상품을 스토어 메인·베스트에 올릴 때",
+      "not_for": "판매 중지",
+      "case_ids": [
+        "A04"
+      ],
+      "execution_target_description": "스토어 전시 관리",
+      "follow_up_description": "스토어 내 주문",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "CH05",
+      "name": "외부 채널 확대",
+      "family": "CH",
+      "what": "밴드·공동구매 등 외부 유입 비중이 클 때",
+      "not_for": "외부 유입 근거 없음",
+      "case_ids": [
+        "D03"
+      ],
+      "execution_target_description": "외부 채널",
+      "follow_up_description": "외부 유입 주문",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "CH06",
+      "name": "톡톡 자주 묻는 질문·자동응답 [문구]",
+      "family": "CH",
+      "what": "같은 주제 문의가 반복될 때",
+      "not_for": "문의가 거의 없음",
+      "case_ids": [
+        "G04",
+        "C02"
+      ],
+      "execution_target_description": "네이버 톡톡",
+      "follow_up_description": "같은 주제 문의 수",
+      "requires_intensity": false,
+      "requires_copy": true,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "CH07",
+      "name": "블로그·SNS 콘텐츠 제작 [문구]",
+      "family": "CH",
+      "what": "광고에만 기대거나, 광고 없이 노출을 늘려야 하거나, 외부 채널에 올릴 콘텐츠가 필요할 때",
+      "not_for": "판매 중지",
+      "case_ids": [
+        "D01",
+        "I01",
+        "A05",
+        "D03",
+        "E09"
+      ],
+      "execution_target_description": "외부 채널",
+      "follow_up_description": "외부 유입 주문",
+      "requires_intensity": false,
+      "requires_copy": true,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "OP01",
+      "name": "발송 지연 해소",
+      "family": "OP",
+      "what": "발송 기한을 넘긴 주문이 있을 때",
+      "not_for": "지연 없음",
+      "case_ids": [
+        "C04"
+      ],
+      "execution_target_description": "판매관리 > 발송 처리",
+      "follow_up_description": "기한 초과 주문 수",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "OP02",
+      "name": "오늘출발 설정",
+      "family": "OP",
+      "what": "배송 경쟁력으로 클릭·전환을 올리려 할 때",
+      "not_for": "발송 지연 중, 주문 제작 상품",
+      "case_ids": [
+        "A04",
+        "D02",
+        "E05"
+      ],
+      "execution_target_description": "배송 설정 > 오늘출발",
+      "follow_up_description": "전환율",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "OP03",
+      "name": "재고 확보·재입고",
+      "family": "OP",
+      "what": "재고가 곧 떨어지거나 성수기 직전",
+      "not_for": "시즌 종료",
+      "case_ids": [
+        "C05",
+        "A04",
+        "H03",
+        "H02"
+      ],
+      "execution_target_description": "판매자 직접 (상품 수정 > 재고)",
+      "follow_up_description": "재고 일수",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "OP04",
+      "name": "판매 재개",
+      "family": "OP",
+      "what": "판매 중지·품절 상태인데 재고가 있을 때",
+      "not_for": "판매자가 일부러 중지",
+      "case_ids": [
+        "C06",
+        "A06"
+      ],
+      "execution_target_description": "상품 관리 > 판매 상태",
+      "follow_up_description": "판매 상태",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "OP05",
+      "name": "품질·포장 점검",
+      "family": "OP",
+      "what": "불량·파손·오배송 반품이 늘었을 때",
+      "not_for": "반품 사유가 단순 변심",
+      "case_ids": [
+        "C03",
+        "C01"
+      ],
+      "execution_target_description": "판매자 직접",
+      "follow_up_description": "해당 사유 반품 수",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "OP06",
+      "name": "시즌 재고 소진 계획",
+      "family": "OP",
+      "what": "시즌이 끝나는데 재고가 남을 때 (할인·광고 축소 묶음)",
+      "not_for": "사계절 상품",
+      "case_ids": [
+        "H04"
+      ],
+      "execution_target_description": "혜택 등록, 광고 예산",
+      "follow_up_description": "재고 소진 속도",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "OB01",
+      "name": "7일 뒤 다시 보기",
+      "family": "OB",
+      "what": "변화가 작거나 표본이 부족해 바꾸면 오히려 위험할 때, 최근 하락이 일시적일 수 있을 때",
+      "not_for": "운영 문제(판매 중지·발송 지연)가 있음",
+      "case_ids": [
+        "I01",
+        "I02",
+        "I03",
+        "I07",
+        "A03"
+      ],
+      "execution_target_description": "서비스 안",
+      "follow_up_description": "같은 지표 재판정",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "OB02",
+      "name": "판매자에게 확인 질문",
+      "family": "OB",
+      "what": "원인을 데이터로 구분할 수 없을 때 (조회수, 재고 의미, 목표, 상세가 이미지로만 되어 있는지)",
+      "not_for": "데이터로 판단 가능",
+      "case_ids": [
+        "I05",
+        "I06",
+        "C05",
+        "A01",
+        "A06",
+        "H01",
+        "A03",
+        "G05"
+      ],
+      "execution_target_description": "서비스 안",
+      "follow_up_description": "답변 입력 여부",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    },
+    {
+      "id": "OB03",
+      "name": "데이터·광고 연결 점검",
+      "family": "OB",
+      "what": "데이터 누락, 광고-상품 연결 미검증",
+      "not_for": "데이터가 온전",
+      "case_ids": [
+        "I03",
+        "I04"
+      ],
+      "execution_target_description": "서비스 안",
+      "follow_up_description": "누락·연결 상태",
+      "requires_intensity": false,
+      "requires_copy": false,
+      "definition_version": "0.3"
+    }
+  ],
+  "case_to_actions": {
+    "A01": [
+      "AD14",
+      "OB02"
+    ],
+    "A02": [
+      "AD13",
+      "PR01",
+      "CH01"
+    ],
+    "A03": [
+      "AD14",
+      "OB01",
+      "OB02"
+    ],
+    "A04": [
+      "AD01",
+      "PR06",
+      "PR09",
+      "CH02",
+      "CH04",
+      "OP02",
+      "OP03"
+    ],
+    "A05": [
+      "AD13",
+      "PR01",
+      "PR07",
+      "CT06",
+      "CH01",
+      "CH03",
+      "CH07"
+    ],
+    "A06": [
+      "AD14",
+      "OP04",
+      "OB02"
+    ],
+    "B02": [
+      "PR03",
+      "PR04",
+      "PR08"
+    ],
+    "B03": [
+      "PR03",
+      "PR06",
+      "PR08"
+    ],
+    "B04": [
+      "CT06",
+      "CT09"
+    ],
+    "B05": [
+      "PR08",
+      "CT08"
+    ],
+    "B06": [
+      "PR04",
+      "PR08"
+    ],
+    "B07": [
+      "PR06",
+      "CH01"
+    ],
+    "C01": [
+      "CT04",
+      "OP05"
+    ],
+    "C02": [
+      "CT04",
+      "CH06"
+    ],
+    "C03": [
+      "OP05"
+    ],
+    "C04": [
+      "CT10",
+      "OP01"
+    ],
+    "C05": [
+      "AD15",
+      "PR09",
+      "CT10",
+      "OP03",
+      "OB02"
+    ],
+    "C06": [
+      "AD15",
+      "OP04"
+    ],
+    "D01": [
+      "PR06",
+      "CH07"
+    ],
+    "D02": [
+      "PR02",
+      "CT01",
+      "CT06",
+      "CT07",
+      "OP02"
+    ],
+    "D03": [
+      "PR06",
+      "CH05",
+      "CH07"
+    ],
+    "E01": [
+      "AD02",
+      "AD05",
+      "AD07"
+    ],
+    "E02": [
+      "AD02",
+      "AD04"
+    ],
+    "E03": [
+      "AD04",
+      "AD11"
+    ],
+    "E04": [
+      "AD11",
+      "AD12",
+      "PR02",
+      "CT06"
+    ],
+    "E05": [
+      "PR01",
+      "PR07",
+      "CT04",
+      "OP02"
+    ],
+    "E06": [
+      "AD01",
+      "AD03"
+    ],
+    "E07": [
+      "AD03",
+      "AD11"
+    ],
+    "E08": [
+      "AD03",
+      "AD14"
+    ],
+    "E09": [
+      "AD13",
+      "CH07"
+    ],
+    "F01": [
+      "AD05"
+    ],
+    "F02": [
+      "AD06",
+      "CT01"
+    ],
+    "F03": [
+      "AD04",
+      "AD07",
+      "AD08"
+    ],
+    "F04": [
+      "AD09",
+      "AD10"
+    ],
+    "G01": [
+      "CT01",
+      "CT03",
+      "CT07"
+    ],
+    "G02": [
+      "CT02",
+      "CT03"
+    ],
+    "G03": [
+      "CT03"
+    ],
+    "G04": [
+      "CT04",
+      "CH06"
+    ],
+    "G05": [
+      "CT05",
+      "OB02"
+    ],
+    "G06": [
+      "PR04",
+      "PR05",
+      "PR06"
+    ],
+    "H01": [
+      "PR01",
+      "OB02"
+    ],
+    "H02": [
+      "AD01",
+      "OP03"
+    ],
+    "H03": [
+      "AD01",
+      "CT08",
+      "CH01",
+      "CH02",
+      "CH03",
+      "OP03"
+    ],
+    "H04": [
+      "AD02",
+      "PR02",
+      "OP06"
+    ],
+    "I01": [
+      "PR05",
+      "CH07",
+      "OB01"
+    ],
+    "I02": [
+      "PR05",
+      "OB01"
+    ],
+    "I03": [
+      "OB01",
+      "OB03"
+    ],
+    "I04": [
+      "OB03"
+    ],
+    "I05": [
+      "OB02"
+    ],
+    "I06": [
+      "OB02"
+    ],
+    "I07": [
+      "OB01"
+    ]
+  },
+  "family_counts": {
+    "AD": 15,
+    "PR": 9,
+    "CT": 10,
+    "CH": 7,
+    "OP": 6,
+    "OB": 3
+  },
+  "source_sha256": "ca9ecf03e6d8b28302cf285d49b19c2055b1f874d05f4ab9bd7d37cb3cfbdf55",
+  "excluded_appended_legacy_markdown": true,
+  "runtime_changes": {
+    "G02": "Retain exact-token repeat review and add limited promotional/decorative patterns. No invented title-length cutoff.",
+    "G03": "Remove tag-count rule. Match captured tag text against captured restricted-tag checks, brand/category/store fields and limited promotional patterns.",
+    "unknowns": "No inferred semantic irrelevance, restricted-tag validity, category fitness or official ranking score.",
+    "thresholds": "Existing numerical policies remain hypotheses; no tuning from this import.",
+    "actions": "Same 50 Action IDs and Case links; CT03 guidance locally adapted, not a newly received action catalog."
+  },
+  "model_calls": 0,
+  "action_catalog_version": "0.3+local-seo-review.1",
+  "provenance": {
+    "cases": "config/decision-v2/sources/cases.v05.md",
+    "actions": "config/decision-v2/catalog.v03.json",
+    "received_action_v05": false,
+    "note": "Both new attachments are case lists; only the second includes the completed change log."
+  }
+}

@@ -97,6 +97,15 @@ def create_app(data_dir: Path | None = None, policy_path: Path | None = None,
     def context_with_answers(product_id: str, body: ContextRequest, as_of: date | None = None, include_series: bool = False):
         return service.context(product_id, as_of, body, include_series)
 
+    @app.get('/products/{product_id}/decision-context', tags=['input'])
+    def decision_context(product_id: str, as_of: date | None = None):
+        return service.decision_context(product_id, as_of)
+
+    @app.get('/input/decision-context-schema', tags=['input'])
+    def decision_context_schema():
+        from .decision_input import DecisionInput
+        return DecisionInput.model_json_schema()
+
     @app.get("/contexts/{context_id}", response_model=Context, tags=["archive"])
     def archived_context(context_id: str):
         saved = service.archive.get(context_id)

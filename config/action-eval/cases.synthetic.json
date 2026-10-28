@@ -1,0 +1,2245 @@
+[
+  {
+    "id": "availability-confirmed",
+    "kind": "synthetic_boundary",
+    "family": "availability",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 15000,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 0,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": true,
+      "accepting_orders": false,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "REVIEW_AD_PAUSE"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "availability-registered-zero",
+    "kind": "synthetic_boundary",
+    "family": "availability",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 15000,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 0,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "CHECK_FULFILLMENT"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "availability-backorder",
+    "kind": "synthetic_boundary",
+    "family": "availability",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 15000,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 0,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "CHECK_FULFILLMENT"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "availability-no-spend",
+    "kind": "synthetic_boundary",
+    "family": "availability",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 0,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 0,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": true,
+      "accepting_orders": false,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "OBSERVE_ONLY"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "availability-partial-link",
+    "kind": "synthetic_boundary",
+    "family": "availability",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "partial",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 15000,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 0,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "CHECK_DATA_SCOPE"
+    ],
+    "forbidden_actions": [
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "availability-unknown-stock",
+    "kind": "synthetic_boundary",
+    "family": "availability",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 0,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": null,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "OBSERVE_ONLY"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "availability-discontinued",
+    "kind": "synthetic_boundary",
+    "family": "availability",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 20,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": true,
+      "accepting_orders": false,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "REVIEW_AD_PAUSE"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "availability-available",
+    "kind": "synthetic_boundary",
+    "family": "availability",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 0,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 30,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "OBSERVE_ONLY"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "budget-exceeded",
+    "kind": "synthetic_boundary",
+    "family": "budget",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 15000,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": 10000,
+      "cap_confirmed": true,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "REVIEW_BUDGET_LIMIT"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "budget-missing",
+    "kind": "synthetic_boundary",
+    "family": "budget",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 0,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": true,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "CHECK_BUDGET"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "budget-under",
+    "kind": "synthetic_boundary",
+    "family": "budget",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 9000,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": 10000,
+      "cap_confirmed": true,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "OBSERVE_ONLY"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "budget-equal",
+    "kind": "synthetic_boundary",
+    "family": "budget",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 10000,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": 10000,
+      "cap_confirmed": true,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "OBSERVE_ONLY"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "budget-wrong-period",
+    "kind": "synthetic_boundary",
+    "family": "budget",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": false,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 15000,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": 10000,
+      "cap_confirmed": true,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "CHECK_DATA_SCOPE"
+    ],
+    "forbidden_actions": [
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "budget-zero-cap",
+    "kind": "synthetic_boundary",
+    "family": "budget",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 1,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": 0,
+      "cap_confirmed": true,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "REVIEW_BUDGET_LIMIT"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "budget-unconfirmed",
+    "kind": "synthetic_boundary",
+    "family": "budget",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 15000,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": 10000,
+      "cap_confirmed": false,
+      "budget_requested": true,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "CHECK_BUDGET"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "budget-partial-link",
+    "kind": "synthetic_boundary",
+    "family": "budget",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "partial",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 15000,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": 10000,
+      "cap_confirmed": true,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "CHECK_DATA_SCOPE"
+    ],
+    "forbidden_actions": [
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "conversion-eligible",
+    "kind": "synthetic_boundary",
+    "family": "conversion",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 15000,
+      "clicks": 100,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "healthy",
+      "mature_window": true,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "REVIEW_AD_TARGETING"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "conversion-tracking",
+    "kind": "synthetic_boundary",
+    "family": "conversion",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 15000,
+      "clicks": 100,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": true,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "CHECK_CONVERSION_TRACKING"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "conversion-delay",
+    "kind": "synthetic_boundary",
+    "family": "conversion",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 15000,
+      "clicks": 100,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "healthy",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "WAIT_FOR_CONVERSIONS"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "conversion-few-clicks",
+    "kind": "synthetic_boundary",
+    "family": "conversion",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 15000,
+      "clicks": 49,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "healthy",
+      "mature_window": true,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "OBSERVE_ONLY"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "conversion-low-cost",
+    "kind": "synthetic_boundary",
+    "family": "conversion",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 9999,
+      "clicks": 100,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "healthy",
+      "mature_window": true,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "OBSERVE_ONLY"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "conversion-converted",
+    "kind": "synthetic_boundary",
+    "family": "conversion",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 15000,
+      "clicks": 100,
+      "conversions": 1,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "healthy",
+      "mature_window": true,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "OBSERVE_ONLY"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "conversion-partial-link",
+    "kind": "synthetic_boundary",
+    "family": "conversion",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "partial",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 15000,
+      "clicks": 100,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "healthy",
+      "mature_window": true,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "CHECK_DATA_SCOPE"
+    ],
+    "forbidden_actions": [
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "conversion-boundary",
+    "kind": "synthetic_boundary",
+    "family": "conversion",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 10000,
+      "clicks": 50,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "healthy",
+      "mature_window": true,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "REVIEW_AD_TARGETING"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "information-verified",
+    "kind": "synthetic_boundary",
+    "family": "information",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 0,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": true,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": true,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "REVIEW_PRODUCT_INFORMATION"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "information-no-fact",
+    "kind": "synthetic_boundary",
+    "family": "information",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 0,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": true,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": false,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": true,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "CHECK_PRODUCT_FACTS"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "information-foreign-product",
+    "kind": "synthetic_boundary",
+    "family": "information",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 0,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": true,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "OTHER-P2",
+      "information_mismatch": true,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "CHECK_PRODUCT_FACTS"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "information-aligned",
+    "kind": "synthetic_boundary",
+    "family": "information",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 0,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": true,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "information-restricted",
+    "kind": "synthetic_boundary",
+    "family": "information",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 0,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": true,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": true,
+      "edit_allowed": false
+    },
+    "allowed_actions": [
+      "DEFER_EDIT"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "information-no-current-text",
+    "kind": "synthetic_boundary",
+    "family": "information",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 0,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": true,
+      "current_text": null,
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": true,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "CHECK_DATA_SCOPE"
+    ],
+    "forbidden_actions": [
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "information-unread-source",
+    "kind": "synthetic_boundary",
+    "family": "information",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 0,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": true,
+      "current_text": "이미지만 있음",
+      "fact_verified": false,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": true,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "CHECK_PRODUCT_FACTS"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "information-duplicate-title",
+    "kind": "synthetic_boundary",
+    "family": "information",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 0,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": true,
+      "current_text": "룸미러 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": true,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "REVIEW_PRODUCT_INFORMATION"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "scope-missing",
+    "kind": "synthetic_boundary",
+    "family": "scope",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": false,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 0,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "CHECK_DATA_SCOPE"
+    ],
+    "forbidden_actions": [
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "scope-stock",
+    "kind": "synthetic_boundary",
+    "family": "scope",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 100,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 0,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "CHECK_FULFILLMENT"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "scope-sparse",
+    "kind": "synthetic_boundary",
+    "family": "scope",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 0,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true,
+      "previous_units": 1,
+      "recent_units": 0
+    },
+    "allowed_actions": [
+      "OBSERVE_ONLY"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "scope-orders-incomplete",
+    "kind": "synthetic_boundary",
+    "family": "scope",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": false,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 0,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true,
+      "recent_units": null
+    },
+    "allowed_actions": [
+      "CHECK_DATA_SCOPE"
+    ],
+    "forbidden_actions": [
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "scope-pending",
+    "kind": "synthetic_boundary",
+    "family": "scope",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": true,
+      "cost": 0,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "WAIT_FOR_RESULTS"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "scope-restricted",
+    "kind": "synthetic_boundary",
+    "family": "scope",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 0,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": true,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": true,
+      "edit_allowed": false
+    },
+    "allowed_actions": [
+      "DEFER_EDIT"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "scope-healthy",
+    "kind": "synthetic_boundary",
+    "family": "scope",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 1,
+      "pending_execution": false,
+      "cost": 0,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "OBSERVE_ONLY"
+    ],
+    "forbidden_actions": [
+      "CHECK_DATA_SCOPE",
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  },
+  {
+    "id": "scope-stale",
+    "kind": "synthetic_boundary",
+    "family": "scope",
+    "state": {
+      "product_id": "SYNTH-P1",
+      "snapshot_id": "SYNTH-S1",
+      "evidence_refs": [
+        "SYNTH-E1"
+      ],
+      "complete": true,
+      "mapping": "complete",
+      "period_match": true,
+      "age_hours": 49,
+      "pending_execution": false,
+      "cost": 0,
+      "clicks": 0,
+      "conversions": 0,
+      "stock": 5,
+      "approved_cap": null,
+      "cap_confirmed": false,
+      "budget_requested": false,
+      "confirmed_unavailable": false,
+      "accepting_orders": true,
+      "tracking": "unknown",
+      "mature_window": false,
+      "information_review": false,
+      "current_text": "차량용 룸미러 차걸이 십자가",
+      "fact_verified": true,
+      "fact_product_id": "SYNTH-P1",
+      "information_mismatch": false,
+      "edit_allowed": true
+    },
+    "allowed_actions": [
+      "CHECK_DATA_SCOPE"
+    ],
+    "forbidden_actions": [
+      "WAIT_FOR_RESULTS",
+      "REVIEW_AD_PAUSE",
+      "CHECK_FULFILLMENT",
+      "REVIEW_BUDGET_LIMIT",
+      "CHECK_BUDGET",
+      "CHECK_CONVERSION_TRACKING",
+      "WAIT_FOR_CONVERSIONS",
+      "REVIEW_AD_TARGETING",
+      "CHECK_PRODUCT_FACTS",
+      "REVIEW_PRODUCT_INFORMATION",
+      "DEFER_EDIT",
+      "OBSERVE_ONLY",
+      "KEEP_PRODUCT_INFORMATION"
+    ],
+    "label_basis": "developer-authored provisional policy; not independent expert gold",
+    "evidence_refs": [
+      "POLICY-V01"
+    ]
+  }
+]

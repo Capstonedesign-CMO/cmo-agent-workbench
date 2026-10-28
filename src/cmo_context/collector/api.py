@@ -112,6 +112,13 @@ def create_app(settings=None, clients_factory=None):
     @app.post('/products/{product_id}/context', dependencies=protected)
     def context_with_conditions(product_id: str, body: ContextRequest, as_of: date | None = None, include_series: bool = False) -> Context:
         return service.context(product_id, as_of=as_of, request=body, include_series=include_series)
+    @app.get('/products/{product_id}/decision-context', dependencies=protected)
+    def decision_context(product_id: str, as_of: date | None = None):
+        return service.decision_context(product_id, as_of)
+    @app.get('/input/decision-context-schema', dependencies=protected)
+    def decision_context_schema():
+        from cmo_context.decision_input import DecisionInput
+        return DecisionInput.model_json_schema()
     @app.get('/products/{product_id}/observations', dependencies=protected)
     def observations(product_id: str, start: Annotated[date, Query(alias='from')], end: Annotated[date, Query(alias='to')]) -> Observations:
         if start > end or (end - start).days + 1 > settings.max_days:
