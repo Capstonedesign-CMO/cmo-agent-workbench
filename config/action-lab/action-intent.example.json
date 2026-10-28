@@ -1,0 +1,58 @@
+{
+  "schema_version": "action-intent.draft.0.1",
+  "store_id": "example-store",
+  "product_id": "example-product",
+  "snapshot_id": "example-snapshot",
+  "decision": "check",
+  "observed_states": [
+    "SOURCE_INCOMPLETE"
+  ],
+  "reason": "확보한 자료의 사용 용도와 등록 설명을 대조할 자료가 필요합니다.",
+  "evidence": [
+    {
+      "evidence_id": "e1",
+      "product_id": "example-product",
+      "snapshot_id": "example-snapshot",
+      "context_ref": "/product/seo/metaDescription",
+      "purpose": "현재 등록 설명을 확인할 위치"
+    }
+  ],
+  "conditions": [
+    {
+      "condition_id": "c1",
+      "description": "본상품 용도와 모든 판매 옵션 대조",
+      "status": "unknown",
+      "evaluated_by": "not_evaluated",
+      "evidence_refs": [
+        "e1"
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "step_id": "s1",
+      "operation": "INSPECT_SOURCE",
+      "target_ref": "/product/seo/metaDescription",
+      "evidence_bindings": {
+        "registered_value": "e1"
+      },
+      "required_condition_ids": [],
+      "placement": "not_applicable",
+      "depends_on": [],
+      "completion_check": "현재 설명과 판매 가능한 옵션의 용도를 확인해 일치 여부를 기록"
+    }
+  ],
+  "intended_outcome": "변경 필요 여부를 판단할 자료 확보. 매출 효과는 미확정.",
+  "knowledge_refs": [
+    "DRAFT_PROCESS"
+  ],
+  "follow_up": [
+    {
+      "kind": "completion",
+      "availability": "available",
+      "context_ref": "/product/seo/metaDescription",
+      "check": "등록 설명 대조 결과 기록"
+    }
+  ],
+  "delivery_mode": "preview_only"
+}

@@ -28,7 +28,9 @@ def prepare_export(settings):
     manifest = raw.manifest
     start, end = (date.fromisoformat(manifest['requested_period'][k]) for k in ('from', 'to'))
     as_of = date.fromisoformat(manifest['as_of'])
-    export_id = 'sync_' + hashlib.sha256((raw.snapshot_id + digest).encode()).hexdigest()[:24]
+    # Re-exporting the same raw snapshot with a new projection must not collide
+    # with immutable exports produced before extended diagnostics were added.
+    export_id = 'sync_' + hashlib.sha256((raw.snapshot_id + digest + ':source-details.v1').encode()).hexdigest()[:24]
     directory = settings.data_dir / 'exports' / export_id
     directory.mkdir(parents=True, exist_ok=True, mode=0o700)
     metadata = dict(id=export_id, store_id=settings.store_id, snapshot_id=raw.snapshot_id,

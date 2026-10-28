@@ -1,0 +1,5 @@
+{
+  "schema_version": "cmo.decision-context.v2",
+  "spec": "spec.html",
+  "schema": "schema.json"
+}

@@ -1,0 +1,112 @@
+[
+  {
+    "id": "NAVER-SEO",
+    "title": "네이버쇼핑 상품 검색 SEO 가이드",
+    "publisher": "NAVER",
+    "url": "https://join.shopping.naver.com/misc/download/seo_guide.pdf",
+    "published_or_updated": null,
+    "checked": "2026-10-27",
+    "supports": "상품명·카테고리·속성·태그의 정확한 등록",
+    "does_not_support": "노출 순위 상승이나 고정 키워드 순서의 보장 근거 아님"
+  },
+  {
+    "id": "NAVER-STAT",
+    "title": "검색광고 통계 FAQ",
+    "publisher": "NAVER",
+    "url": "https://github.com/naver/searchad-apidoc/wiki/FAQ-stat",
+    "published_or_updated": "2022-09-28",
+    "checked": "2026-10-27",
+    "supports": "salesAmt 등 광고 지표 의미 확인",
+    "does_not_support": "주문 전체 매출과 광고 귀속 전환금액 구분"
+  },
+  {
+    "id": "GOOGLE-AVAILABILITY",
+    "title": "Availability [availability]",
+    "publisher": "Google Merchant Center",
+    "url": "https://support.google.com/merchants/answer/6324448",
+    "published_or_updated": null,
+    "checked": "2026-10-27",
+    "supports": "판매 불가와 예약·입고 후 주문 접수의 구별",
+    "does_not_support": "다른 플랫폼의 개념 참고. 네이버 정책으로 전용하지 않음"
+  },
+  {
+    "id": "GOOGLE-CONVERSION",
+    "title": "About conversion measurement",
+    "publisher": "Google Ads",
+    "url": "https://support.google.com/google-ads/answer/1722022",
+    "published_or_updated": null,
+    "checked": "2026-10-27",
+    "supports": "전환 집계 상태를 확인한 뒤 성과 판단",
+    "does_not_support": "클릭 50회·1만원 등 본 실험 임계값의 공식 근거 아님"
+  },
+  {
+    "id": "ATTRIBUTE-2016",
+    "title": "Attribute Extraction from Product Titles in eCommerce",
+    "publisher": "Ajinkya More",
+    "url": "https://arxiv.org/abs/1608.04670",
+    "published_or_updated": "2016",
+    "checked": "2026-10-27",
+    "supports": "상품명에서 속성을 구조화하는 연구 방향",
+    "does_not_support": "특정 수정 문구의 매출 상승 효과를 입증하지 않음"
+  },
+  {
+    "id": "EXPERIMENT-2022",
+    "title": "Measuring e-Commerce Metric Changes in Online Experiments",
+    "publisher": "arXiv",
+    "url": "https://arxiv.org/abs/2210.17187",
+    "published_or_updated": "2022",
+    "checked": "2026-10-27",
+    "supports": "전자상거래 지표의 관측 단위와 평가 설계 참고",
+    "does_not_support": "통계적 유의성이나 인과 효과를 본 프로젝트에 자동 부여하지 않음"
+  },
+  {
+    "id": "PROPHET-DIAG",
+    "title": "Diagnostics",
+    "publisher": "Prophet",
+    "url": "https://facebook.github.io/prophet/docs/diagnostics.html",
+    "published_or_updated": null,
+    "checked": "2026-10-27",
+    "supports": "과거 시점에서 이후를 예측하는 rolling backtest",
+    "does_not_support": "예측 오차는 마케팅 조치의 인과 효과가 아님"
+  },
+  {
+    "id": "PROPHET-SEASON",
+    "title": "Seasonality, Holiday Effects, and Regressors",
+    "publisher": "Prophet",
+    "url": "https://facebook.github.io/prophet/docs/seasonality,_holiday_effects,_and_regressors.html",
+    "published_or_updated": null,
+    "checked": "2026-10-27",
+    "supports": "주간 Fourier 성분과 휴일 특징 설계",
+    "does_not_support": "관측하지 않은 연간 계절·크리스마스 효과를 학습했다고 주장하지 않음"
+  },
+  {
+    "id": "JEV-CHOICE",
+    "title": "Choice",
+    "publisher": "TypeSafe",
+    "url": "https://docs.typesafe.ai/primitives/choice",
+    "published_or_updated": null,
+    "checked": "2026-10-27",
+    "supports": "유한 후보의 선택값·확률 출력 계약",
+    "does_not_support": "출력 형식이 맞아도 선택이 맞는 것은 아님"
+  },
+  {
+    "id": "JEV-CONFIDENCE",
+    "title": "Confidence",
+    "publisher": "TypeSafe",
+    "url": "https://docs.typesafe.ai/confidence",
+    "published_or_updated": null,
+    "checked": "2026-10-27",
+    "supports": "확률 분포의 집중도 해석",
+    "does_not_support": "confidence를 정답 확률이나 실제 정확도로 사용하지 않음"
+  },
+  {
+    "id": "POLICY-V01",
+    "title": "임시 Action 경계 사례 정책",
+    "publisher": "CMO 팀 내부",
+    "url": null,
+    "published_or_updated": "2026-10-27",
+    "checked": "2026-10-27",
+    "supports": "클릭 50·비용 10000·자료 48시간 등 재현용 임시 기준",
+    "does_not_support": "외부 공식 임계값·독립 전문가 정답이 아님"
+  }
+]

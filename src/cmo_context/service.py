@@ -14,6 +14,7 @@ from .models import (Analysis, Context, ContextRequest, Evidence, Harness, Issue
 from .provider import DataError, ProductNotFound, SnapshotProvider
 from .storage import ContextArchive
 from .marketing import calculate, source_from_context, merge_source
+from .source_details import build_source_details
 
 
 class ContextService:
@@ -36,6 +37,15 @@ class ContextService:
         data, _, _ = self.load()
         return ProductList(snapshot_id=data.raw.snapshot_id,
                            source_mode=data.raw.manifest["source_mode"], items=list(data.products.values()))
+
+    def decision_context(self, pid, as_of=None, request=None, forecast_record=None):
+        from .decision_input import build_decision_input
+        data, policy, digest = self.load()
+        frozen = ContextService(self.provider, self.policy_path, self.archive)
+        frozen.load = lambda: (data, policy, digest)
+        target = as_of or date.fromisoformat(data.raw.manifest['as_of'])
+        context = frozen.context(pid, target, request)
+        return build_decision_input(context, data, target, forecast_record)
 
     def _quality(self, data: Normalized, daily_orders, daily_ads, pid: str) -> Quality:
         warnings = list(data.warnings_by_product.get(pid, []))
@@ -73,6 +83,7 @@ class ContextService:
         signals.extend(Signal.model_validate(r) for r in extra_signals)
         missing = missing_information(policy, request.seller_conditions, signals)
         quality = self._quality(data, orders.daily, ads.daily, pid)
+        source_details = build_source_details(data, pid, windows.previous.start, windows.recent.end)
         try:
             cases = (request.past_cases if request.past_cases is not None else
                      [PastCase.model_validate(row) for row in data.raw.manifest.get("past_cases", [])])
@@ -96,6 +107,12 @@ class ContextService:
                      period=period(windows.previous.start, windows.recent.end), collected_at=quality.last_collected_at,
                      note="연결·자료 미확보이면 수치 없음. salesAmt는 광고비(VAT 포함)."),
         ]
+        evidence.append(Evidence(evidence_id='E_SOURCE_DETAILS_' + pid, source='structured_source_inventory',
+                                 fields=['order_structured_diagnostics', 'customerBenefit', 'deliveryInfo',
+                                         'searchad_campaigns', 'searchad_adgroups', 'avgRnk', 'ccnt', 'convAmt'],
+                                 period=period(windows.previous.start, windows.recent.end),
+                                 collected_at=quality.last_collected_at,
+                                 note='필드·기간 미확보는 unavailable. 관측 구조 코드만 집계하며 고객·주문 식별자와 자유 클레임 원문 제외.'))
         if request.marketing_data:
             evidence.append(Evidence(evidence_id='E_MARKETING_INPUT',source=request.marketing_data.source_ref,fields=sorted({k for row in [*request.marketing_data.daily,*request.marketing_data.periods] for k in row.values}),collected_at=created,note='추가 제공한 집계 자료. 네이버 API 직접 수집 결과로 취급하지 않음.'))
         unavailable = sorted({action for item in missing for action in item.blocks})
@@ -110,7 +127,8 @@ class ContextService:
             source_mode=data.raw.manifest["source_mode"], created_at=created,
             policy_version=policy.version, policy_digest=policy_digest, series_included=include_series,
             product=data.products[pid],
-            periods=windows, analysis=Analysis(orders=orders, advertising=ads, signals=signals,marketing=marketing),
+            periods=windows, analysis=Analysis(orders=orders, advertising=ads, signals=signals,marketing=marketing,
+                                              source_details=source_details),
             seller_conditions=request.seller_conditions, operation_events=request.operation_events,
             missing_information=missing,
             input_harness=Harness(status="ready_with_limitations" if missing or unavailable or quality.orders_missing_dates else "ready",

@@ -42,6 +42,9 @@ class Product(Contract):
     detail_text_status: Literal["available", "missing", "truncated"]
     options: dict[str, Any] | None
     seo: dict[str, Any] | None
+    # Validators must not inject new nulls into archived, content-addressed Contexts.
+    customer_benefits: dict[str, Any] | None = Field(default=None, json_schema_extra=lambda s: s.pop('default', None))
+    delivery_info: dict[str, Any] | None = Field(default=None, json_schema_extra=lambda s: s.pop('default', None))
     collected_at: AwareDatetime
     evidence_refs: list[str]
 
@@ -147,6 +150,7 @@ class Analysis(Contract):
     product_patterns: dict[str, Any] | None = None
     customer_purchase: dict[str, Any] | None = None
     channel_response: dict[str, Any] | None = None
+    source_details: dict[str, Any] | None = Field(default=None, json_schema_extra=lambda s: s.pop('default', None))
 
 
 class SellerConditions(Contract):

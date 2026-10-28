@@ -1,310 +1,216 @@
-# CMO Agent Workbench
+# CMO — 스마트스토어 데이터 기반 운영 파트너
 
-네이버 커머스·검색광고 원자료를 전처리해 **상품별 입력 자료를 만들고, 대응 제안을 생성·검증·저장**하는 개발 프로젝트입니다. Python · FastAPI · Pydantic 백엔드와 처리 단계별 값을 확인하는 워크벤치를 함께 관리합니다.
+상품·주문·검색광고 자료를 같은 상품과 기간으로 정리하고, **먼저 확인할 상품과 실행할 작업 후보를 근거·조건·다음 확인 지표와 함께 제공**하는 프로젝트입니다.
 
-주문·광고 분석의 기본 데이터는 공식 API 응답 구조에 맞춘 **합성 목데이터**입니다. 상품 상세 정보 전처리는 별도로 제공한 상품 ZIP을 로컬에서 읽습니다. 실제 상품 자료, API 키, 실행 DB와 OCR 결과는 저장소에 포함하지 않습니다. 기존 대시보드·발표자료와 분리된 프로젝트입니다.
+현재는 두 경로를 함께 관리합니다.
 
-## Git 공유 범위
+- **기존 MVP**: 상품 분석 → 제안·콘텐츠 생성 및 검사 → 판매자 선택 → 적용 기록 → 성과 관측 → 다음 입력에 사례 반영.
+- **MVP ver2**: 구조화된 자료 → 코드 기반 Case 판정 → Top3 → 카탈로그 기반 Action 최대 4개. 읽기 전용이며 모델 호출이나 실제 스토어 변경을 수행하지 않습니다.
 
-소스·계약 스키마·테스트와 합성 예제를 공유합니다. 환경파일·키·DB·실제 수집본은 물론 `var/`, `tmp/`, `output/`, `build/`의 실행·실험·발표 결과물, 실제 상품 사진과 로컬 개선 기록은 Git에서 제외합니다.
+Jev·GPT 선택 비교와 Prophet 예측 비교는 독립 실험입니다. 현재 MVP ver2가 이 모델들을 실시간 호출한다고 표시하지 않습니다.
 
-Cloudflare를 새 계정에 설정할 때는 `deploy/cloudflare/wrangler.example.jsonc`의 D1 식별자와 공개 주소를 해당 환경에 맞게 지정합니다. 환경별 키는 Secret으로 설정합니다. 기존 운영 설정과 실제 자료를 저장소에 복사하지 않습니다.
+## 전체 계층 흐름
 
-개선 기록 화면은 팀별 로컬 자료를 사용합니다. 실제 기록 없이 UI를 확인하려면 아래 합성 예제를 복사한 뒤 실행하거나 빌드합니다. 예제의 0 토큰은 실제 측정 결과가 아닙니다.
-
-```sh
-cp config/improvement-history.example.json src/cmo_context/web/improvement-history.json
+```mermaid
+flowchart TD
+    N[커머스 API · 검색광고 API] --> R[1 수집: 비식별 원형 + manifest + 수집 상태]
+    R --> P[2 정제: 상품 ID 연결 · 기간 정렬 · 중복과 누락 처리]
+    P --> F[3 계산: 주문·광고 지표 · 기간 비교 · 근거 참조]
+    F --> C[DecisionInput: 사실 팩 · 자료 가용성 · 선택적 예측]
+    C --> D[4 문제 탐지: 코드 규칙 · 게이트]
+    X[평균 · 전주 요일 · Prophet 비교 실험] -. 상품·수집본·기간이 맞는 결과만 .-> C
+    D --> T[Top3 우선 검토 상품]
+    T --> A[5 Action Catalog: Case 연결 · 적용/제외 조건]
+    A --> G[코드로 후보 필터링]
+    G --> S[6 현재 MVP ver2: 코드 후보 정렬]
+    G -. 같은 선택 요청으로 비교 .-> M[GPT · Jev 실험 선택기]
+    S --> V[7 최종 검사: ID · 상품 · 근거 · 조건 · 결과 규격]
+    M -. 실험 경로 .-> V
+    V --> U[8 화면: 작업 · 이유 · 위치 · 조건 · 다음 지표]
+    U -. 기존 MVP에서 관리 .-> L[선택 · 적용 · 반영 확인 · 성과 관측]
+    L --> K[검토된 사례]
+    K --> C
 ```
 
-## 실행
+실선은 구현된 데이터·코드 연결, 점선은 실험 연결 또는 기존 MVP와의 연결 경계입니다. 예측 오차를 판매 감소 원인이나 개선 효과로 바꾸지 않습니다.
 
-고정 IPv4 VM에서 실제 네이버 API를 수집하는 서버는 [수집 서버 설치·연결 지침](deploy/collector/README.md)에 정리했습니다. 기존 Context 규격을 그대로 사용하며, 자격 증명은 서버 환경변수로 설정합니다.
+## 계층별 개발 내용과 설계 이유
 
-Python 3.11 이상. 처음 설치하는 환경에서는 아래를 실행합니다.
+| 계층 | 해결하는 문제 | 현재 구현 | 주요 코드·검증 |
+|---|---|---|---|
+| 1. 수집 | 요청 실패·페이지 누락을 판매 0으로 오해 | 원형 응답과 manifest, 요청 단계·상태·수집 시각 보존. 고객 식별값 제외. 추가 자료는 API 권한·수집 상태에 따라 구분 | `collector/capture.py`, `collector/extended.py`, `collector/clients.py` · `test_collector.py` |
+| 2. 정제·연결 | 다른 상품·광고·기간의 값 혼입 | 원상품·채널상품 ID 대응, 주문 변경·중복 처리, 광고 연결의 검증 상태와 유효 기간 확인, 상세 HTML 텍스트 추출 | `adapters.py`, `html_content.py` · `test_adapters.py`, `test_ad_mapping.py` |
+| 3. 지표·입력 | 원형 필드 의미 오해, 과도한 입력, 분모 혼동 | 기간 합계로 CTR·CPC·CVR·ROAS 계산. 최초·잔여 주문 구분. Decimal·단위·기간·출처·누락 상태를 포함하는 Context와 DecisionInput | `metrics.py`, `service.py`, `source_details.py`, `source_enrichment.py`, `decision_input.py` · `test_source_details.py`, `test_context.py` |
+| 4. 문제·상품 선정 | 작은 표본·큰 주문 1건·등록 재고를 과해석 | 게이트와 수집 조건을 먼저 확인. MVP ver2는 지원하는 Case의 확인 가능한 조건과 임시 코드 우선순위 사용. 예측은 별도 비교 | `deploy/cloudflare/mvp-v2.mjs`, `scripts/compare_forecast_top3.py` · `mvp-v2.test.mjs`, `test_forecast_top3.py` |
+| 5. 작업 정의·조립 | 자유형 문장에서 행동을 다시 추출, 부적절한 실행 조건 | Case와 Action ID·연결·대상·후속 지표를 버전 관리. 공통 결과 아래 설정·운영·콘텐츠·관찰 등 서로 다른 작업 내용을 표현 | `config/decision-v2/`, `decision_pipeline.py`, `web/action-lab/engine.mjs` · `test_decision_pipeline.py`, `action-composition.test.mjs` |
+| 6. 후보 선택 | 명확한 조건 판정과 맥락 선택이 한 모델에 혼재 | 조건이 미확인/거짓인 후보는 코드로 제외. 후보 0개는 보류, 1개는 코드 처리. 여러 후보의 비교만 선택기 교체. ver2는 코드, GPT·Jev는 합성 사례 실험 | `decision_pipeline.py`, `experiments/decision_workflow/` · `test_live_action_protocol.py` |
+| 7. 최종 검증 | 없는 Action·다른 상품 근거·범위 밖 결과 수락 | ID·중복·출처·필수 조건·최대 선택 수·결과 구조 검증. 생성 경로는 출력 하네스와 별도 검토·재작성·호출 실패 기록 | `decision_pipeline.py`, `output_harness.py`, `deploy/cloudflare/harness.mjs` · 관련 Python/JS 테스트 |
+| 8. 화면·기억 | 단발 답변 뒤 실행과 후속 확인 단절 | MVP ver2의 Top3·작업 카드. 기존 MVP의 선택·적용·반영 확인·게시·클릭·성과·검토 사례 저장 | `web/mvp-v2/`, `execution.py`, `deploy/cloudflare/tracking.mjs`, `service-data.mjs` · 실행/성과/추적 테스트 |
+
+위 표의 Python 파일은 별도 경로가 없으면 `src/cmo_context/` 기준입니다.
+
+### 관측·판단·실행의 경계
+
+- **관측**: API·판매자 확인·검토된 사례에서 확보한 사실과 근거입니다. `null`과 확인된 0을 구분합니다.
+- **판정**: 수치 계산·Case 임계값·게이트는 코드와 버전 있는 설정으로 관리합니다. 임계값은 프로젝트 가설이며 업종별 검증이 필요합니다.
+- **선택**: 같은 사실과 후보를 규칙/GPT/Jev에 전달할 수 있습니다. 평가용 허용 행동 집합은 선택 요청에 넣지 않습니다.
+- **작업 내용**: 선택된 Action의 대상·조건·절차·문구·후속 지표를 조립합니다. 선택 ID만으로 변경을 실행하지 않습니다.
+- **기록**: 제안 수락과 실제 적용, 반영 확인과 성과 관측을 별도로 저장합니다. 전후 차이를 인과 효과로 자동 확정하지 않습니다.
+
+## 현재 연결과 실험 범위
+
+| 항목 | 현재 상태 | 남은 확인 |
+|---|---|---|
+| 수집·정제·Context | 코드와 합성 회귀 테스트, 저장 스냅샷 경로 구현 | 확장 API별 권한·응답·기간·실제 수집 완료 확인 |
+| 확장 판단 입력 | 19개 자료 영역의 가용성·한계·출처와 선택적 예측 계약 | 자료가 추가돼도 해당 영역 전체가 수집됐다고 가정하지 않음 |
+| MVP ver2 | 지원 Case 부분 판정 → 코드 Top3 → Action 최대 4개 → 읽기 전용 UI | 미지원 Case 전체 구현·순위의 판매자 평가 |
+| Case / Action | Case v0.5: 51개 / Action v0.3 계승: 50개, CT03 안내 로컬 보완 | 정식 새 Action 수신본 통합·임계값 검증 |
+| 예측 | 평균·전주 같은 요일·Prophet을 시간 순서로 비교하는 실험 | 자동 학습·상품별 모델 등록·운영 탐지 연결 |
+| 선택기 | 공통 Context/Candidate/Selector/검사 경계, GPT·Jev 비교 코드 | 복잡한 실제 사례·독립 평가·운영 호출 연결 |
+| 실행 이력·콘텐츠 | 기존 MVP의 선택·실행 기록·게시 기록·추적 링크·성과 확인 | 자동 외부 게시·실제 스토어 변경은 미연결 |
+
+### Case v0.5와 SEO 점검
+
+- 수신한 v0.5는 **케이스 목록**입니다. 새 액션 카탈로그를 받은 것으로 취급하지 않습니다.
+- 51개 Case의 ID와 기존 50개 Action의 연결은 유지하며 Case와 Action 버전을 별도로 반환합니다.
+- **G03**: ‘태그 10개 미만’ 조건 삭제. 확보한 등록 필드와 동일한 태그, 한정된 홍보 표현, 출처가 있는 제한 태그 확인값을 점검합니다.
+- **G02**: 정확한 어절 반복과 한정된 홍보·장식 표현을 점검합니다. 의미상 무관한 단어·임의 길이 기준을 자동 확정하지 않습니다.
+- **CT03**: 태그 개수 채우기나 상품명에서 뺀 표현의 무조건 이동을 권하지 않습니다.
+- 출처와 숫자 가설을 구분합니다. 내부 점검은 네이버의 공식 순위 점수·감점 수식·노출 개선 실측이 아닙니다.
+- 제한 태그 API 실조회와 의미 관련성 모델 검토는 현재 ver2에 연결되지 않았습니다.
+
+공식 근거: [적합도 안내](https://help.sell.smartstore.naver.com/faq/content.help?faqId=4815), [상품명 등록 도움말](https://join.shopping.naver.com/faq/list.nhn?catgCd=H00015&dtlCatgCd=H00017), [상품 정보·태그 가이드](https://join.shopping.naver.com/faq/list.nhn?catgCd=H00015&dtlCatgCd=H00051).
+
+## 데이터 보관과 다음 판단 반영
+
+| 자료 | 관리 원칙 |
+|---|---|
+| API 원형·manifest | 로컬/수집 서버 전용 경로. 조회 범위·페이지·성공/실패·수집 시각 보존. Git 제외 |
+| 정제된 상품·주문·광고 | ID·기간·단위·가용성·출처 보존. 이름으로 상품 연결을 추정하지 않음 |
+| Context / DecisionInput | 자료·정책·조건·사례 버전이 반영된 입력. 이전 생성에 쓴 입력은 변경하지 않음 |
+| 예측 결과 | 상품·스냅샷·학습 종료일·목표 기간·지표·모델·근거를 검사한 결과만 연결 |
+| 후보·판단·검증 기록 | 적용·제외 조건과 선택 결과, 검사 오류를 구분. 평가 정답과 모델 입력 분리 |
+| 선택·적용·관측·사례 | 기존 MVP DB에 관계로 저장. 검토된 사례만 다음 Context에서 재사용 |
+| 실험 결과 | 요청·응답·사용량·시간·프로토콜 해시를 로컬 `output/`에 보관. Git 제외 |
+
+상품의 현재 상태를 과거 상태로 복원하지 않으며, 비식별 고객 키가 없는 자료에서 동일 고객 재구매를 추정하지 않습니다. 재구매 기간·유효 구매·취소 반영·동일 관찰 기간은 지표 정의에서 확인해야 합니다.
+
+세부 입력 계약: [확장 판단 입력](docs/decision-context/IMPLEMENTATION.md), [JSON Schema](docs/decision-context/schema.json), [합성 입력 예시](docs/decision-context/example.fixture.json). 스키마는 확보 가능한 데이터의 형식이며 모든 필드가 운영에서 수집 완료됐다는 뜻은 아닙니다.
+
+## 계층을 나눈 과정
+
+1. **원형 입력 해석**: 원형 필드만 전달하면 광고비·매출·주문 항목의 의미와 기간을 혼동할 수 있어 필드 의미, 코드 집계, 근거를 가진 입력으로 분리했습니다.
+2. **집계의 한계**: 동일 증감률도 주문 규모·희소성·대량 주문 영향이 다릅니다. 절대 변화와 최소 표본을 함께 보고 예측 방식도 같은 관측값에서 비교했습니다.
+3. **생성 후 검사 비용**: 큰 자연어 응답을 만든 뒤 행동·근거를 검사하면 예외와 재작성이 늘어납니다. 작업 후보와 조건을 먼저 정의하고 선택·설명·검사를 나눴습니다.
+4. **교체와 평가**: 같은 입력·후보·결과 규격을 고정하고 예측기와 선택기를 교체합니다. 비교 대상이 달라지면 새 실험 버전을 사용하고 과거 결과를 덮어쓰지 않습니다.
+
+이 과정에서 사용한 발표자료·실제 상품 사례·고객/주문 자료·모델 원응답은 저장소에 포함하지 않습니다. 공개 가능한 알고리즘·계약·합성 테스트를 공유합니다.
+
+## 개발 환경과 실행
+
+Python 3.11 이상, Cloudflare 코드·독립 UI 확인에는 Node.js 22 이상을 사용합니다.
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.lock.txt
-```
-
-이 프로젝트 폴더에서 실행합니다.
-
-```sh
 .venv/bin/python -m uvicorn cmo_context.api:app --app-dir src --host 127.0.0.1 --port 8010 --reload
 ```
 
-- 명세·요청 실행: http://localhost:8010/docs
-- 출력부 개발 화면: http://localhost:8010/workbench
-- 상품 목록: http://localhost:8010/products
-- 상품별 입력 자료: http://localhost:8010/products/1001/context
-- OpenAPI: http://localhost:8010/openapi.json
+- 개발 워크벤치: `http://127.0.0.1:8010/workbench`
+- API 명세: `http://127.0.0.1:8010/docs`
+- 기본 자료: `fixtures/demo`의 합성 상품·주문·광고
+- 기본 모델: `mock`. 환경변수로 유료 모델을 명시한 경우에만 실제 모델을 호출합니다.
+- `.env`를 자동 로드하지 않습니다. 환경변수는 로컬 실행/배포 환경에서 주입합니다.
 
-## 처리 흐름
+MVP ver2는 Cloudflare Service Binding과 수집 스냅샷을 사용하는 별도 경로입니다. Python 기본 mock 화면에 동일한 운영 자료가 자동 연결되지는 않습니다. [MVP ver2 구조](docs/mvp-v2.md), [수집 서버](deploy/collector/README.md), [Cloudflare 배포](deploy/cloudflare/README.md)를 참고하세요.
 
-```mermaid
-flowchart LR
-    F[API 응답 파일 + 수집 메타데이터] --> A[커머스·검색광고 어댑터]
-    A --> P[상품 ID 연결 / HTML 텍스트 추출 / 주문 중복 제거]
-    P --> M[주문·광고 집계 / 기간 비교 / 파생 지표]
-    D[버전이 있는 도메인 설정] --> H[입력 하네스]
-    M --> H
-    S[판매자 조건 / 검토된 과거 사례] --> H
-    H --> C[상품별 Context API]
-    C --> Q[정형 질문 / 판매자 답변]
-    Q --> H
-    C --> L[답변 반영 후 LLM 대응 제안]
-    L --> V[출력 하네스 / 재작성]
-    V --> G[생성 기록 저장]
-```
+### 주요 API
 
-추가 질문은 LLM 호출 전에 정형 질문으로 받는 흐름입니다. 이 API는 `missing_information`에 **부족한 정보 키·이유·관련 신호**를 전달합니다. 질문에 답한 뒤 Context API에 조건을 넣어 다시 요청하면 새 `context_id`를 반환합니다. 질문 화면과 답변 이력 저장은 아직 구현하지 않았습니다.
-
-로컬 기본 모드는 **mock**입니다. Gemini와 OpenAI 어댑터를 선택할 수 있으며, Gemini는 같은 출력 하네스·재작성·저장 경로를 사용합니다. 클라우드 데모는 Gemini를 사용하고, 주문·광고 입력은 합성 자료입니다. 모델·시도별 원문·검증 결과·토큰·처리 시간을 워크벤치에서 확인할 수 있습니다.
-
-## 제공 API
-
-현재 출력부 규격은 [팀 공유용 출력 규격 v1.1](contracts/output-v1.1/README.md)에 있습니다. LLM 본문과 코드가 붙일 생성 ID·검증 상태를 분리했습니다. 질문을 LLM에서 생성하던 [v1](contracts/output-v1/README.md)은 이전 초안으로 보관합니다.
-
-| 요청 | 용도 |
+| API | 역할 |
 |---|---|
-| `GET /health` | 자료·설정 로딩 상태 확인 |
-| `GET /products` | 확보한 상품 목록과 상품 사실 |
-| `GET /issues?limit=3` | 임시 도메인 기준으로 정렬한 점검 후보 |
-| `GET /products/{product_id}/context` | 기본 조건으로 상품별 입력 자료 생성 |
-| `POST /products/{product_id}/context` | 판매자 조건·운영 기록·과거 사례를 반영한 입력 자료 생성 |
-| `GET /contexts/{context_id}` | 실제 사용한 입력 자료를 변경 없이 다시 조회 |
-| `GET /products/{product_id}/observations?from=2026-09-20&to=2026-10-02` | 실행 이후 분석에 사용할 날짜별 관측값 |
-| `POST /generations` | 답변이 반영된 Context로 대응 생성·검증·저장 |
-| `GET /generations?limit=20&offset=0` | 최신 생성 기록 목록·페이지 조회 |
-| `GET /generations/{generation_id}` | 저장된 생성 결과·검증·사용량 조회 |
-| `GET /generations/{generation_id}/attempts` | 개발·평가용 프롬프트·원응답·재작성 기록 |
-| `POST /output/preview` | 모델 호출 없이 Context·프롬프트·정책·출력 스키마 확인 |
-| `POST /output/validate` | 응답을 직접 수정해 출력 하네스만 검사. DB 미저장 |
-| `GET /output/database-schema` | 현재 SQLite 테이블·컬럼·기본키·외래키·인덱스·저장 건수 조회 |
+| `GET /products`, `GET /issues` | 상품과 우선 검토 후보 |
+| `GET /products/{id}/context`, `POST /products/{id}/context` | 사실·판매자 조건·검토된 사례로 입력 생성 |
+| `GET /contexts/{id}` | 생성 당시 입력 조회 |
+| `GET /products/{id}/decision-input` | 사실 팩·가용성·선택적 예측 계약 |
+| `POST /generations` | 기존 LLM 생성·검토·검증·저장 |
+| `POST /output/preview`, `POST /output/validate` | 모델 호출 없는 입력/정책 미리보기·수동 검사 |
+| `POST /decisions`, `POST /executions` | 기존 MVP 선택·실행 기록 |
+| `POST /executions/{id}/performance` | 관측 전후 비교·대기 상태 기록 |
+| `GET /mvp-v2/overview` | Cloudflare 전용: Case·Top3·Action 읽기 전용 결과 |
 
-`product_id`는 원상품 ID입니다. 목 상품 ID는 `1001`~`1005`, 채널상품 ID는 `2001`~`2005`입니다. 명세에 전체 응답 스키마가 포함되어 있습니다.
+정확한 요청·응답과 나머지 엔드포인트는 실행한 서버의 OpenAPI에서 확인합니다. 출력 계약은 [v1.1](contracts/output-v1.1/README.md), 실행·게시 관계는 [서비스 데이터 구조](docs/service-data.md)에 있습니다.
 
-### 목데이터로 확인할 수 있는 상황
-
-| 상품 | 상황 |
-|---|---|
-| `1001` | 최초 수량 56 → 28, 광고 클릭 감소, 주문제작 상품의 현재 재고 0 |
-| `1002` | 주문 수량 유지, 광고 연결 미확보 |
-| `1003` | 이전 기간 대량 주문 1건 때문에 감소. 최대 주문을 각 기간에서 제외하면 27 → 27 |
-| `1004` | 이전 수량 0 → 최근 2. 변화율은 계산하지 않음 |
-| `1005` | 주문 최초 수량 필드 1건과 광고 날짜 1일 누락 |
-
-재고 0만으로 판매 불가능을 단정하지 않습니다. 상품의 판매 상태와 판매자 조건을 따로 제공합니다.
-
-### 계산하는 항목
-
-- 주문: 최초·잔여 수량, 최초·잔여 상품주문 결제금액, 상품주문 기록 수.
-- 변화: 이전 28일 ↔ 최근 28일의 차이·변화율, 최근 7일 ↔ 그 직전 7일, 7일 단위 추이.
-- 민감도: 각 기간 최대 상품주문 1건의 수량 비중, 각 기간에서 최대 주문을 제외한 비교.
-- 광고: 노출·클릭·비용·구매 전환·구매 전환금액, CTR, CPC, 관측 구매 전환율, 광고 비용 대비 광고로 집계된 매출액.
-
-광고 비율은 기간 합계로 계산합니다. 일별 비율의 단순 평균을 사용하지 않습니다. 비율 지표의 `difference`는 두 비율의 퍼센트포인트 차이, `change_percent`는 상대 변화율입니다.
-
-주문 금액은 결제일 기준 상품주문 집계이며 회계상 확정 매출·이익을 의미하지 않습니다. 잔여 값은 최신 조회 상태입니다. 최초·잔여 차이를 취소율로 바꾸지는 않습니다.
-
-### 응답 일부
-
-```json
-{
-  "analysis": {
-    "orders": {
-      "initial_quantity": {
-        "label": "최초 주문 수량",
-        "unit": "개",
-        "previous": "56",
-        "recent": "28",
-        "difference": "-28",
-        "change_percent": "-50.000000",
-        "status": "complete",
-        "reason": null,
-        "evidence_refs": ["E_ORDERS_1001"]
-      }
-    }
-  }
-}
-```
-
-금액·계산값은 소수 오차를 피하도록 Decimal로 계산하고 JSON에서는 문자열로 반환합니다. 미확보 값은 `null`, 확인된 0은 `"0"`입니다. 이전 값이나 비율의 분모가 0이면 해당 비율은 `null`입니다.
-
-기본 Context에는 요약·주별 추이가 들어갑니다. 날짜별 원소를 LLM 입력에 전부 넣지 않도록 `daily`는 기본으로 빈 배열입니다. 차트용 전체 시계열은 `?include_series=true` 또는 관측 API로 요청합니다.
-
-### 판매자 답변을 반영하는 요청
+## 검증과 재현
 
 ```sh
-curl -X POST http://localhost:8010/products/1001/context \
-  -H 'Content-Type: application/json' \
-  --data-binary @docs/examples/context-request.json
-```
-
-요청할 수 있는 자료는 판매자 조건, 날짜가 있는 운영 기록, 과거 실행 사례입니다. 반환한 `context_id`를 출력부의 `generation_id`에 연결하세요. 이후 실행·성과 기록은 출력부에서 관리하고, 다음 판단에 쓸 검토된 사례를 `past_cases`로 전달할 수 있습니다.
-
-`context_id`에는 자료·정책·판매자 조건·과거 사례가 반영됩니다. 같은 입력은 같은 ID, 달라진 입력은 다른 ID입니다. 사용한 컨텍스트는 SQLite에 저장되어 자료 파일이 바뀐 뒤에도 조회할 수 있습니다.
-
-## 수정할 위치
-
-| 바꾸려는 내용 | 위치 |
-|---|---|
-| 실제 파일·수집 코드 연결 | `provider.py`의 `SnapshotProvider` / `CMO_DATA_DIR` |
-| NAVER 응답 필드·구조 변경 | `adapters.py` |
-| HTML 추출·이미지 URL 처리 | `html_content.py` |
-| 지표 계산·파생 알고리즘 추가 | `metrics.py` / `AD_DERIVED` 레지스트리 |
-| 비교 기간·신호 임계값·점검 후보 가중치·필요 조건 | `config/domain.v1.json` |
-| 도메인 설정 검증·부족한 정보 판정 | `domain.py` |
-| 출력부와 합의할 JSON 형식 | `models.py` / `docs/openapi.json` |
-| 컨텍스트 구성·과거 사례 선택 | `service.py` |
-| 모델·프롬프트·출력 검증·생성 적재 | [출력부 규격 v1.1](contracts/output-v1.1/README.md)의 코드 위치 표 |
-
-## 출력부 실행 확인
-
-### 개발용 Workbench
-
-http://localhost:8010/workbench 에서 아래 순서로 확인합니다.
-
-상단 **개발 체크리스트**에서 전체 서비스 작업의 구현 여부와 담당 범위를 확인합니다. `#checklist`로 바로 열 수 있고, 완료·미완료 및 담당별로 필터링합니다. 체크는 이 저장소에서 확인한 개별 작업의 구현 상태이며, 팀원의 별도 API 구현은 연결 검증 전까지 미완료입니다. 추가 학습 D는 기본 흐름과 별도의 후속 실험으로 구분합니다.
-
-구현 상태는 `src/cmo_context/web/development-checklist.json`에서 관리합니다. 코드와 테스트·배포 확인 후 해당 항목의 `done`, 설명 및 `reviewed_at`을 함께 갱신합니다. 화면에서 임의로 체크하거나 브라우저에만 상태를 저장하지 않습니다. 워크벤치 메뉴로 돌아오면 기존 Context·선택한 처리 탭을 유지합니다.
-
-1. **목 상품**의 조건을 입력하거나 **외부 JSON**에 입력 담당자의 Context 전체를 붙여 넣습니다. JSON 파일도 불러올 수 있습니다.
-2. **Context 준비 · 프롬프트 확인**으로 입력 자료와 실제 조립된 메시지, 출력 정책·JSON Schema를 확인합니다. 이 단계에서는 모델을 호출하지 않습니다.
-3. **생성 실행** 후 Context → 프롬프트 → 모델 응답 → 출력 검증 → 재작성 → DB 저장 탭에서 실제 값과 기록을 조회합니다.
-4. 모델 원응답의 숫자·근거·행동을 수정하고 **하네스만 검사**를 누르면 오류 코드·경로와 수치 대조 표가 표시됩니다. 모델을 재호출하거나 저장된 원응답을 수정하지 않습니다.
-5. 왼쪽 **실행 기록**에서 저장된 입력·응답·시도별 검증을 다시 불러옵니다. **기록 내보내기**로 현재 자료와 수동 검사 결과를 JSON 파일로 받습니다.
-
-재작성 시에는 시도 선택으로 각 호출의 원응답·프롬프트·검증을 확인합니다. 새 생성 기록에는 호출 당시 출력 정책과 스키마도 함께 저장합니다. 이전 기록에 정책 본문이 없으면 화면에서 현재 정책임을 표시합니다. 수동 검사는 항상 현재 정책으로 실행합니다.
-
-현재 화면은 의사결정 생성·검증·생성 기록까지 연결했습니다. 판매자 선택·실제 실행·성과 관측은 아직 연결 전입니다. 개발용 기록에는 상세 입력·프롬프트가 포함되므로 이 서버는 `127.0.0.1`에서 실행합니다.
-
-화면 코드는 `src/cmo_context/web/`에 있으며 백엔드와 같은 서버에서 제공합니다. 별도 프런트 설치는 필요 없습니다. 기본 목 모델에서는 유료 API를 호출하지 않습니다. 실제 모델을 설정한 경우 생성 버튼은 호출 확인 체크 후 사용할 수 있습니다.
-
-**DB ERD → 현재 DB 구현** 보기에서는 실행 중인 DB를 읽어 `contexts → generations → generation_attempts` 관계를 표시합니다. 테이블을 누르면 컬럼, 저장 시점·방식, `body` 내부 JSON 항목, 실제 DDL과 인덱스를 펼칠 수 있습니다. 점선은 Context ID로 연결하는 애플리케이션 참조, 실선은 DB에 선언된 외래키입니다. Context·생성 기록은 기본 설정에서 별도 SQLite 파일에 있고 `generations.context_id`에는 외래키를 선언하지 않았습니다. 호출 시도의 `(generation_id, attempt)`는 복합 기본키이며 `generation_id`는 `generations.id`를 참조합니다.
-
-ERD 바로 열기: http://localhost:8010/workbench#db . **DB 구조 새로고침**으로 스키마와 저장 건수를 다시 조회합니다. 상품·분석·제안 등은 현재 개별 SQL 컬럼이 아닌 `body TEXT`의 JSON에 저장됩니다. 선택·실행·성과 테이블은 아직 추가하지 않았습니다.
-
-```sh
-.venv/bin/python scripts/demo_generation.py
-```
-
-목 상품의 판매자 조건을 입력하고, 대응 제안 생성·수치 대조·저장·재조회를 확인합니다. 이 스크립트는 환경변수와 관계없이 목 모델을 사용합니다.
-
-Swagger에서는 먼저 `POST /products/{id}/context`에 조건을 전달하고, 반환된 Context ID를 `POST /generations`에 넣습니다. 입력 담당자의 다른 서버에서 받은 Context 전체를 `context` 필드로 전달하는 방식도 지원합니다.
-
-기본값 `CMO_LLM_PROVIDER=mock`을 유지하면 비용이 발생하지 않습니다. 실제 OpenAI 호출은 `CMO_LLM_PROVIDER=openai`, `CMO_LLM_MODEL`, `OPENAI_API_KEY`를 환경변수로 설정하고 서버를 다시 시작해야 합니다. `.env.example`은 설정 예시이며 자동으로 읽지 않습니다. 모델은 확정하지 않아 기본 유료 모델 ID를 지정하지 않았습니다.
-
-현재 저장은 생성 기록까지입니다. 판매자 선택·실제 실행·성과 연결·과거 사례 생성은 이 ID에 연결할 다음 구현 범위입니다.
-
-`domain.v1.json`의 기준은 **개발용 초안**입니다. 20% 감소, 이전 수량 5개, 대량 주문 비중 40%, 후보 정렬 가중치는 팀 합의·평가로 변경할 항목입니다. 설정은 매 요청에 다시 읽으며, 내용의 해시도 응답에 남깁니다.
-
-현재 과거 사례 선택은 동일 상품·검토 완료·기준일 이전 실행 사례를 최신순으로 고르는 방식입니다. 상황별 유사도 검색은 이 선택 부분에서 확장할 수 있습니다.
-
-## 실제 자료로 교체
-
-1. 입력 담당자가 **커머스 상품 목록·상품 상세·주문, 검색광고 소재·일별 실적의 응답 JSON**을 제공합니다.
-2. 수집 시각, 조회 조건, 페이지 완료 여부, 누락 날짜를 `manifest.json`에 기록합니다.
-3. 광고 소재 ↔ 원상품 연결과 유효 기간을 확인해 별도 연결 자료로 제공합니다.
-4. `CMO_DATA_DIR`를 해당 폴더로 설정합니다. API 응답 형식은 유지됩니다.
-
-파일 형식과 교체 예시는 [수집 파일 규격](docs/capture-contract.md), 출력 담당자의 사용 순서는 [연결 안내](docs/integration.md)에 있습니다. 고정 IP VM의 실제 API 수집본을 `SnapshotProvider`로 읽고, 정리한 상품별 자료를 Cloudflare D1에 공개합니다. 워크벤치의 실제 API 입력과 MVP는 마지막 정상 공개 자료를 사용합니다.
-
-## 테스트와 명세 갱신
-
-```sh
+# 기본 Python 검증: 유료 API·실제 스토어 없이 실행
 .venv/bin/python -m pytest -q
-.venv/bin/python scripts/export_contract.py
-.venv/bin/python scripts/export_decision_contract.py
+
+# 버전 관리된 JSON에서 Worker용 카탈로그 생성
+.venv/bin/python scripts/build_catalog_v05.py
+
+# JavaScript 의존성 설치 후 전체 검증
+npm ci --prefix deploy/cloudflare
+.venv/bin/python scripts/build_cloudflare.py
+cd deploy/cloudflare
+node build-validators.mjs
+npm test
 ```
 
-테스트는 계산 정답, 주문 변경·중복, ID 연결, KST 날짜, 누락·0 구분, 대량 주문, 광고 범위, 개인정보 제외, 조건 반영, 컨텍스트 보존을 확인합니다.
+Cloudflare 전체 테스트는 빌드 단계에서 생성한 스키마/fixture 모듈을 사용합니다. 빌드에서는 로컬 입력 경로에 실제 자료를 두었는지 먼저 확인하세요. 모델 호출·배포는 수행하지 않습니다. 생성 파일은 Git에서 제외합니다.
 
-목데이터를 재생성할 때만 실행합니다.
+선택기 요청·허용 집합 검증은 기본 테스트에 포함되어 있습니다. 프로토콜 생성은 네트워크 호출 없이 가능하며 실제 유료 호출은 별도 `--run`과 환경별 자격 증명을 요구합니다. 합성 사례는 임시 정책의 소프트웨어 검증용이며 전문가 정답·실제 매출 효과를 뜻하지 않습니다.
 
-```sh
-.venv/bin/python scripts/seed_demo.py
+| 평가 대상 | 확인할 항목 |
+|---|---|
+| 입력 | 필드 의미·숫자·기간·단위 일치, 누락/0 구분, 토큰·대기·비용 |
+| 예측 | 시간 순서 검증, 일별 MAE/RMSE, 기간 합계 오차, 검증 구간만으로 방법 선택 |
+| 상품 선정 | 근거 충족·게이트 위반, 이후 판매자 기준의 Precision@3·순위 일치 |
+| Action 선택 | 사전 허용 집합 포함, 금지 행동·조건 위반, 미확인 상태 보류, 반복 안정성 |
+| 결과 | 근거·대상·절차·다음 지표, 판매자 이해·수정·실행 의향 |
+| 운영 효율 | 공급자 HTTP 시간과 서비스 전체 시간 구분, 실제 사용량 기준 비용, 코드 우회 비율 |
+
+예측의 실제값을 모델에 맞춰 이상치 보정하지 않습니다. 큰 실제 주문은 정답 시계열에 남기며 결측을 0으로 채우지 않습니다. 선택기 점수·확률을 행동의 성공 확률로 표시하지 않습니다.
+
+## 코드 위치
+
+```text
+src/cmo_context/
+  collector/                 API 수집·manifest·확장 리소스
+  adapters.py                원형 정제·식별자 연결
+  metrics.py                 주문·광고 계산
+  source_details.py          확장 자료 정의·상태
+  source_enrichment.py       자료별 상품 귀속·범위
+  decision_input.py          pre-selector 판단 입력
+  decision_pipeline.py       공통 후보·선택·검증·결과 계약
+  forecast_evaluation.py     학습 라이브러리 없는 예측 평가
+  web/action-lab/            코드 기반 작업 조립 실험 UI
+  web/mvp-v2/                Top3·Action 미리보기 UI
+config/decision-v2/           Case·Action v0.3/v0.5 정규화 정의
+config/action-eval*/          합성 평가 사례·정책
+experiments/decision_workflow/ GPT·Jev 비교 요청·평가
+scripts/                     생성·검증·로컬 재생 도구
+fixtures/demo/               합성 API 원형
+contracts/                   입출력 계약
 ```
 
-## 독립 저장소로 관리
+Action Lab은 목표·관측·선행 조건에서 하위 작업을 조립하고 검사하는 실험 화면입니다. 완전한 범용 HTN 플래너나 검증된 SEO 최적화 엔진으로 표현하지 않습니다. [설계와 검증 범위](docs/action-composition-lab.md).
 
-이 프로젝트 폴더를 저장소 루트로 사용합니다. 백엔드와 워크벤치 화면(`src/cmo_context/web/`), 데이터 규격, 도메인 설정, 테스트, 합성 목데이터를 함께 관리합니다. `.venv`, 실행 DB, 환경변수 파일, 실제 수집 자료, 로컬 워크벤치 캡처는 커밋 대상에서 제외됩니다.
+## Git 공유 범위
 
-확인한 공식 명세와 필드 대응은 [NAVER 명세 확인 기록](docs/naver-specs.md)에 정리했습니다.
+**포함**: 소스, 정규화된 도메인 정의, 입출력 스키마, 합성 자료, 테스트, 설치·설계 문서, 환경설정 예시.
 
-### 서비스 전체 ERD
+**제외**: 실제 `.env`·키·인증 토큰·SSH 키, 실제 고객·주문·상품/광고 수집본, DB·로그·모델 원응답, 서버별 배포 설정, 발표 HTML/PDF/PPTX·캡처·이미지·발표 제작 스크립트, 로컬 평가 결과.
 
-`/workbench#db`의 기본 보기는 **서비스 전체 설계**입니다. 수집·입력·생성·선택·실행·성과·사례 재사용·응답 평가의 31개 테이블 초안을 보여줍니다. 전체 또는 기능별 관계도를 선택하고 확대·축소할 수 있으며, 테이블을 누르면 필드·규칙·연결 관계를 확인합니다.
+`var/`, `output/`, `tmp/`, `build/`, `.cloud-data/`, `generated/`, `public/`는 로컬 생성물입니다. 제외된 파일은 PC에서 보존하며 커밋 대상으로 선택하지 않습니다. 예시 `.env.example`에는 실제 값을 넣지 않습니다.
 
-- `decisions`: 제안/문안에 대한 수락·거절·보류와 선택 이유
-- `executions`: 실제 실행 여부·날짜·변경 내용. 수락과 실행은 별도 상태
-- `execution_verifications`: API 전후 자료 또는 판매자 확인으로 반영 여부 검증
-- `content_versions → publications → channel_observations`: 최종 문안·게시 URL·채널 반응
-- `performance_reviews → metric_comparisons → cases → context_cases`: 실행 이후 비교와 검토한 사례의 다음 입력 연결
+배포 설정은 `wrangler.example.jsonc`, `wrangler.gateway.example.jsonc`, `wrangler.mvp-v2.example.jsonc`를 복사해 각 환경에서 작성합니다. 운영 Secret과 DB 식별자를 저장소에 넣지 않습니다.
 
-현재 DB 테이블 3개, JSON 안에 포함된 개체, 추가 설계 테이블을 구분합니다. 설계 조회는 SQL 테이블을 생성하지 않습니다. 설계 원본은 `docs/service-erd.v1.json`, 조회 API는 `GET /output/service-schema`입니다.
+## 브랜치와 병합
 
-### 상품 상세 정보 전처리
-
-http://localhost:8010/workbench#materials 에서 **본문·이미지 → 이미지 OCR → 정보 대조·확인 → 표준 상품 정보**를 확인합니다. 아임우드 상품 ZIP의 52개 원상품을 읽고, 실제 다운로드된 상세 이미지를 로컬 Apple Vision으로 OCR합니다. 소재·규격·제작·배송·각인 관련 후보를 대조하며, 확인한 상세 정보만 출처가 연결된 JSON으로 저장합니다.
-
-자료 ZIP은 기본적으로 프로젝트 상위 폴더의 `CMO_*.zip`을 사용합니다. 다른 경로는 `CMO_PRODUCT_EXPORT` 환경변수로 지정합니다. OCR 엔진은 macOS·Swift 환경이 필요하며, 실패는 이미지별로 표시합니다. 실행·캐시·최종 자료는 Git에서 제외된 `var/materials`에 저장합니다.
-
-[처리 구조·API·기존 코드 활용·검증 범위](docs/product-materials.md)
-
-## Cloudflare 배포
-
-맥과 무관하게 실행하는 배포 구성은 [배포 안내](deploy/cloudflare/README.md)를 참고하세요. 화면·JavaScript API·D1 DB와 브라우저 OCR을 연결합니다. 실제 네이버 수집본을 Python으로 집계하여 D1에 갱신합니다.
-
-## Gemini 데모 연결
-
-로컬에서는 실행 전 환경변수 `CMO_LLM_PROVIDER=gemini`, `CMO_LLM_MODEL=gemini-3.1-flash-lite`, `GEMINI_API_KEY`를 설정합니다. `.env` 파일을 자동으로 읽지 않습니다. API 키는 서버에서만 사용하고 브라우저·프롬프트·DB·Git에 저장하지 않습니다. 클라우드 설정은 [배포 안내](deploy/cloudflare/README.md)를 따릅니다.
-
-Gemini 요청은 공통 출력 DTO에서 만든 간소화 JSON Schema를 사용합니다. API가 거절하는 복잡한 제약은 설명 지침으로 전달하고, 정식 DTO·필드 제한은 호출 뒤 공통 검증기로 확인합니다. 수치는 문자열로 유지하고, 응답을 공통 검증기로 검사합니다. 검증 실패 시 정책의 `max_rewrites`에 따라 재작성하며, 호출 실패·거절·토큰 한도·잘린 응답은 `provider_failed`로 기록합니다. 호출 실패를 목 응답으로 대체하지 않습니다. 출력 검사 통과가 마케팅 제안의 효과를 보증하지는 않습니다.
-
-무료 테스트는 Google AI Studio에서 **Free tier**인 프로젝트의 키로 진행합니다. 키 자체로 과금을 차단할 수 없으므로 프로젝트 요금 상태를 확인합니다. 모델·일별/분당 호출 한도는 Google 정책과 키의 프로젝트에 따라 달라집니다. 429 오류 시 자동 반복 호출하지 않습니다. 합성 주문·광고 자료로 데모를 검증합니다.
-
-- [Gemini REST 출력 형식](https://ai.google.dev/api/generate-content#TextResponseFormat)
-- [Gemini 요금·무료 티어](https://ai.google.dev/gemini-api/docs/pricing)
-
-### 판매자 MVP와 실행 이력
-
-`/mvp`에서 아임우드 상품 선택 → 운영 조건 → 모델 대응 제안·출력 검사 → 수락/거절 → 실제 실행 → 판매자 반영 확인 → 전후 관측값 → 검토된 사례 재사용을 연결합니다. 수락만으로 실행됐다고 처리하지 않습니다. 실패한 생성 결과에서 선택할 수 없습니다.
-
-상품 자료는 `CMO_PRODUCT_EXPORT`(기존 상품 내보내기 ZIP), 판매분석 집계는 `CMO_SALES_REPORT`(기본 `var/mvp/sales-report.json`)로 설정합니다. 실제 자료·로컬 DB는 Git에 올리지 않습니다. 판매분석은 2026-08-07까지, 상품 스냅샷은 2026-10-01 자료이며 화면에 날짜를 표시합니다. 판매분석의 결제 상품 수량은 Context의 `analysis.sales_report`에 별도 제공하며 상품주문 API의 최초/잔여 수량으로 바꾸지 않습니다.
-
-- `POST /decisions`: 생성 ID·제안 ID·수락/거절·이유
-- `POST /executions`, `POST /executions/{id}/apply`: 실행 전 기록과 실제 변경 내용·날짜 분리
-- `POST /executions/{id}/verifications`: 판매자 반영 확인. API 자동 비교는 미연결로 거절
-- `POST /executions/{id}/performance`: 동일 일수의 실행 전후 기간, 수동 관측값·출처 또는 관측 대기 저장
-- `POST /performance-reviews/{id}/review`: 실행 확인·관측값을 검토해 재사용 사례 생성
-- `POST /mvp/products/{id}/context`: 같은 스토어·상품의 검토된 DB 사례를 다음 입력에 포함
-
-변화량·변화율은 코드로 계산하며 전후 차이를 인과 효과나 성공 판정으로 저장하지 않습니다. NAVER 실적 수집과 D1 공개 경로를 연결했습니다. 상품 변경은 실행 이후 수집본으로 가격·문구를 대조할 수 있습니다. 채널 자동 게시·반응 수집은 남은 작업입니다. 입력과 모델 호출·출력 검사 경로는 공통 규격을 그대로 사용합니다.
-
-### 채널별 홍보 콘텐츠
-
-Cloudflare MVP의 `/mvp#content`에서 실제 상품 또는 판매자가 확인한 가게 소개로 블로그·Threads·X·당근 초안을 생성합니다. 채널별 미리보기, 사실·혜택·길이 검사, 독립 모델 검토, 실패 시 재작성, 판매자 수정본 재검증·버전 보관, 실제 게시 URL·시각 기록을 연결했습니다. 자동 게시와 채널 반응 수집은 아직 포함하지 않습니다.
-
-`/workbench#content`에서 생성 입력·프롬프트·검증·수정 이력을 조회하고 공유 채널 지침을 수정합니다. 자세한 규격과 범위는 [콘텐츠 구현 안내](docs/channel-content.md)에 있습니다.
-
-## 팀 공유 도메인 기준 편집
-
-`/workbench#domain`에서 최소 이전 수량, 주문·광고 클릭 감소 기준, 대량 주문 비중, 점검 가중치, 과거 사례 최대 건수를 수정한다. 변경 결과 미리보기 → 작성자·변경 이유 → 공유 기준 저장 순서. 서버 DB에 보관하므로 다른 브라우저에서도 같은 기준을 읽는다. 기존 접속 코드로 접근한다. 별도 팀원 계정 권한은 아직 구분하지 않는다.
-
-- `GET /domain/settings`: 현재 전체 정책, 편집 값, revision과 범위
-- `POST /domain/preview`: `{settings, expected_revision, author?, change_note?}`. 저장·모델 호출 없이 같은 자료의 순위·입력 하네스 전후 비교
-- `POST /domain/settings`: 같은 요청, 변경 이유 필수. 오래된 revision은 409
-- `GET /domain/history`: 최근 50개 버전. 이전 값 불러오기는 편집기에만 반영하고 저장 시 새 버전 생성
-
-Cloudflare D1와 로컬 SQLite 각각 `domain_policy_state`·`domain_policy_versions`에 저장. 두 환경의 기준은 자동 동기화하지 않는다. 저장된 정책이 있으면 배포 기본 JSON보다 우선하며 재배포 후에도 유지한다. 새 Context는 정책 버전·digest를 포함한다. 이전 Context, 생성 결과, 실행 사례는 다시 분류하거나 덮어쓰지 않는다. 처리 흐름에서 새 Context를 준비하고 MVP 상품 목록을 새로고침하면 변경 기준을 사용한다.
-
-현재 화면은 집계된 지표를 판정하는 수치 기준을 편집한다. CTR·CPC·광고비 대비 매출액 계산식, 기간, 누락 처리, 질문·출력 검증 로직은 코드·공통 문서에서 관리한다. 아임우드 파일은 이미 집계된 28일 비교 자료이므로 임의 기간으로 재집계하지 않는다. 미확보 수치를 설정 변경으로 채우지 않는다.
-
-### 팀원 마케팅 기준 편집
-
-`/workbench#domain`에서 26개 지표의 계산식·비교 기간·추세 판정·가중치와 운영 질문을 편집한다. 미리보기 후 공유 설정으로 저장하면 새 Context·순위·운영 정보 화면에 적용한다. [계산 기준과 입력 규격](docs/marketing-settings.md)을 참고한다.
-
-## 초기 서비스 ERD 연결
-
-[서비스 데이터 구조와 연결 기능](docs/service-data.md): 초기 33개 테이블, 선택·실행·게시·반응·평가 사례를 Cloudflare D1에서 연결합니다. 워크벤치의 DB 화면에서 실제 기록과 전체 흐름을 확인할 수 있습니다.
+- `main`: 검증된 통합 기준. 개발 중인 변경을 바로 쌓지 않습니다.
+- `feature/<작업명>`: 기능 개발, 계층 계약 수정, 실험 코드 변경.
+- `fix/<문제명>`: 재현된 오류 수정.
+- PR: 변경 이유·관련 계층·검증 결과·미연결 범위를 작성하고 검토 후 `main`에 병합합니다.
+- 카탈로그·입력·평가 정책 변경은 버전을 남깁니다. 기존 평가 정답을 결과를 본 뒤 수정하지 않습니다.
+- 메시지를 검토받은 뒤 커밋하며 키·자료·발표물이 staged 파일에 섞이지 않았는지 확인합니다.

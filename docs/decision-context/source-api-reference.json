@@ -1,0 +1,939 @@
+[
+  {
+    "source": "https://apicenter.commerce.naver.com/docs/commerce-api/current/get-comments-contents",
+    "path": "/v1/contents/qnas",
+    "method": "get",
+    "parameters": [
+      {
+        "name": "page",
+        "in": "query",
+        "description": "페이지 번호. 첫 번째 페이지 번호는 1입니다.",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "default": 1
+        }
+      },
+      {
+        "name": "size",
+        "in": "query",
+        "description": "페이지 크기. 페이지당 최대 100건까지 조회할 수 있습니다.",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "default": 100
+        }
+      },
+      {
+        "name": "answered",
+        "in": "query",
+        "description": "답변 여부",
+        "required": false,
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "name": "fromDate",
+        "in": "query",
+        "description": "검색 시작 일시",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "example": "2020-07-25T10:10:10.100Z"
+      },
+      {
+        "name": "toDate",
+        "in": "query",
+        "description": "검색 종료 일시",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "example": "2020-07-25T10:10:10.100Z"
+      }
+    ]
+  },
+  {
+    "source": "https://apicenter.commerce.naver.com/docs/commerce-api/current/get-customer-inquiry-pay-user",
+    "path": "/v1/pay-user/inquiries",
+    "method": "get",
+    "parameters": [
+      {
+        "name": "page",
+        "in": "query",
+        "description": "조회할 페이지 번호. 1~1000000 사이의 값",
+        "content": {
+          "*/*": {
+            "schema": {
+              "maximum": 1000000,
+              "minimum": 1,
+              "type": "integer",
+              "default": 1
+            }
+          }
+        }
+      },
+      {
+        "name": "size",
+        "in": "query",
+        "description": "페이지 크기. 페이지당 10~200건의 문의를 조회할 수 있습니다.",
+        "content": {
+          "*/*": {
+            "schema": {
+              "maximum": 200,
+              "minimum": 10,
+              "type": "integer",
+              "default": 10
+            }
+          }
+        }
+      },
+      {
+        "name": "startSearchDate",
+        "in": "query",
+        "description": "문의 검색 시작일(yyyy-MM-dd). 문의 검색 시작일부터 문의 검색 종료일까지의 문의를 조회합니다.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "문의 검색 시작일(yyyy-MM-dd). 문의 검색 시작일부터 문의 검색 종료일까지의 문의를 조회합니다."
+        }
+      },
+      {
+        "name": "endSearchDate",
+        "in": "query",
+        "description": "문의 검색 종료일(yyyy-MM-dd). 문의 검색 시작일부터 문의 검색 종료일까지의 문의를 조회합니다.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "문의 검색 종료일(yyyy-MM-dd). 문의 검색 시작일부터 문의 검색 종료일까지의 문의를 조회합니다."
+        }
+      },
+      {
+        "name": "answered",
+        "in": "query",
+        "description": "답변이 완료된 문의 여부(true/false). 생략 시, 답변 완료 여부에 상관없이 모든 문의를 조회합니다.",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "description": "답변이 완료된 문의 여부(true/false). 생략 시, 답변 완료 여부에 상관없이 모든 문의를 조회합니다."
+        }
+      }
+    ]
+  },
+  {
+    "source": "https://apicenter.commerce.naver.com/docs/commerce-api/current/get-recommend-tags-product",
+    "path": "/v2/tags/recommend-tags",
+    "method": "get",
+    "parameters": [
+      {
+        "name": "keyword",
+        "in": "query",
+        "description": "검색할 키워드",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ]
+  },
+  {
+    "source": "https://apicenter.commerce.naver.com/docs/commerce-api/current/is-restrict-tags-product",
+    "path": "/v2/tags/restricted-tags",
+    "method": "get",
+    "parameters": [
+      {
+        "name": "tags",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "source": "https://apicenter.commerce.naver.com/docs/commerce-api/current/find-settle-by-case-pay-settle",
+    "path": "/v1/pay-settle/settle/case",
+    "method": "get",
+    "parameters": [
+      {
+        "name": "searchDate",
+        "in": "query",
+        "description": "조회일",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "date"
+        },
+        "example": "2022-01-01"
+      },
+      {
+        "name": "orderId",
+        "in": "query",
+        "description": "주문 번호",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "productOrderId",
+        "in": "query",
+        "description": "상품 주문 번호",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "periodType",
+        "in": "query",
+        "description": "조회 기간 기준\n- SETTLE_CASEBYCASE_SETTLE_SCHEDULE_DATE(정산 예정일)\n- SETTLE_CASEBYCASE_SETTLE_BASIS_DATE(정산 기준일)\n- SETTLE_CASEBYCASE_SETTLE_COMPLETE_DATE(정산 완료일)\n- SETTLE_CASEBYCASE_PAY_DATE(결제일)\n- SETTLE_CASEBYCASE_TAXRETURN_BASIS_DATE(세금 신고 기준일)",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "SETTLE_CASEBYCASE_SETTLE_SCHEDULE_DATE",
+            "SETTLE_CASEBYCASE_SETTLE_BASIS_DATE",
+            "SETTLE_CASEBYCASE_SETTLE_COMPLETE_DATE",
+            "SETTLE_CASEBYCASE_PAY_DATE",
+            "SETTLE_CASEBYCASE_TAXRETURN_BASIS_DATE"
+          ]
+        }
+      },
+      {
+        "name": "settleDecisionType",
+        "in": "query",
+        "description": "결제일 구분(periodType 값이 SETTLE_CASEBYCASE_PAY_DATE인 경우)\n- SETTLED(정산 확정 건)\n- UNSETTLED(정산 미확정 건)\n- BEFORE_CANCEL(정산 전 취소 건)",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "SETTLED",
+            "UNSETTLED",
+            "BEFORE_CANCEL"
+          ]
+        }
+      },
+      {
+        "name": "settleType",
+        "in": "query",
+        "description": "정산 구분\n- NORMAL_SETTLE_ORIGINAL(일반 정산)\n- NORMAL_SETTLE_AFTER_CANCEL(정산 후 취소)\n- NORMAL_SETTLE_BEFORE_CANCEL(정산 전 취소)\n- QUICK_SETTLE_ORIGINAL(빠른정산)\n- QUICK_SETTLE_CANCEL(빠른정산 회수)\n- QUANTITY_CANCEL_DEDUCTION(수량 취소 정산(공제))\n- QUANTITY_CANCEL_RESTORE(수량 취소 정산(환급))",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "NORMAL_SETTLE_ORIGINAL",
+            "NORMAL_SETTLE_AFTER_CANCEL",
+            "NORMAL_SETTLE_BEFORE_CANCEL",
+            "QUICK_SETTLE_ORIGINAL",
+            "QUICK_SETTLE_CANCEL",
+            "QUANTITY_CANCEL_DEDUCTION",
+            "QUANTITY_CANCEL_RESTORE"
+          ]
+        }
+      },
+      {
+        "name": "pageNumber",
+        "in": "query",
+        "description": "페이지 번호",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer",
+          "format": "int32"
+        },
+        "example": 1
+      },
+      {
+        "name": "pageSize",
+        "in": "query",
+        "description": "페이지 크기(1000 이하)",
+        "required": true,
+        "schema": {
+          "maximum": 1000,
+          "type": "integer",
+          "format": "int32"
+        },
+        "example": 10
+      }
+    ]
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/ncc-heroes-ncc.json",
+    "path": "/api/ncc/adgroups/{adgroupId}/restricted-keywords",
+    "operations": {
+      "post": {
+        "summary": "create (negative search terms)",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "restrictedKeywords",
+            "description": "restrictedKeywords",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/AdgroupRestrictKwd"
+              }
+            }
+          },
+          {
+            "name": "adgroupId",
+            "in": "path",
+            "description": "The unique ID of the Ad Group.",
+            "required": true,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/ncc-heroes-ncc.json",
+    "path": "/api/ncc/adgroups/{adgroupId}/restricted-keywords?type=KEYWORD_PLUS_RESTRICT",
+    "operations": {
+      "get": {
+        "summary": "list (negative search terms)",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Type of the restricted keyword. default value is 'KEYWORD_PLUS_RESTRICT'. Such type of the restricted keyword is applied to 'Smart Block' and 'Close Variant'.\n제외 키워드의 type입니다. 기본값은 'KEYWORD_PLUS_RESTRICT' 입니다. 해당 type의 제외 키워드는 스마트블록 및 유사검색어에 적용됩니다.",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "KEYWORD_PLUS_RESTRICT"
+            ]
+          },
+          {
+            "name": "adgroupId",
+            "in": "path",
+            "description": "The unique ID of the Ad Group.",
+            "required": true,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/ncc-heroes-ncc.json",
+    "path": "/api/ncc/adgroups/{adgroupId}/restricted-keywords{?ids}",
+    "operations": {}
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/ncc-heroes-ncc.json",
+    "path": "/api/ncc/keywords/{nccKeywordId}",
+    "operations": {
+      "get": {
+        "summary": "get",
+        "parameters": [
+          {
+            "name": "nccKeywordId",
+            "in": "path",
+            "description": "The unique Id of the keyword",
+            "required": true,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/ncc-heroes-ncc.json",
+    "path": "/api/ncc/keywords/{nccKeywordId}{?fields}",
+    "operations": {}
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/ncc-heroes-ncc.json",
+    "path": "/api/ncc/keywords{?fields}",
+    "operations": {}
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/ncc-heroes-ncc.json",
+    "path": "/api/ncc/keywords{?ids}",
+    "operations": {
+      "get": {
+        "summary": "list (by ids)",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "description": "ids of the AdKeywordId",
+            "required": true,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/ncc-heroes-ncc.json",
+    "path": "/api/ncc/keywords{?nccAdgroupId,baseSearchId,recordSize,selector}",
+    "operations": {
+      "get": {
+        "summary": "list (by adgroup id)",
+        "parameters": [
+          {
+            "name": "nccAdgroupId",
+            "in": "query",
+            "description": "The unique ID of the AdGroup.",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "baseSearchId",
+            "in": "query",
+            "description": "The query criteria Adkeyword ID value.",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "recordSize",
+            "in": "query",
+            "description": "The number of list of Adkeywords to receive the response. You can enter between 1 to 1000",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "selector",
+            "in": "query",
+            "description": "If, please enter the value of the “PREVIOUS” to the selector parameter if you want to read the previous data.",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "PREVIOUS",
+              "NEXT"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/ncc-heroes-ncc.json",
+    "path": "/api/ncc/keywords{?nccAdgroupId}",
+    "operations": {
+      "post": {
+        "summary": "create",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "kwdRequests",
+            "description": "kwdRequests",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/KeywordRequest"
+              }
+            }
+          },
+          {
+            "name": "nccAdgroupId",
+            "in": "query",
+            "description": "nccAdgroupId",
+            "required": true,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/ncc-heroes-ncc.json",
+    "path": "/api/ncc/keywords{?nccLabelId}",
+    "operations": {
+      "get": {
+        "summary": "list (by label id)",
+        "parameters": [
+          {
+            "name": "nccLabelId",
+            "in": "query",
+            "description": "nccLabelId",
+            "required": true,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/ncc-heroes-ncc.json",
+    "path": "/api/ncc/managedKeyword{?keywords}",
+    "operations": {
+      "get": {
+        "summary": "list (by keywords)",
+        "parameters": [
+          {
+            "name": "keywords",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/ncc-heroes-ncc.json",
+    "path": "/api/ncc/targets/{targetId}",
+    "operations": {}
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/ncc-heroes-ncc.json",
+    "path": "/api/ncc/targets{?ownerId,types}",
+    "operations": {
+      "get": {
+        "summary": "list (by owner id)",
+        "parameters": [
+          {
+            "name": "ownerId",
+            "in": "query",
+            "description": "ownerId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "types",
+            "in": "query",
+            "description": "types",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/ncc-heroes-ncc.json",
+    "path": "/api/ncc/targets{?ownerIds}",
+    "operations": {
+      "get": {
+        "summary": "list (by owner id list)",
+        "parameters": [
+          {
+            "name": "ownerIds",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/ncc-report.json",
+    "path": "/api/stat-reports",
+    "operations": {
+      "get": {
+        "summary": "list",
+        "parameters": []
+      },
+      "post": {
+        "summary": "create",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "statReportJob",
+            "description": "statReportJob",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/StatReportJob"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/ncc-report.json",
+    "path": "/api/stat-reports/{reportJobId}",
+    "operations": {
+      "get": {
+        "summary": "get",
+        "parameters": [
+          {
+            "name": "reportJobId",
+            "in": "path",
+            "description": "ID of a Report Job #required-create #required-update",
+            "required": true,
+            "type": "ref"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/ncc-report.json",
+    "path": "/api/stats{?id,fields,timeRange,datePreset,timeIncrement,breakdown}",
+    "operations": {
+      "get": {
+        "summary": "get (by id)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "description": "Entity Id (campaign id, Ad group id, Ad keyword id, Ad id, Criterion id) #required-create #required-update",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "description": "Fields to be retrieved (JSON format string). \n For example, [\"impCnt\",\"clkCnt\",\"salesAmt\",\"crto\"] #required-create #required-update",
+            "required": true,
+            "type": "string",
+            "enum": [
+              "impCnt",
+              "clkCnt",
+              "salesAmt",
+              "ctr",
+              "cpc",
+              "avgRnk",
+              "ccnt",
+              "recentAvgRnk",
+              "recentAvgCpc",
+              "pcNxAvgRnk",
+              "mblNxAvgRnk",
+              "crto",
+              "convAmt",
+              "ror",
+              "cpConv",
+              "viewCnt",
+              "purchaseCcnt",
+              "purchaseConvAmt",
+              "purchaseRor"
+            ]
+          },
+          {
+            "name": "timeRange",
+            "in": "query",
+            "description": "Hours of stats based on KST (JSON format string). This parameter is ignored if datePreset is provided \n For example, {\"since\":\"YYYY-MM-DD\",\"until\":\"YYYY-MM-DD\"} #required-create #required-update",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "datePreset",
+            "in": "query",
+            "description": "Predefined period of stats. This parameter is ignored if timeRange is provided #optional-request",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "today",
+              "yesterday",
+              "last7days",
+              "last30days",
+              "lastweek",
+              "lastmonth",
+              "lastquarter"
+            ]
+          },
+          {
+            "name": "timeIncrement",
+            "in": "query",
+            "description": "Selection of daily aggregated stats(1) or summary stats(allDays). Default value is 1 #optional-request",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "1",
+              "allDays"
+            ]
+          },
+          {
+            "name": "breakdown",
+            "in": "query",
+            "description": "Stat classification type. Dose not support more than one breakdown. Default value is empty \n #optional-request",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "pcMblTp",
+              "dayw",
+              "hh24",
+              "regnNo"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/ncc-report.json",
+    "path": "/api/stats{?ids,fields,timeRange,datePreset,timeIncrement,breakdown}",
+    "operations": {
+      "get": {
+        "summary": "get (by ids)",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "description": "Entity Id List (campaign id, Ad group id, Ad keyword id, Ad id, Criterion id) #required-create #required-update",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "description": "Fields to be retrieved (JSON format string). \n For example, [\"impCnt\",\"clkCnt\",\"salesAmt\",\"crto\"] #required-create #required-update",
+            "required": true,
+            "type": "string",
+            "enum": [
+              "impCnt",
+              "clkCnt",
+              "salesAmt",
+              "ctr",
+              "cpc",
+              "avgRnk",
+              "ccnt",
+              "recentAvgRnk",
+              "recentAvgCpc",
+              "pcNxAvgRnk",
+              "mblNxAvgRnk",
+              "crto",
+              "convAmt",
+              "ror",
+              "cpConv",
+              "viewCnt",
+              "purchaseCcnt",
+              "purchaseConvAmt",
+              "purchaseRor"
+            ]
+          },
+          {
+            "name": "timeRange",
+            "in": "query",
+            "description": "Hours of stats based on KST (JSON format string). This parameter is ignored if datePreset is provided \n For example, {\"since\":\"YYYY-MM-DD\",\"until\":\"YYYY-MM-DD\"} #required-create #required-update",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "datePreset",
+            "in": "query",
+            "description": "Predefined period of stats. This parameter is ignored if timeRange is provided #optional-request",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "today",
+              "yesterday",
+              "last7days",
+              "last30days",
+              "lastweek",
+              "lastmonth",
+              "lastquarter"
+            ]
+          },
+          {
+            "name": "timeIncrement",
+            "in": "query",
+            "description": "Selection of daily aggregated stats(1) or summary stats(allDays). Default value is allDays #optional-request",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "allDays"
+            ]
+          },
+          {
+            "name": "breakdown",
+            "in": "query",
+            "description": "Stat classification type. Dose not support more than one breakdown. Default value is empty \n #optional-request",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "pcMblTp",
+              "dayw",
+              "hh24",
+              "regnNo"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/ncc-report.json",
+    "path": "/api/stats{?id,statType}",
+    "operations": {
+      "get": {
+        "summary": "get (by statType)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "description": "Entity Id #required-create #required-update",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "statType",
+            "in": "query",
+            "description": "Predefined stat type. For example, NPLA_SCH_KEYWORD #required-create #required-update",
+            "required": true,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/ncc-keywordstool.json",
+    "path": "/keywordstool",
+    "operations": {
+      "get": {
+        "summary": "list",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "query",
+            "description": "Buisness chanel ID(nccBusinessChannelId) restricted for site channel type (channelTp= “SITE”)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "biztpId",
+            "in": "query",
+            "description": "Business type id",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "hintKeywords",
+            "in": "query",
+            "description": "Keyword list for hint. The list delimiter is comma (e.g. 꽃배달,flower,화환,bouquet), up to 5 keywords could be listed.",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "event",
+            "in": "query",
+            "description": "Seasonal theme",
+            "required": false,
+            "type": "integer",
+            "example": "[gist:\"235202ffb08f9433b6f7cb10e45875f7\"]"
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "description": "Month (e.g. 12)",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "showDetail",
+            "in": "query",
+            "description": "Set `showDetail` = 1 to fetch detailed statistic information per each related keyword (query count, click count, CTR, competitiveness index, depth) as well as relavent keywords list. For fetching related keywords and monthly query count info only, set `showDetail` = 0.",
+            "required": false,
+            "type": "integer"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/estimate.json",
+    "path": "/estimate/average-position-bid/{type}",
+    "operations": {
+      "post": {
+        "summary": "get (average position bid)",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "description": "the type of keys. `id` means keys are AdKeyowrd.nccKeywordId.\n`keyword` means keys are AdKeyword.Keyword\n",
+            "required": true,
+            "type": "string",
+            "enum": [
+              "id",
+              "keyword"
+            ]
+          },
+          {
+            "name": "req",
+            "in": "body",
+            "description": "requst `keyword` or `nccKeywordId` with expected `position`",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/RequestWithPosition"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/estimate.json",
+    "path": "/npla-estimate/average-position-bid/{type}",
+    "operations": {
+      "post": {
+        "summary": "get (average position bid) - NPLA",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "description": "the type of keys. `id` means keys are Ad.nccAdId.\n`product` means keys are Ad.productId\n",
+            "required": true,
+            "type": "string",
+            "enum": [
+              "id",
+              "product"
+            ]
+          },
+          {
+            "name": "req",
+            "in": "body",
+            "description": "requst `productId` or `nccAdId` with expected `position`",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/RequestWithPosition"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "https://naver.github.io/searchad-apidoc/assets/json/estimate.json",
+    "path": "/npc-estimate/average-position-bid/{type}",
+    "operations": {
+      "post": {
+        "summary": "get (average position bid) - NPC",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "description": "the type of keys. `id` means keys are AdKeyowrd.nccKeywordId. `keyword` means keys are AdKeyword.Keyword",
+            "required": true,
+            "type": "string",
+            "enum": [
+              "id",
+              "keyword"
+            ]
+          },
+          {
+            "in": "body",
+            "name": "payload",
+            "description": "requst `keyword` or `nccKeywordId` with expected `position`",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/NpcRequestAveragePositionBid"
+            }
+          }
+        ]
+      }
+    }
+  }
+]

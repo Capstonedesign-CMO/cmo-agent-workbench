@@ -260,6 +260,7 @@ export async function generate(body, store, data, env, notify=async()=>{}, optio
     if(!rows.length)fault(409,'검토 기록이 갱신됐습니다. 다시 확인해 주세요.');
     const prior=JSON.parse(rows[0].body);await notify({type:'started',record:prior});return {...prior,reused:true};
   }
+  try {
   await notify({type:'started',record,claim_changes:claim?.meta?.changes});
   const progress=async(stage,attempt)=>{if(!options.reuse)return;record.progress={stage,attempt,updated_at:now()};record.updated_at=now();await store.run('UPDATE generations SET body=? WHERE id=?',encoded(record),gid);await notify({type:'progress',record:clone(record)});};
   for (let number = 1; number <= policy.max_rewrites + 1; number++) {
@@ -342,6 +343,10 @@ export async function generate(body, store, data, env, notify=async()=>{}, optio
       break;
     }
     msg = rewriteMessages(baseMessages, raw, checked.validation, context);
+  }
+  } catch {
+    // An unexpected validation/storage error must not leave a permanent pending run.
+    record.status='provider_failed';record.error_code='GENERATION_INTERRUPTED';
   }
   if(record.status==='pending')record.status='validation_failed';
   if(options.reuse)record.progress=null;
@@ -705,7 +710,16 @@ export default {
         }
         const record = await db.body("generations", path[1]);
         if (!record) fault(404, "생성 기록 없음");
-        if (path.length === 2 && method === "GET") return json(revalidateStoredIdentity(record,await db.body("contexts",record.context_id)||{}));
+        if (path.length === 2 && method === "GET") {
+          // Each provider step is bounded to at most a minute. No progress for three
+          // minutes means the invocation was interrupted, even if its socket survived.
+          if(record.status==='pending' && Date.now()-Date.parse(record.updated_at)>180000){
+            const interrupted={...record,status:'provider_failed',error_code:'GENERATION_INTERRUPTED',progress:null,updated_at:now()};
+            await db.run("UPDATE generations SET body=? WHERE id=? AND json_extract(body,'$.status')='pending' AND json_extract(body,'$.updated_at')=?",encoded(interrupted),record.generation_id,record.updated_at);
+            return json(revalidateStoredIdentity(await db.body('generations',record.generation_id),await db.body('contexts',record.context_id)||{}));
+          }
+          return json(revalidateStoredIdentity(record,await db.body("contexts",record.context_id)||{}));
+        }
         if (path[2] === "attempts" && method === "GET")
           return json({
             generation_id: path[1],

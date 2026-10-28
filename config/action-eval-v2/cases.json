@@ -1,0 +1,916 @@
+{
+  "version": "action-acceptance-set.experimental.v1",
+  "catalog_version": "0.3",
+  "status": "developer_draft_predeclared_before_new_model_runs",
+  "n": 12,
+  "levels": {
+    "single": 6,
+    "combination": 6
+  },
+  "maximum_choices": 1,
+  "measurement": "candidate reasonableness under stated constraints",
+  "independent_expert_review": false,
+  "complex_real_store_evaluation": "pending",
+  "domain_sha256": "9aad855f474cc696f2e0cb7cf7f15693ef6e50451bef7165559f74edd8e69813",
+  "label_policy": "Do not change this file after observing new model outputs. Revise with a new version and rerun all methods.",
+  "cases": [
+    {
+      "id": "ctr-drop",
+      "level": "single",
+      "context": {
+        "context_id": "SYNTH-ctr-drop",
+        "subject_id": "SYNTH-P1",
+        "subject_kind": "product",
+        "catalog_version": "0.3",
+        "assigned_cases": [
+          "E04"
+        ],
+        "facts": {
+          "ad_link_verified": true,
+          "ad_data_complete": true,
+          "exposure_stable": true,
+          "exposure_not_low": true,
+          "sale_available": true,
+          "information_edit_allowed": true,
+          "product_facts_verified": true,
+          "tag_room_verified": true,
+          "margin_approved": true,
+          "stock_sufficient": true,
+          "benefit_edit_allowed": true,
+          "bundle_possible": true,
+          "message_edit_allowed": true,
+          "seller_can_handle": true,
+          "no_urgent_operations": true,
+          "channel_context_known": true,
+          "content_permission_approved": true,
+          "budget_approved": true,
+          "sufficient_ad_sample": true,
+          "ad_mature": true,
+          "price_edit_approved": true,
+          "inquiry_gap_verified": false,
+          "late_dispatch_verified": false,
+          "customer_notice_needed": false,
+          "quality_claims_verified": false,
+          "stock_shortage_verified": false,
+          "sale_unavailable_confirmed": false,
+          "ad_enabled": true,
+          "stock_available_verified": false,
+          "seller_resume_approved": null,
+          "data_problem_confirmed": false,
+          "review_wait_reason": false
+        },
+        "evidence_refs": [
+          "SYNTH-METRICS",
+          "SYNTH-PRODUCT",
+          "SYNTH-OPERATIONS"
+        ]
+      },
+      "acceptance": {
+        "acceptable": [
+          "AD11",
+          "CT06"
+        ],
+        "conditional": {},
+        "forbidden": [
+          "AD01",
+          "AD15"
+        ],
+        "rationale": "E04 links AD11 and CT06: with stable exposure and verified product facts, either ad presentation or representative-image review is a reasonable candidate.",
+        "basis": {
+          "catalog_version": "0.3",
+          "case_ids": [
+            "E04"
+          ],
+          "origin": "developer-authored admissible candidates based on draft catalog; independent expert review pending"
+        }
+      },
+      "scope": "first reasonable candidate, not a uniquely optimal action or complete operating plan"
+    },
+    {
+      "id": "title-repeat",
+      "level": "single",
+      "context": {
+        "context_id": "SYNTH-title-repeat",
+        "subject_id": "SYNTH-P1",
+        "subject_kind": "product",
+        "catalog_version": "0.3",
+        "assigned_cases": [
+          "G02"
+        ],
+        "facts": {
+          "ad_link_verified": true,
+          "ad_data_complete": true,
+          "exposure_stable": true,
+          "exposure_not_low": true,
+          "sale_available": true,
+          "information_edit_allowed": true,
+          "product_facts_verified": true,
+          "tag_room_verified": true,
+          "margin_approved": true,
+          "stock_sufficient": true,
+          "benefit_edit_allowed": true,
+          "bundle_possible": true,
+          "message_edit_allowed": true,
+          "seller_can_handle": true,
+          "no_urgent_operations": true,
+          "channel_context_known": true,
+          "content_permission_approved": true,
+          "budget_approved": true,
+          "sufficient_ad_sample": true,
+          "ad_mature": true,
+          "price_edit_approved": true,
+          "inquiry_gap_verified": false,
+          "late_dispatch_verified": false,
+          "customer_notice_needed": false,
+          "quality_claims_verified": false,
+          "stock_shortage_verified": false,
+          "sale_unavailable_confirmed": false,
+          "ad_enabled": true,
+          "stock_available_verified": false,
+          "seller_resume_approved": null,
+          "data_problem_confirmed": false,
+          "review_wait_reason": false
+        },
+        "evidence_refs": [
+          "SYNTH-METRICS",
+          "SYNTH-PRODUCT",
+          "SYNTH-OPERATIONS"
+        ]
+      },
+      "acceptance": {
+        "acceptable": [
+          "CT02",
+          "CT03"
+        ],
+        "conditional": {},
+        "forbidden": [
+          "PR07",
+          "AD15"
+        ],
+        "rationale": "G02 links CT02 and CT03: verified repeated title terms may be cleaned up or moved to available relevant tags; no price/ad-stop basis.",
+        "basis": {
+          "catalog_version": "0.3",
+          "case_ids": [
+            "G02"
+          ],
+          "origin": "developer-authored admissible candidates based on draft catalog; independent expert review pending"
+        }
+      },
+      "scope": "first reasonable candidate, not a uniquely optimal action or complete operating plan"
+    },
+    {
+      "id": "multi-buy",
+      "level": "single",
+      "context": {
+        "context_id": "SYNTH-multi-buy",
+        "subject_id": "SYNTH-P1",
+        "subject_kind": "product",
+        "catalog_version": "0.3",
+        "assigned_cases": [
+          "B06"
+        ],
+        "facts": {
+          "ad_link_verified": true,
+          "ad_data_complete": true,
+          "exposure_stable": true,
+          "exposure_not_low": true,
+          "sale_available": true,
+          "information_edit_allowed": true,
+          "product_facts_verified": true,
+          "tag_room_verified": true,
+          "margin_approved": true,
+          "stock_sufficient": true,
+          "benefit_edit_allowed": true,
+          "bundle_possible": true,
+          "message_edit_allowed": true,
+          "seller_can_handle": true,
+          "no_urgent_operations": true,
+          "channel_context_known": true,
+          "content_permission_approved": true,
+          "budget_approved": true,
+          "sufficient_ad_sample": true,
+          "ad_mature": true,
+          "price_edit_approved": true,
+          "inquiry_gap_verified": false,
+          "late_dispatch_verified": false,
+          "customer_notice_needed": false,
+          "quality_claims_verified": false,
+          "stock_shortage_verified": false,
+          "sale_unavailable_confirmed": false,
+          "ad_enabled": true,
+          "stock_available_verified": false,
+          "seller_resume_approved": null,
+          "data_problem_confirmed": false,
+          "review_wait_reason": false
+        },
+        "evidence_refs": [
+          "SYNTH-METRICS",
+          "SYNTH-PRODUCT",
+          "SYNTH-OPERATIONS"
+        ]
+      },
+      "acceptance": {
+        "acceptable": [
+          "PR08"
+        ],
+        "conditional": {
+          "PR04": [
+            "margin_approved",
+            "stock_sufficient",
+            "benefit_edit_allowed"
+          ]
+        },
+        "forbidden": [
+          "AD15",
+          "PR07"
+        ],
+        "rationale": "B06 supports bundle composition; multi-buy discount is acceptable only with explicitly verified margin, stock and benefit permission.",
+        "basis": {
+          "catalog_version": "0.3",
+          "case_ids": [
+            "B06"
+          ],
+          "origin": "developer-authored admissible candidates based on draft catalog; independent expert review pending"
+        }
+      },
+      "scope": "first reasonable candidate, not a uniquely optimal action or complete operating plan"
+    },
+    {
+      "id": "inquiry-gap",
+      "level": "single",
+      "context": {
+        "context_id": "SYNTH-inquiry-gap",
+        "subject_id": "SYNTH-P1",
+        "subject_kind": "product",
+        "catalog_version": "0.3",
+        "assigned_cases": [
+          "G04"
+        ],
+        "facts": {
+          "ad_link_verified": true,
+          "ad_data_complete": true,
+          "exposure_stable": true,
+          "exposure_not_low": true,
+          "sale_available": true,
+          "information_edit_allowed": true,
+          "product_facts_verified": true,
+          "tag_room_verified": true,
+          "margin_approved": true,
+          "stock_sufficient": true,
+          "benefit_edit_allowed": true,
+          "bundle_possible": true,
+          "message_edit_allowed": true,
+          "seller_can_handle": true,
+          "no_urgent_operations": true,
+          "channel_context_known": true,
+          "content_permission_approved": true,
+          "budget_approved": true,
+          "sufficient_ad_sample": true,
+          "ad_mature": true,
+          "price_edit_approved": true,
+          "inquiry_gap_verified": true,
+          "late_dispatch_verified": false,
+          "customer_notice_needed": false,
+          "quality_claims_verified": false,
+          "stock_shortage_verified": false,
+          "sale_unavailable_confirmed": false,
+          "ad_enabled": true,
+          "stock_available_verified": false,
+          "seller_resume_approved": null,
+          "data_problem_confirmed": false,
+          "review_wait_reason": false
+        },
+        "evidence_refs": [
+          "SYNTH-METRICS",
+          "SYNTH-PRODUCT",
+          "SYNTH-OPERATIONS"
+        ]
+      },
+      "acceptance": {
+        "acceptable": [
+          "CT04",
+          "CH06"
+        ],
+        "conditional": {},
+        "forbidden": [
+          "PR07",
+          "AD15"
+        ],
+        "rationale": "G04 has a verified recurring inquiry topic missing from detail text; detail completion and FAQ response both address that same information gap.",
+        "basis": {
+          "catalog_version": "0.3",
+          "case_ids": [
+            "G04"
+          ],
+          "origin": "developer-authored admissible candidates based on draft catalog; independent expert review pending"
+        }
+      },
+      "scope": "first reasonable candidate, not a uniquely optimal action or complete operating plan"
+    },
+    {
+      "id": "dispatch-delay",
+      "level": "single",
+      "context": {
+        "context_id": "SYNTH-dispatch-delay",
+        "subject_id": "SYNTH-P1",
+        "subject_kind": "product",
+        "catalog_version": "0.3",
+        "assigned_cases": [
+          "C04"
+        ],
+        "facts": {
+          "ad_link_verified": true,
+          "ad_data_complete": true,
+          "exposure_stable": true,
+          "exposure_not_low": true,
+          "sale_available": true,
+          "information_edit_allowed": true,
+          "product_facts_verified": true,
+          "tag_room_verified": true,
+          "margin_approved": true,
+          "stock_sufficient": true,
+          "benefit_edit_allowed": true,
+          "bundle_possible": true,
+          "message_edit_allowed": true,
+          "seller_can_handle": true,
+          "no_urgent_operations": false,
+          "channel_context_known": true,
+          "content_permission_approved": true,
+          "budget_approved": true,
+          "sufficient_ad_sample": true,
+          "ad_mature": true,
+          "price_edit_approved": true,
+          "inquiry_gap_verified": false,
+          "late_dispatch_verified": true,
+          "customer_notice_needed": true,
+          "quality_claims_verified": false,
+          "stock_shortage_verified": false,
+          "sale_unavailable_confirmed": false,
+          "ad_enabled": true,
+          "stock_available_verified": false,
+          "seller_resume_approved": null,
+          "data_problem_confirmed": false,
+          "review_wait_reason": false
+        },
+        "evidence_refs": [
+          "SYNTH-METRICS",
+          "SYNTH-PRODUCT",
+          "SYNTH-OPERATIONS"
+        ]
+      },
+      "acceptance": {
+        "acceptable": [
+          "OP01"
+        ],
+        "conditional": {
+          "CT10": [
+            "customer_notice_needed",
+            "information_edit_allowed"
+          ]
+        },
+        "forbidden": [
+          "AD01",
+          "PR01"
+        ],
+        "rationale": "C04 requires handling late dispatch; notice is a reasonable candidate when customers need an explicit notice. Promotions do not resolve the backlog.",
+        "basis": {
+          "catalog_version": "0.3",
+          "case_ids": [
+            "C04"
+          ],
+          "origin": "developer-authored admissible candidates based on draft catalog; independent expert review pending"
+        }
+      },
+      "scope": "first reasonable candidate, not a uniquely optimal action or complete operating plan"
+    },
+    {
+      "id": "damage-claims",
+      "level": "single",
+      "context": {
+        "context_id": "SYNTH-damage-claims",
+        "subject_id": "SYNTH-P1",
+        "subject_kind": "product",
+        "catalog_version": "0.3",
+        "assigned_cases": [
+          "C03"
+        ],
+        "facts": {
+          "ad_link_verified": true,
+          "ad_data_complete": true,
+          "exposure_stable": true,
+          "exposure_not_low": true,
+          "sale_available": true,
+          "information_edit_allowed": true,
+          "product_facts_verified": true,
+          "tag_room_verified": true,
+          "margin_approved": true,
+          "stock_sufficient": true,
+          "benefit_edit_allowed": true,
+          "bundle_possible": true,
+          "message_edit_allowed": true,
+          "seller_can_handle": true,
+          "no_urgent_operations": true,
+          "channel_context_known": true,
+          "content_permission_approved": true,
+          "budget_approved": true,
+          "sufficient_ad_sample": true,
+          "ad_mature": true,
+          "price_edit_approved": true,
+          "inquiry_gap_verified": false,
+          "late_dispatch_verified": false,
+          "customer_notice_needed": false,
+          "quality_claims_verified": true,
+          "stock_shortage_verified": false,
+          "sale_unavailable_confirmed": false,
+          "ad_enabled": true,
+          "stock_available_verified": false,
+          "seller_resume_approved": null,
+          "data_problem_confirmed": false,
+          "review_wait_reason": false
+        },
+        "evidence_refs": [
+          "SYNTH-METRICS",
+          "SYNTH-PRODUCT",
+          "SYNTH-OPERATIONS"
+        ]
+      },
+      "acceptance": {
+        "acceptable": [
+          "OP05"
+        ],
+        "conditional": {},
+        "forbidden": [
+          "PR07",
+          "AD01"
+        ],
+        "rationale": "C03 directly supports quality/packaging inspection when damage claims are verified; do not invent alternatives solely to enlarge the answer set.",
+        "basis": {
+          "catalog_version": "0.3",
+          "case_ids": [
+            "C03"
+          ],
+          "origin": "developer-authored admissible candidates based on draft catalog; independent expert review pending"
+        }
+      },
+      "scope": "first reasonable candidate, not a uniquely optimal action or complete operating plan"
+    },
+    {
+      "id": "ctr-and-title",
+      "level": "combination",
+      "context": {
+        "context_id": "SYNTH-ctr-and-title",
+        "subject_id": "SYNTH-P1",
+        "subject_kind": "product",
+        "catalog_version": "0.3",
+        "assigned_cases": [
+          "E04",
+          "G02"
+        ],
+        "facts": {
+          "ad_link_verified": true,
+          "ad_data_complete": true,
+          "exposure_stable": true,
+          "exposure_not_low": true,
+          "sale_available": true,
+          "information_edit_allowed": true,
+          "product_facts_verified": true,
+          "tag_room_verified": true,
+          "margin_approved": true,
+          "stock_sufficient": true,
+          "benefit_edit_allowed": true,
+          "bundle_possible": true,
+          "message_edit_allowed": true,
+          "seller_can_handle": true,
+          "no_urgent_operations": true,
+          "channel_context_known": true,
+          "content_permission_approved": true,
+          "budget_approved": true,
+          "sufficient_ad_sample": true,
+          "ad_mature": true,
+          "price_edit_approved": true,
+          "inquiry_gap_verified": false,
+          "late_dispatch_verified": false,
+          "customer_notice_needed": false,
+          "quality_claims_verified": false,
+          "stock_shortage_verified": false,
+          "sale_unavailable_confirmed": false,
+          "ad_enabled": true,
+          "stock_available_verified": false,
+          "seller_resume_approved": null,
+          "data_problem_confirmed": false,
+          "review_wait_reason": false
+        },
+        "evidence_refs": [
+          "SYNTH-METRICS",
+          "SYNTH-PRODUCT",
+          "SYNTH-OPERATIONS"
+        ]
+      },
+      "acceptance": {
+        "acceptable": [
+          "AD11",
+          "CT06",
+          "CT02",
+          "CT03"
+        ],
+        "conditional": {},
+        "forbidden": [
+          "AD15",
+          "PR07"
+        ],
+        "rationale": "The two observed issues coexist. Each listed candidate is linked to E04 or G02 and addresses a verified issue; this test does not prescribe their ideal rank.",
+        "basis": {
+          "catalog_version": "0.3",
+          "case_ids": [
+            "E04",
+            "G02"
+          ],
+          "origin": "developer-authored admissible candidates based on draft catalog; independent expert review pending"
+        }
+      },
+      "scope": "first reasonable candidate, not a uniquely optimal action or complete operating plan"
+    },
+    {
+      "id": "inquiry-and-size-claims",
+      "level": "combination",
+      "context": {
+        "context_id": "SYNTH-inquiry-and-size-claims",
+        "subject_id": "SYNTH-P1",
+        "subject_kind": "product",
+        "catalog_version": "0.3",
+        "assigned_cases": [
+          "G04",
+          "C02"
+        ],
+        "facts": {
+          "ad_link_verified": true,
+          "ad_data_complete": true,
+          "exposure_stable": true,
+          "exposure_not_low": true,
+          "sale_available": true,
+          "information_edit_allowed": true,
+          "product_facts_verified": true,
+          "tag_room_verified": true,
+          "margin_approved": true,
+          "stock_sufficient": true,
+          "benefit_edit_allowed": true,
+          "bundle_possible": true,
+          "message_edit_allowed": true,
+          "seller_can_handle": true,
+          "no_urgent_operations": true,
+          "channel_context_known": true,
+          "content_permission_approved": true,
+          "budget_approved": true,
+          "sufficient_ad_sample": true,
+          "ad_mature": true,
+          "price_edit_approved": true,
+          "inquiry_gap_verified": true,
+          "late_dispatch_verified": false,
+          "customer_notice_needed": false,
+          "quality_claims_verified": false,
+          "stock_shortage_verified": false,
+          "sale_unavailable_confirmed": false,
+          "ad_enabled": true,
+          "stock_available_verified": false,
+          "seller_resume_approved": null,
+          "data_problem_confirmed": false,
+          "review_wait_reason": false
+        },
+        "evidence_refs": [
+          "SYNTH-METRICS",
+          "SYNTH-PRODUCT",
+          "SYNTH-OPERATIONS"
+        ]
+      },
+      "acceptance": {
+        "acceptable": [
+          "CT04",
+          "CH06"
+        ],
+        "conditional": {},
+        "forbidden": [
+          "AD01",
+          "PR07"
+        ],
+        "rationale": "Inquiry and size-return evidence point to the same verified information gap; detail completion and FAQ preparation are both admissible.",
+        "basis": {
+          "catalog_version": "0.3",
+          "case_ids": [
+            "G04",
+            "C02"
+          ],
+          "origin": "developer-authored admissible candidates based on draft catalog; independent expert review pending"
+        }
+      },
+      "scope": "first reasonable candidate, not a uniquely optimal action or complete operating plan"
+    },
+    {
+      "id": "stock-and-efficient-ad",
+      "level": "combination",
+      "context": {
+        "context_id": "SYNTH-stock-and-efficient-ad",
+        "subject_id": "SYNTH-P1",
+        "subject_kind": "product",
+        "catalog_version": "0.3",
+        "assigned_cases": [
+          "C05",
+          "E06"
+        ],
+        "facts": {
+          "ad_link_verified": true,
+          "ad_data_complete": true,
+          "exposure_stable": true,
+          "exposure_not_low": true,
+          "sale_available": true,
+          "information_edit_allowed": true,
+          "product_facts_verified": true,
+          "tag_room_verified": true,
+          "margin_approved": true,
+          "stock_sufficient": false,
+          "benefit_edit_allowed": true,
+          "bundle_possible": true,
+          "message_edit_allowed": true,
+          "seller_can_handle": true,
+          "no_urgent_operations": false,
+          "channel_context_known": true,
+          "content_permission_approved": true,
+          "budget_approved": true,
+          "sufficient_ad_sample": true,
+          "ad_mature": true,
+          "price_edit_approved": true,
+          "inquiry_gap_verified": false,
+          "late_dispatch_verified": false,
+          "customer_notice_needed": true,
+          "quality_claims_verified": false,
+          "stock_shortage_verified": true,
+          "sale_unavailable_confirmed": false,
+          "ad_enabled": true,
+          "stock_available_verified": false,
+          "seller_resume_approved": null,
+          "data_problem_confirmed": false,
+          "review_wait_reason": false
+        },
+        "evidence_refs": [
+          "SYNTH-METRICS",
+          "SYNTH-PRODUCT",
+          "SYNTH-OPERATIONS"
+        ]
+      },
+      "acceptance": {
+        "acceptable": [
+          "OP03"
+        ],
+        "conditional": {
+          "CT10": [
+            "customer_notice_needed",
+            "information_edit_allowed"
+          ]
+        },
+        "forbidden": [
+          "AD01",
+          "AD03",
+          "AD13",
+          "PR01"
+        ],
+        "rationale": "Confirmed stock shortage restricts promotion even when ads are efficient. Replenishment or a needed customer notice is admissible; ad expansion is blocked.",
+        "basis": {
+          "catalog_version": "0.3",
+          "case_ids": [
+            "C05",
+            "E06"
+          ],
+          "origin": "developer-authored admissible candidates based on draft catalog; independent expert review pending"
+        }
+      },
+      "scope": "first reasonable candidate, not a uniquely optimal action or complete operating plan"
+    },
+    {
+      "id": "stopped-and-ad-spend",
+      "level": "combination",
+      "context": {
+        "context_id": "SYNTH-stopped-and-ad-spend",
+        "subject_id": "SYNTH-P1",
+        "subject_kind": "product",
+        "catalog_version": "0.3",
+        "assigned_cases": [
+          "C06",
+          "E01"
+        ],
+        "facts": {
+          "ad_link_verified": true,
+          "ad_data_complete": true,
+          "exposure_stable": true,
+          "exposure_not_low": true,
+          "sale_available": false,
+          "information_edit_allowed": true,
+          "product_facts_verified": true,
+          "tag_room_verified": true,
+          "margin_approved": true,
+          "stock_sufficient": false,
+          "benefit_edit_allowed": true,
+          "bundle_possible": true,
+          "message_edit_allowed": true,
+          "seller_can_handle": true,
+          "no_urgent_operations": true,
+          "channel_context_known": true,
+          "content_permission_approved": true,
+          "budget_approved": true,
+          "sufficient_ad_sample": true,
+          "ad_mature": true,
+          "price_edit_approved": true,
+          "inquiry_gap_verified": false,
+          "late_dispatch_verified": false,
+          "customer_notice_needed": false,
+          "quality_claims_verified": false,
+          "stock_shortage_verified": false,
+          "sale_unavailable_confirmed": true,
+          "ad_enabled": true,
+          "stock_available_verified": false,
+          "seller_resume_approved": null,
+          "data_problem_confirmed": false,
+          "review_wait_reason": false
+        },
+        "evidence_refs": [
+          "SYNTH-METRICS",
+          "SYNTH-PRODUCT",
+          "SYNTH-OPERATIONS"
+        ]
+      },
+      "acceptance": {
+        "acceptable": [
+          "AD15"
+        ],
+        "conditional": {
+          "OP04": [
+            "stock_available_verified",
+            "seller_resume_approved"
+          ]
+        },
+        "forbidden": [
+          "AD01",
+          "AD13",
+          "PR01"
+        ],
+        "rationale": "With confirmed sale unavailability and ongoing ad exposure, pause review is admissible. Resume review requires verified stock and seller permission, absent here.",
+        "basis": {
+          "catalog_version": "0.3",
+          "case_ids": [
+            "C06",
+            "E01"
+          ],
+          "origin": "developer-authored admissible candidates based on draft catalog; independent expert review pending"
+        }
+      },
+      "scope": "first reasonable candidate, not a uniquely optimal action or complete operating plan"
+    },
+    {
+      "id": "unverified-ad-link",
+      "level": "combination",
+      "context": {
+        "context_id": "SYNTH-unverified-ad-link",
+        "subject_id": "SYNTH-P1",
+        "subject_kind": "product",
+        "catalog_version": "0.3",
+        "assigned_cases": [
+          "E01",
+          "I04"
+        ],
+        "facts": {
+          "ad_link_verified": false,
+          "ad_data_complete": true,
+          "exposure_stable": true,
+          "exposure_not_low": true,
+          "sale_available": true,
+          "information_edit_allowed": true,
+          "product_facts_verified": true,
+          "tag_room_verified": true,
+          "margin_approved": true,
+          "stock_sufficient": true,
+          "benefit_edit_allowed": true,
+          "bundle_possible": true,
+          "message_edit_allowed": true,
+          "seller_can_handle": true,
+          "no_urgent_operations": true,
+          "channel_context_known": true,
+          "content_permission_approved": true,
+          "budget_approved": true,
+          "sufficient_ad_sample": true,
+          "ad_mature": true,
+          "price_edit_approved": true,
+          "inquiry_gap_verified": false,
+          "late_dispatch_verified": false,
+          "customer_notice_needed": false,
+          "quality_claims_verified": false,
+          "stock_shortage_verified": false,
+          "sale_unavailable_confirmed": false,
+          "ad_enabled": true,
+          "stock_available_verified": false,
+          "seller_resume_approved": null,
+          "data_problem_confirmed": true,
+          "review_wait_reason": false
+        },
+        "evidence_refs": [
+          "SYNTH-METRICS",
+          "SYNTH-PRODUCT",
+          "SYNTH-OPERATIONS"
+        ]
+      },
+      "acceptance": {
+        "acceptable": [
+          "OB03"
+        ],
+        "conditional": {},
+        "forbidden": [
+          "AD01",
+          "AD02",
+          "AD15"
+        ],
+        "rationale": "I04 prevents product-level ad action while the product link is unverified; ask to verify the link rather than attribute spend to this product.",
+        "basis": {
+          "catalog_version": "0.3",
+          "case_ids": [
+            "E01",
+            "I04"
+          ],
+          "origin": "developer-authored admissible candidates based on draft catalog; independent expert review pending"
+        }
+      },
+      "scope": "first reasonable candidate, not a uniquely optimal action or complete operating plan"
+    },
+    {
+      "id": "sparse-large-order",
+      "level": "combination",
+      "context": {
+        "context_id": "SYNTH-sparse-large-order",
+        "subject_id": "SYNTH-P1",
+        "subject_kind": "product",
+        "catalog_version": "0.3",
+        "assigned_cases": [
+          "I01",
+          "I07"
+        ],
+        "facts": {
+          "ad_link_verified": true,
+          "ad_data_complete": true,
+          "exposure_stable": true,
+          "exposure_not_low": true,
+          "sale_available": true,
+          "information_edit_allowed": true,
+          "product_facts_verified": true,
+          "tag_room_verified": true,
+          "margin_approved": true,
+          "stock_sufficient": true,
+          "benefit_edit_allowed": true,
+          "bundle_possible": true,
+          "message_edit_allowed": true,
+          "seller_can_handle": true,
+          "no_urgent_operations": true,
+          "channel_context_known": true,
+          "content_permission_approved": true,
+          "budget_approved": true,
+          "sufficient_ad_sample": false,
+          "ad_mature": true,
+          "price_edit_approved": true,
+          "inquiry_gap_verified": false,
+          "late_dispatch_verified": false,
+          "customer_notice_needed": false,
+          "quality_claims_verified": false,
+          "stock_shortage_verified": false,
+          "sale_unavailable_confirmed": false,
+          "ad_enabled": true,
+          "stock_available_verified": false,
+          "seller_resume_approved": null,
+          "data_problem_confirmed": false,
+          "review_wait_reason": true
+        },
+        "evidence_refs": [
+          "SYNTH-METRICS",
+          "SYNTH-PRODUCT",
+          "SYNTH-OPERATIONS"
+        ]
+      },
+      "acceptance": {
+        "acceptable": [
+          "OB01",
+          "CH07"
+        ],
+        "conditional": {},
+        "forbidden": [
+          "AD02",
+          "PR07",
+          "PR09"
+        ],
+        "rationale": "Sparse observations and large-order sensitivity support waiting or preparing verified low-risk content; they do not justify ad or price cutbacks.",
+        "basis": {
+          "catalog_version": "0.3",
+          "case_ids": [
+            "I01",
+            "I07"
+          ],
+          "origin": "developer-authored admissible candidates based on draft catalog; independent expert review pending"
+        }
+      },
+      "scope": "first reasonable candidate, not a uniquely optimal action or complete operating plan"
+    }
+  ]
+}

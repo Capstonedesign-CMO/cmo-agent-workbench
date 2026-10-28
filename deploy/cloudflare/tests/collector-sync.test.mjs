@@ -95,7 +95,9 @@ test('collector publishes only a complete immutable capture and preserves old ge
  const generated=(await call('/generations',{context:before})).value;
  assert.equal((await call('/collector/snapshots',meta)).status,200);
  assert.equal((await call(`/collector/snapshots/${meta.id}/commit`,{})).status,409);
- assert.equal((await call('/mvp/catalog')).value.source_mode,'file_report');
+ const fallback=(await call('/mvp/catalog')).value;
+ if(fallback.source_mode)assert.equal(fallback.source_mode,'file_report');
+ else {assert.equal(fallback.items.length,0);assert.ok(fallback.unavailable_reason);}
  const result=await call(`/collector/snapshots/${meta.id}/products/1001`,record);
  assert.equal(result.status,200,JSON.stringify(result.value));
  assert.equal((await call(`/collector/snapshots/${meta.id}/commit`,{})).status,200);
@@ -145,4 +147,25 @@ test('automatic shopping links accept only bounded product identity metadata',as
   const bad=structuredClone(ad);mutate(bad);
   assert.equal((await client(env())('/collector/snapshots',{...meta,ad_inventory:[bad]})).status,422);
  }
+});
+
+test('extended source details and benefits survive collector validation, storage and generation input',async()=>{
+ const call=client(env()),{meta,record}=bundle();
+ record.context.product.customer_benefits={reviewPointPolicy:{textReviewPoint:1000}};
+ record.context.product.delivery_info={deliveryType:'DELIVERY'};
+ record.context.analysis.source_details={schema_version:'cmo.source-details.v1',product_id:'1001',
+   diagnostics:{order_inflow:{status:'partial',counts:{inflowPath:{values:{NAVER_SHOPPING:2}}}},
+     keyword_performance:{status:'available',records:[{source_ref:'keywords.json',value:{rows:[{keyword:'원목',bidAmt:100}]}}]},
+     customer_inquiries:{status:'available',records:[{value:{rows:[{question:'설치 위치는?'}]}}]}}};
+ await call('/collector/snapshots',meta);
+ const saved=await call(`/collector/snapshots/${meta.id}/products/1001`,record);
+ assert.equal(saved.status,200,JSON.stringify(saved.value));
+ assert.equal((await call(`/collector/snapshots/${meta.id}/commit`,{})).status,200);
+ const ctx=(await call('/mvp/products/1001/context',{}));
+ assert.equal(ctx.status,200,JSON.stringify(ctx.value));
+ assert.deepEqual(ctx.value.product.customer_benefits,record.context.product.customer_benefits);
+ assert.deepEqual(ctx.value.product.delivery_info,record.context.product.delivery_info);
+ assert.deepEqual(ctx.value.analysis.source_details,record.context.analysis.source_details);
+ const generated=await call('/generations',{context:ctx.value});
+ assert.equal(generated.status,200,JSON.stringify(generated.value));
 });

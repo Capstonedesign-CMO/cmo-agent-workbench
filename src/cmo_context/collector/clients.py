@@ -96,7 +96,9 @@ class NaverClients:
 
     def commerce(self, method, path, **kwargs):
         allowed = (method == 'POST' and path == '/v1/products/search') or (method == 'GET' and (
-            path == '/v1/pay-order/seller/product-orders' or re.fullmatch(r'/v2/products/origin-products/[0-9]+', path)))
+            path in {'/v1/pay-order/seller/product-orders', '/v1/contents/qnas', '/v1/pay-user/inquiries',
+                     '/v2/tags/recommend-tags', '/v2/tags/restricted-tags', '/v1/pay-settle/settle/case'}
+            or re.fullmatch(r'/v2/products/origin-products/[0-9]+', path)))
         if not allowed:
             raise CollectorError('READ_ONLY_ENDPOINT_REQUIRED', 'commerce.request')
         for attempt in range(2):
@@ -109,19 +111,57 @@ class NaverClients:
                     raise
 
     def searchad(self, path, params=None):
-        if path not in {'/ncc/campaigns', '/ncc/adgroups', '/ncc/ads', '/stats'}:
+        return self.searchad_request('GET', path, params=params)
+
+    def searchad_request(self, method, path, **kwargs):
+        allowed_get = path in {'/ncc/campaigns', '/ncc/adgroups', '/ncc/ads', '/stats',
+                              '/ncc/keywords', '/ncc/targets', '/keywordstool', '/stat-reports'} or bool(
+            re.fullmatch(r'/stat-reports/[0-9]+', path) or
+            re.fullmatch(r'/ncc/adgroups/[A-Za-z0-9_-]+/restricted-keywords', path))
+        allowed_post = path == '/stat-reports' or bool(re.fullmatch(
+            r'/(?:estimate/(?:average-position-bid|median-bid|exposure-minimum-bid|performance)/(?:id|keyword)|npla-estimate/average-position-bid/id)', path))
+        if not ((method == 'GET' and allowed_get) or (method == 'POST' and allowed_post)):
             raise CollectorError('READ_ONLY_ENDPOINT_REQUIRED', 'searchad.request')
         if self.settings.missing('searchad'):
             raise CollectorError('CREDENTIALS_MISSING', 'searchad.auth')
         def headers():
             timestamp = str(int(self.clock() * 1000))
             signature = base64.b64encode(hmac.new(self.settings.searchad_secret.get_secret_value().encode(),
-                f'{timestamp}.GET.{path}'.encode(), hashlib.sha256).digest()).decode()
+                f'{timestamp}.{method}.{path}'.encode(), hashlib.sha256).digest()).decode()
             return {'X-Timestamp': timestamp, 'X-API-KEY': self.settings.searchad_license.get_secret_value(),
                     'X-Customer': self.settings.searchad_customer_id, 'X-Signature': signature,
                     'Content-Type': 'application/json'}
-        return self._request('GET', 'https://api.searchad.naver.com' + path,
-                             'searchad' + path, headers=headers, params=params)
+        return self._request(method, 'https://api.searchad.naver.com' + path,
+                             'searchad' + path, headers=headers, **kwargs)
+
+    def download_report(self, url):
+        from urllib.parse import urlsplit
+        target = urlsplit(url)
+        host = target.hostname or ''
+        if (target.scheme != 'https' or not (host == 'naver.com' or host.endswith('.naver.com'))
+                or target.port not in (None, 443) or target.username or target.password):
+            raise CollectorError('UNTRUSTED_REPORT_DOWNLOAD_HOST', 'searchad.report')
+        # Signed download URLs receive no credential headers and no redirects.
+        self.sleep(max(0, self.next_request - self.monotonic()))
+        self.next_request = self.monotonic() + self.settings.request_interval
+        with self.client.stream('GET', url, follow_redirects=False) as response:
+            if response.status_code != 200:
+                raise CollectorError('REPORT_DOWNLOAD_FAILED', 'searchad.report', response.status_code)
+            chunks, size = [], 0
+            for chunk in response.iter_bytes():
+                size += len(chunk)
+                if size > self.settings.max_report_bytes:
+                    raise CollectorError('REPORT_TOO_LARGE', 'searchad.report')
+                chunks.append(chunk)
+        body = b''.join(chunks)
+        if body.startswith(b'\x1f\x8b'):
+            import gzip
+            from io import BytesIO
+            with gzip.GzipFile(fileobj=BytesIO(body)) as stream:
+                body = stream.read(self.settings.max_report_bytes + 1)
+            if len(body) > self.settings.max_report_bytes:
+                raise CollectorError('REPORT_TOO_LARGE', 'searchad.report')
+        return body.decode('utf-8-sig')
 
     def outbound_ipv4(self):
         # This transport is also used for NAVER requests; environment proxy variables are ignored.

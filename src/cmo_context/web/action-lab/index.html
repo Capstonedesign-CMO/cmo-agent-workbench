@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>크모 · 작업 조립 실험</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23347dff%27/%3E%3Ctext x=%276%27 y=%2724%27 fill=%27white%27 font-size=%2724%27%3EC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/action-lab/style.css">
+  <link rel="stylesheet" href="/action-lab/seo.css">
+  <script type="module" src="/action-lab/app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">본문으로 이동</a>
+  <header><div class="header-inner"><a class="logo" href="/action-lab">CMO</a><span class="header-label">작업 조립 실험</span><span class="local-tag">로컬 실험</span></div></header>
+  <main class="shell">
+    <div class="page-heading"><div><p class="eyebrow">PRODUCT DECISIONS</p><h1>상품별 작업 조립</h1><p class="subtitle">상품 원문에서 변경안까지, 판단 과정을 단계별로 확인하세요.</p></div><button class="button primary" id="save" disabled>실험 기록 저장</button></div>
+    <div id="status" role="status" aria-live="polite">저장된 상품 자료를 불러오고 있어요.</div>
+    <div class="workspace" id="workspace"><aside id="product"></aside><div class="main-column">
+      <nav class="views" aria-label="실험 보기"><button data-view="seo" class="active" aria-current="page">검색 적합도 점검</button><button data-view="flow">작업 조립</button><button data-view="compare">기존 응답 비교</button><button data-view="history">실험 기록 <span id="history-count">0</span></button></nav>
+      <section id="panel" aria-label="실험 내용"></section>
+    </div></div>
+    <footer><span>규칙 기반 조립 시제품 · GPT / Jev 호출 없음</span><span>자료: 2026.10.26 수집본 · 원문 이미지·첫 화면 배치 미확인</span></footer>
+  </main>
+  <dialog id="source-dialog" aria-labelledby="source-title"><div class="dialog-heading"><h2 id="source-title">근거 원문</h2><button id="close-dialog" class="button secondary">닫기</button></div><div id="source-body"></div></dialog>
+</body>
+</html>

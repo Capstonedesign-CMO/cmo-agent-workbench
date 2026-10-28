@@ -1,0 +1,24 @@
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const labels={pass:'확인 범위 충족',improve:'보완 검토',unknown:'미확인',na:'해당 없음'};
+const color=s=>s==='pass'?'green':s==='improve'?'amber':'';
+const metric=x=>x===null?'—':x+'%';
+const fmt=v=>typeof v==='string'?v:JSON.stringify(v,null,2);
+const sourceLink=(source,pages=[])=>source.url+(pages.length&&source.id==='naver-guide'?'#page='+pages[0]:'');
+export function renderSeo(state) {
+ const report=state.plan.seo.before,after=state.plan.seo.after,s=report.summary,inventory=report.field_inventory;
+ return `<div class="compare-intro"><p class="eyebrow">NAVER OFFICIAL GUIDANCE</p><h2>검색 적합도 점검</h2><p>네이버 공식 가이드에서 확인한 항목과, 크모가 실제로 확인할 수 있는 범위를 함께 보여줘요.</p></div>
+ <form id="seo-query-form" class="query-form"><label for="seo-query">검토할 검색어</label><div class="query-input"><input id="seo-query" name="query" maxlength="80" value="${esc(report.query)}" required autocomplete="off"><button class="button primary" type="submit"${state.pending?' disabled':''}>점검하기</button></div></form>
+ <div class="query-presets">${['룸미러 차걸이 십자가','월넛 차걸이 십자가','목재 십자가','십자가'].map(q=>`<button data-seo-query="${esc(q)}" class="${q===report.query?'selected':''}">${esc(q)}</button>`).join('')}</div>
+ <p class="note">실측 검색량·순위가 없는 검토용 검색어예요. 문자 단서를 대조하며, 검색 의도·네이버의 동의어 처리는 판단하지 않아요.</p>
+ <div class="seo-metrics"><article><span>확인한 항목의 충족도</span><strong>${metric(s.fulfillment)}</strong><p>충족 ${s.pass} / 확인 ${s.assessed}개</p></article><article><span>자료 확인 범위</span><strong>${metric(s.coverage)}</strong><p>확인 ${s.assessed} / 적용 ${s.applicable}개</p></article><article><span>남은 점검</span><strong>${s.unknown}<small>개 미확인</small></strong><p>보완 검토 ${s.improve}개 · 해당 없음 ${s.na}개</p></article></div>
+ <div class="scope-note"><strong>크모 자체 점검표 집계 · 네이버 점수 아님</strong><br>동일 비중의 항목 수로 계산했어요. 점수가 높아도 확인 범위 밖의 문제, 실제 검색 매칭·순위는 알 수 없어요. 이 수치로 검색어 간 우열이나 매출 증가를 판단하지 않아요.</div>
+ <details class="raw"><summary>산식·판정 범위 확인</summary><div class="raw-body"><p>${esc(s.formula)}</p><p class="note">미확인은 감점·통과 어느 쪽으로도 처리하지 않아요. 기준을 바꾸거나 항목을 제외해서 점수를 높이지 않도록 점검표 버전과 모든 판정을 저장해요.</p><code>${esc(report.version)} · 공식 자료 확인 ${esc(report.checked_at)}</code></div></details>
+ <section class="seo-next"><h3>${s.improve?'지금 검토할 보완 후보':'현재 자동 점검의 보완 후보는 없어요.'}</h3>${report.recommended.length?report.recommended.map(r=>`<article><strong>${esc(r.label)}</strong><p>${esc(r.reason)}</p><p class="note">${esc(r.instruction)}</p>${r.action_id?`<button class="link" data-seo-action="${esc(r.action_id)}">연결된 작업 조각 보기 →</button>`:''}</article>`).join(''):'<p>이미 확인된 부분을 억지로 바꾸기보다, 아래 미확인 항목을 먼저 살펴보세요. 점검 통과는 순위가 좋다는 의미가 아니에요.</p>'}</section>
+ <div class="seo-checks">${report.checks.map(c=>{
+ const src=state.seo_sources.find(x=>x.id===c.source);
+ return `<article class="seo-check" data-check="${c.id}"><div class="seo-check-heading"><h3>${esc(c.label)}</h3><span class="pill ${color(c.status)}">${labels[c.status]}</span></div><p>${esc(c.reason)}</p><details><summary>공식 기준 · 검사 방법 · 근거</summary><div class="seo-evidence"><p class="mini-label">공식 안내 요지</p><p>${esc(c.guidance)}</p><a href="${esc(sourceLink(src,c.pages))}" target="_blank" rel="noopener noreferrer">${esc(src.title)}${c.pages?.length?' · PDF '+c.pages.join(', ')+'쪽':''} ↗</a><p class="mini-label">크모의 제한된 검사 방법</p><p>${esc(c.method)}</p>${c.evidence?.length?'<pre>'+esc(JSON.stringify(c.evidence,null,2))+'</pre>':''}${c.patterns?'<p class="note">탐지 목록: '+esc(c.patterns.join(', '))+' · 숫자%할인</p>':''}</div></details></article>`;
+ }).join('')}</div>
+ <section class="followup seo-preview"><h3>선택한 작업 조립안과 비교</h3><p class="note">${esc(state.plan.seo.reason)}</p>${after?`<div class="seo-before-after"><div><span>현재 등록 정보</span><strong>${metric(s.fulfillment)}</strong><small>확인 범위 ${metric(s.coverage)}</small></div><span class="arrow">→</span><div><span>현재 조립된 변경안</span><strong>${metric(after.summary.fulfillment)}</strong><small>확인 범위 ${metric(after.summary.coverage)}</small></div></div><p class="note">${after.summary.fulfillment===s.fulfillment?'현재 문구 정리만으로는 이 점검 결과가 달라지지 않아요.':'달라진 것은 점검표의 항목 판정이에요. 실제 노출 효과는 별도 확인해야 해요.'}</p>`:''}<button class="button secondary small" data-seo-flow>작업 조립안 확인</button></section>
+ <details class="raw"><summary>API 원형에서 추가로 가져온 검색 관련 필드</summary><div class="raw-body"><pre>${esc(JSON.stringify(inventory,null,2))}</pre><p class="note">같은 수집 시점의 상품 상세 API에서 카테고리 ID·브랜드·제조사·모델명·태그를 선택해 추가했어요. API에 속성 필드가 없다는 이유로 실제 속성 미등록을 확정하지 않아요.</p></div></details>
+ <details class="raw"><summary>점검에 사용한 공식 출처 전체</summary><div class="raw-body">${state.seo_sources.map(x=>`<p><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)} ↗</a></p><p class="note">${esc(x.summary)} · 확인 ${esc(x.checked_at)}</p>`).join('')}<p class="note">미사용: 블로그의 임의 가중치, 고정 상품명 공식, 체류시간·리뷰 질을 통한 순위 추정. 인기도·판매자 신뢰도·개인화는 점수화하지 않았어요.</p></div></details>`;
+}

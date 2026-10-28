@@ -1,0 +1,361 @@
+{
+  "$defs": {
+    "Condition": {
+      "additionalProperties": false,
+      "properties": {
+        "condition_id": {
+          "minLength": 1,
+          "title": "Condition Id",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "satisfied",
+            "unsatisfied",
+            "unknown"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "evaluated_by": {
+          "enum": [
+            "code",
+            "model",
+            "seller",
+            "not_evaluated"
+          ],
+          "title": "Evaluated By",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "condition_id",
+        "description",
+        "status",
+        "evaluated_by",
+        "evidence_refs"
+      ],
+      "title": "Condition",
+      "type": "object"
+    },
+    "EvidenceRef": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_id": {
+          "minLength": 1,
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "product_id": {
+          "minLength": 1,
+          "title": "Product Id",
+          "type": "string"
+        },
+        "snapshot_id": {
+          "minLength": 1,
+          "title": "Snapshot Id",
+          "type": "string"
+        },
+        "context_ref": {
+          "pattern": "^/(product|analysis|seller_conditions|operation_events)(/.*)?$",
+          "title": "Context Ref",
+          "type": "string"
+        },
+        "purpose": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Purpose",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "product_id",
+        "snapshot_id",
+        "context_ref",
+        "purpose"
+      ],
+      "title": "EvidenceRef",
+      "type": "object"
+    },
+    "Followup": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "completion",
+            "business_metric"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "availability": {
+          "enum": [
+            "available",
+            "unavailable"
+          ],
+          "title": "Availability",
+          "type": "string"
+        },
+        "context_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Context Ref"
+        },
+        "check": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Check",
+          "type": "string"
+        },
+        "days_after_recorded_execution": {
+          "anyOf": [
+            {
+              "maximum": 180,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Days After Recorded Execution"
+        }
+      },
+      "required": [
+        "kind",
+        "availability",
+        "check"
+      ],
+      "title": "Followup",
+      "type": "object"
+    },
+    "Operation": {
+      "additionalProperties": false,
+      "properties": {
+        "step_id": {
+          "minLength": 1,
+          "title": "Step Id",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "INSPECT_SOURCE",
+            "REMOVE_REDUNDANT_TEXT",
+            "INSERT_VERIFIED_FACT",
+            "MOVE_VERIFIED_BLOCK",
+            "FORMAT_VERIFIED_SPECS",
+            "OBSERVE_METRIC"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "target_ref": {
+          "pattern": "^/(product|analysis)(/.*)?$",
+          "title": "Target Ref",
+          "type": "string"
+        },
+        "evidence_bindings": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "maxProperties": 8,
+          "minProperties": 1,
+          "title": "Evidence Bindings",
+          "type": "object"
+        },
+        "required_condition_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Required Condition Ids",
+          "type": "array"
+        },
+        "placement": {
+          "enum": [
+            "not_applicable",
+            "same_position",
+            "before_verified_anchor",
+            "after_verified_anchor"
+          ],
+          "title": "Placement",
+          "type": "string"
+        },
+        "depends_on": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Depends On",
+          "type": "array"
+        },
+        "completion_check": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Completion Check",
+          "type": "string"
+        }
+      },
+      "required": [
+        "step_id",
+        "operation",
+        "target_ref",
+        "evidence_bindings",
+        "required_condition_ids",
+        "placement",
+        "depends_on",
+        "completion_check"
+      ],
+      "title": "Operation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "action-intent.draft.0.1",
+      "default": "action-intent.draft.0.1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "store_id": {
+      "minLength": 1,
+      "title": "Store Id",
+      "type": "string"
+    },
+    "product_id": {
+      "minLength": 1,
+      "title": "Product Id",
+      "type": "string"
+    },
+    "snapshot_id": {
+      "minLength": 1,
+      "title": "Snapshot Id",
+      "type": "string"
+    },
+    "decision": {
+      "enum": [
+        "keep",
+        "check",
+        "propose_change",
+        "defer"
+      ],
+      "title": "Decision",
+      "type": "string"
+    },
+    "observed_states": {
+      "items": {
+        "enum": [
+          "ORDER_CHANGE_OBSERVED",
+          "FORECAST_GAP_CANDIDATE",
+          "PRODUCT_INFORMATION_REVIEW",
+          "SOURCE_INCOMPLETE",
+          "SELLER_CONSTRAINT"
+        ],
+        "type": "string"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Observed States",
+      "type": "array"
+    },
+    "reason": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/EvidenceRef"
+      },
+      "maxItems": 12,
+      "minItems": 1,
+      "title": "Evidence",
+      "type": "array"
+    },
+    "conditions": {
+      "items": {
+        "$ref": "#/$defs/Condition"
+      },
+      "maxItems": 12,
+      "title": "Conditions",
+      "type": "array"
+    },
+    "operations": {
+      "items": {
+        "$ref": "#/$defs/Operation"
+      },
+      "maxItems": 8,
+      "title": "Operations",
+      "type": "array"
+    },
+    "intended_outcome": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Intended Outcome",
+      "type": "string"
+    },
+    "knowledge_refs": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 8,
+      "title": "Knowledge Refs",
+      "type": "array"
+    },
+    "follow_up": {
+      "items": {
+        "$ref": "#/$defs/Followup"
+      },
+      "maxItems": 4,
+      "title": "Follow Up",
+      "type": "array"
+    },
+    "delivery_mode": {
+      "const": "preview_only",
+      "default": "preview_only",
+      "title": "Delivery Mode",
+      "type": "string"
+    }
+  },
+  "required": [
+    "store_id",
+    "product_id",
+    "snapshot_id",
+    "decision",
+    "observed_states",
+    "reason",
+    "evidence",
+    "conditions",
+    "operations",
+    "intended_outcome",
+    "knowledge_refs",
+    "follow_up"
+  ],
+  "title": "ActionIntent",
+  "type": "object"
+}
