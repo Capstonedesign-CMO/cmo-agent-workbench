@@ -9,6 +9,51 @@
 - 대화형 모델: OpenAI `gpt-5-mini`. 의사결정·콘텐츠 생성은 내부 API Worker에서 호출합니다. 독립 검토는 Gemini 3.1 Flash-Lite를 유지하고, 기존 출력 검증 후 D1에 저장합니다. 자동 상품 패턴·이미지 분석은 명시적으로 지정한 Gemini 모델을 유지합니다.
 - OCR: Tesseract.js 한국어·영어. 접속한 브라우저에서 처리하고 D1에 결과 저장.
 
+`/workbench`에서 최신 수집본의 Top3·Case·Action 후보와 Jev·GPT 비교 결과를 조회합니다. `/content/lab`은 A·B·C·C+·D 지침 편집·문안 생성·페르소나 평가·실행 이력을 제공합니다. `/workbench/content-experiments`의 이전 실험 보고서는 로컬 자료가 있는 빌드에서 포함됩니다. 게이트웨이의 접속 코드가 화면과 API에 적용됩니다.
+
+## 팀 개발 환경
+
+로컬 화면은 [루트 README](../../README.md#팀-개발-시작)의 합성 데이터 준비 절차로 실행합니다. 각 Worker의 설정은 예시 파일을 복사해 만듭니다.
+
+```sh
+cp wrangler.example.jsonc wrangler.jsonc
+cp wrangler.gateway.example.jsonc wrangler.gateway.jsonc
+cp wrangler.mvp-v2.example.jsonc wrangler.mvp-v2.jsonc
+cp wrangler.kakao-pilot.example.jsonc wrangler.kakao-pilot.jsonc
+cp wrangler.collector-archive.example.jsonc wrangler.collector-archive.jsonc
+```
+
+| 서비스 | 사용하는 저장소 | 자격 증명·연결 |
+|---|---|---|
+| gateway | 정적 자산 | WORKBENCH_PASSWORD, MVP_V2_SERVICE_KEY, API·MVP_V2_API 서비스 |
+| 내부 API | DB, COLLECTOR_ARCHIVE | OPENAI_API_KEY, CMO_TRACKING_SECRET, COLLECTOR_SYNC_TOKEN. 패턴·이미지 분석 사용 시 GEMINI_API_KEY |
+| MVP ver2 API | 수집 DB, WORKBENCH_RUNS | MVP_V2_SERVICE_KEY, OPENAI_API_KEY, OPENCODE_API_KEY |
+| 카카오 Skill | 수집 DB, 별도 PILOT_DB, 콘텐츠 큐 | KAKAO_SKILL_TOKEN, KAKAO_BOT_ID, KAKAO_PILOT_USER_HASH, 선택적 KAKAO_PILOT_TEST_USER_HASH, CONTENT_API 서비스 |
+
+DB 이름·ID와 서비스 바인딩은 환경별 설정 파일에, 키와 토큰은 Worker Secret에 넣습니다. gateway와 MVP ver2 API의 MVP_V2_SERVICE_KEY는 같아야 합니다. 카카오 작성·검토는 CONTENT_API의 OpenAI 키와 추적 링크 설정을 사용합니다.
+
+### 빈 DB 초기화
+
+먼저 설정 파일의 각 바인딩이 개발용 DB를 가리키는지 확인합니다. 아래 명령은 로컬 D1을 준비합니다.
+
+```sh
+node node_modules/wrangler/bin/wrangler.js d1 migrations apply DB --local --config wrangler.jsonc
+node node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config wrangler.mvp-v2.jsonc --file mvp-v2-forecast.sql
+node node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config wrangler.mvp-v2.jsonc --file chat-pilot.sql
+node node_modules/wrangler/bin/wrangler.js d1 execute WORKBENCH_RUNS --local --config wrangler.mvp-v2.jsonc --file content-lab.sql
+node node_modules/wrangler/bin/wrangler.js d1 execute WORKBENCH_RUNS --local --config wrangler.mvp-v2.jsonc --file content-lab-persona.sql
+node node_modules/wrangler/bin/wrangler.js d1 execute WORKBENCH_RUNS --local --config wrangler.mvp-v2.jsonc --file mvp-v2-compare.sql
+node node_modules/wrangler/bin/wrangler.js d1 execute PILOT_DB --local --config wrangler.kakao-pilot.jsonc --file chat-pilot.sql
+node node_modules/wrangler/bin/wrangler.js d1 execute PILOT_DB --local --config wrangler.kakao-pilot.jsonc --file kakao-pilot.sql
+node node_modules/wrangler/bin/wrangler.js d1 execute COLLECTOR_ARCHIVE --local --config wrangler.jsonc --file collector-archive.sql
+```
+
+원격 환경에 적용할 때는 대상 DB를 확인하고 `--local`을 `--remote`로 바꿉니다.
+
+수집 DB에는 collector가 게시한 스냅샷이 있어야 합니다. 새 DB는 스키마만 생성되므로 먼저 합성 로컬 화면에서 기능을 개발하고, 실데이터 연결은 [수집 서버 문서](../collector/README.md)를 따릅니다. 공개 자산 → 검증기 생성 → DB 초기화 → 내부 API·MVP ver2 API → gateway → 카카오 Skill 순서로 배포합니다. 카카오 관리자센터의 Callback 설정은 [별도 안내](../../docs/kakao-pilot.md#초안-자동-전달)를 따릅니다.
+
+내부 `cmo-mvp-v2-api`의 `DB`는 상품 수집본과 기존 비교 결과를 읽고, `WORKBENCH_RUNS`에 새 콘텐츠 실행·페르소나 평가·모델 비교 결과를 저장합니다. 워크벤치 자산만 갱신할 때는 프로젝트 루트에서 `.venv/bin/python scripts/build_workbench_assets.py`를 실행합니다. 이전 실험 보고서까지 포함할 때는 `--require-report`로 원본 파일이 있는지 확인합니다.
+
 기존 Python API의 계산 코드는 유지합니다. 배포할 때 Python으로 지표·기간별 집계를 생성하고, 클라우드 API는 고정된 분석 자료에 판매자 조건을 반영해 입력을 구성합니다. Cloudflare 무료 CPU 한도에 맞추기 위한 구성입니다. `as_of`는 배포 자료의 날짜만 허용합니다. 입력 자료·정책을 변경하면 다시 빌드·배포해야 합니다.
 
 OCR 처리 중에는 브라우저 탭이 열려 있어야 합니다. 중단한 작업은 저장된 이미지 이후부터 이어서 실행할 수 있습니다. OCR 문구는 추출 후보로 두고, 수동 확인한 항목만 상품 사실 자료에 추가합니다. 기존 로컬 Apple Vision OCR과 엔진이 달라 인식 결과가 동일하지 않을 수 있습니다.
@@ -55,7 +100,7 @@ CMO_DEPLOY_URL=https://cmo-agent-workbench.jip-search.workers.dev .venv/bin/pyth
 
 D1에는 입력 Context, 생성 결과, 호출 시도, 상품 전처리 작업, 검토한 상품 정보 버전을 저장합니다. 재배포해도 기존 기록을 지우지 않습니다. 기존 Mac의 SQLite 및 OCR 기록은 자동으로 옮기지 않습니다.
 
-네이버 실시간 수집, 판매자 실행·마케팅 성과 추적은 아직 연결하지 않았습니다. Gemini 호출·출력 검증·재작성·생성 기록 저장은 연결합니다. 주문·광고 화면은 합성 목 자료이며, 상품 전처리 화면에는 아임우드 내보내기 자료를 사용합니다. 원본 ZIP·API 키·로컬 DB를 업로드하지 않습니다.
+네이버 수집 서버가 게시한 스냅샷에서 상품·주문·검증 광고 지표를 읽습니다. 판매자 적용·의견은 카카오 전용 DB, 콘텐츠 게시·추적 링크·클릭은 내부 API의 저장 경로에서 관리합니다. 새 환경에서는 합성 자료로 시작하고 실데이터 수집·배포는 환경별로 연결합니다.
 
 접속 코드로 8시간 세션을 발급하며 화면·API·상품 이미지 모두 인증 뒤 접근합니다. Cookie는 Secure·HttpOnly·SameSiteStrict로 설정합니다. 외부 원본 페이지로 이미지 요청을 보내지 않고 배포한 이미지 파일을 사용합니다.
 

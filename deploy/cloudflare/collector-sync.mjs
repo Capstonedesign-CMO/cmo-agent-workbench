@@ -65,6 +65,10 @@ export async function syncRoute(db, path, method, body) {
   }
   const id=path[2];if(!idOK(id))fail();
   const meta=await snapshot(db,id);
+  if(meta.status==='uploading'&&['products','customers'].includes(path[3])){
+    const active=await currentCapture(db);
+    if(active&&Date.parse(active.collected_at)>=Date.parse(meta.collected_at))fault(409,'게시본보다 오래된 수집 자료는 이어서 업로드할 수 없습니다');
+  }
   if(path[3]==='customers'&&path.length===5)return ingestCustomerBatch(db,meta,path[4],body);
   if(path[3]==='products' && path.length===5) {
     const pid=path[4];

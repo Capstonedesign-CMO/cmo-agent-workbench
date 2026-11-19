@@ -42,6 +42,7 @@ id_rsa*
 
 # Local presentation authoring and private experiment evidence.
 /experiments/presentation_*/
+/experiments/kakao_pilot_flow/
 /experiments/team_input_review.py
 /experiments/team_catalog_review/
 /experiments/decision_workflow/build_report.py
@@ -57,3 +58,5 @@ id_rsa*
 /deploy/cloudflare/wrangler.jsonc
 /deploy/cloudflare/wrangler.gateway.jsonc
 /deploy/cloudflare/wrangler.mvp-v2.jsonc
+/deploy/cloudflare/wrangler.kakao-pilot.jsonc
+/deploy/cloudflare/wrangler.collector-archive.jsonc

@@ -110,11 +110,13 @@ class MockDecisionModel:
 class OpenAIResponsesModel:
     provider = "openai"
 
-    def __init__(self, model: str, api_key: str, transport=None, max_output_tokens: int = 3000):
+    def __init__(self, model: str, api_key: str, transport=None, max_output_tokens: int = 3000,
+                 *, reasoning_effort: str | None = None):
         self.model = model
         self._api_key = api_key
         self.transport = transport
         self.max_output_tokens = max_output_tokens
+        self.reasoning_effort = reasoning_effort
 
     def generate(self, messages: list[dict[str, str]], *, schema: dict | None = None) -> ModelReply:
         if not self._api_key or not self.model:
@@ -123,6 +125,8 @@ class OpenAIResponsesModel:
                    "max_output_tokens": self.max_output_tokens,
                    "text": {"format": {"type": "json_schema", "name": "cmo_decision", "strict": True,
                                          "schema": schema or strict_schema()}}}
+        if self.reasoning_effort:
+            request["reasoning"] = {"effort": self.reasoning_effort}
         try:
             with httpx.Client(transport=self.transport, timeout=60, follow_redirects=False) as client:
                 response = client.post("https://api.openai.com/v1/responses", json=request,

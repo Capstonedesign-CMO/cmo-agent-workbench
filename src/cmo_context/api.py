@@ -5,7 +5,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .models import Context, ContextRequest, Issues, Observations, ProductList
@@ -26,6 +26,7 @@ from .material_api import material_router
 from .lifecycle import LifecycleArchive, lifecycle_router
 from .mvp_data import mvp_router
 from .domain_settings import DomainSettingsArchive, domain_router
+from .content_lab import content_lab_router
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -61,6 +62,7 @@ def create_app(data_dir: Path | None = None, policy_path: Path | None = None,
     app.include_router(material_router(materials))
     app.include_router(mvp_router(PROJECT_ROOT, service, materials, feedback))
     web_dir = Path(__file__).parent / "web"
+    app.include_router(content_lab_router(PROJECT_ROOT, web_dir, materials))
     app.mount("/workbench-assets", StaticFiles(directory=web_dir), name="workbench-assets")
     app.add_middleware(CORSMiddleware,
                        allow_origins=os.getenv("CMO_CORS_ORIGINS", "http://localhost:3011,http://localhost:3012").split(","),
@@ -127,8 +129,13 @@ def create_app(data_dir: Path | None = None, policy_path: Path | None = None,
         return context
 
     @app.get("/workbench", include_in_schema=False)
-    def workbench():
-        return FileResponse(web_dir / "index.html", headers={"Cache-Control": "no-store"})
+    def workbench(request: Request):
+        headers = {"Cache-Control": "no-store"}
+        if request.url.hostname in ("127.0.0.1", "localhost", "::1"):
+            html = (web_dir / "index.html").read_text(encoding="utf-8")
+            lab_link = '<a href="/content/lab" class="nav-mvp-link">홍보 지침 실험</a>'
+            return HTMLResponse(html.replace("<!-- local-content-lab -->", lab_link), headers=headers)
+        return FileResponse(web_dir / "index.html", headers=headers)
 
     @app.get('/mvp', include_in_schema=False)
     def mvp():

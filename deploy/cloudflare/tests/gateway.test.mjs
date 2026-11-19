@@ -114,3 +114,13 @@ test('MVP ver2 uses the same session but an isolated read-only service binding',
  let assetPath='';const page=await gateway.fetch(req('/mvp-v2',{headers:{Cookie:cookie}}),{...e,ASSETS:{fetch:async r=>{assetPath=new URL(r.url).pathname;return new Response('v2 page');}}});assert.equal(page.status,200);assert.equal(assetPath,'/workbench-assets/mvp-v2/index.html');
  assert.equal((await gateway.fetch(req('/mvp-v2/overview',{method:'POST',headers:{Cookie:cookie,Origin:'https://test.example','Content-Type':'application/json'},body:'{}'}),e)).status,405);
 });
+
+
+test('v2 paid comparison requires session and same origin, forwards only its signed internal ticket',async()=>{
+ const cookie='__Host-cmo-session='+await sessionCookie(password);let calls=0;
+ const e={...env,MVP_V2_SERVICE_KEY:'separate-test-only-v2-service-key-1234567890',MVP_V2_API:{fetch:async r=>{calls++;assert.equal(r.method,'POST');assert.equal(r.headers.get('Cookie'),null);assert.equal(r.headers.get('Authorization'),null);assert.ok(r.headers.get('X-CMO-V2-Ticket'));assert.deepEqual(await r.json(),{product_id:'TEST',provider:'jev'});return Response.json({status:'pending'},{status:202});}}};
+ const request=(cookieValue,origin)=>req('/mvp-v2/compare',{method:'POST',headers:{Cookie:cookieValue,Origin:origin,'Content-Type':'application/json',Authorization:'must-not-forward'},body:JSON.stringify({product_id:'TEST',provider:'jev'})});
+ assert.equal((await gateway.fetch(request('', 'https://test.example'),e)).status,401);
+ assert.equal((await gateway.fetch(request(cookie, 'https://foreign.example'),e)).status,403);assert.equal(calls,0);
+ assert.equal((await gateway.fetch(request(cookie,'https://test.example'),e)).status,202);assert.equal(calls,1);
+});

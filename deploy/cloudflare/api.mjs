@@ -6,6 +6,7 @@ import {analyzeVisual,savedVisual} from './product-visual.mjs';
 import {serviceRoute,SERVICE_NAMES,SERVICE_GROUPS,serviceProfile} from './service-data.mjs';
 import {publicRedirect,trackingRoute,addTrackingContext} from './tracking.mjs';
 import {contentRoute} from './content.mjs';
+import {requestKakaoEvidence} from './kakao-evidence.mjs';
 import {runExperiment,developmentRequests} from './harness-lab.mjs';
 import {rewriteMessages} from './rewrite-budget.mjs';
 import {QUALITY_SYSTEM_INSTRUCTIONS} from './quality-review.mjs';
@@ -18,6 +19,7 @@ import {productBrief,addPatternContext,sellerState} from './product-calendar.mjs
 import {weeklyPlan,taskContext} from './weekly-plan.mjs';
 import {patternRoute} from './product-patterns.mjs';
 import {syncRoute,currentCapture,captureProduct,capturedData,captureCatalog} from './collector-sync.mjs';
+import {readArchivedRecord} from './collector-archive.mjs';
 import {currentPlanning, savePlanning, planningContext, OBJECTIVES, ROLES} from './store-planning.mjs';
 import { marketingWeight } from './marketing.mjs';
 import * as validate from "./generated/validators.mjs";
@@ -370,6 +372,8 @@ export default {
         query = url.searchParams,
         db = new Store(env.DB),
         method = request.method;
+      if(url.pathname==='/internal/kakao/evidence'&&url.hostname==='cmo-internal'&&method==='POST')
+        return await requestKakaoEvidence(await request.text(),env);
       if(path[0]==='r'&&path.length===2)return publicRedirect(db,env,request,path[1]);
       if(path[0]==='tracking')return json(await trackingRoute(db,path,method,method==='POST'?await request.json():null));
       const body = method === "POST" ? await request.json() : null;
@@ -392,7 +396,14 @@ export default {
         if(path[1]==='source'&&method==='GET'){
           const c=await db.body('contexts',query.get('context_id'));if(!c)fault(404,'저장된 Context를 선택하세요');
           const rows=await db.rows("SELECT body FROM collector_products WHERE product_id=? AND json_extract(body,'$.context.snapshot_id')=? ORDER BY rowid DESC LIMIT 1",c.product.product_id,c.snapshot_id);
-          const record=rows.length?JSON.parse(rows[0].body):null;
+          let record=rows.length?JSON.parse(rows[0].body):null;
+          if(!record&&env.COLLECTOR_ARCHIVE){
+            const versions=await db.rows("SELECT id FROM collector_snapshots WHERE json_extract(body,'$.snapshot_id')=? ORDER BY rowid DESC LIMIT 8",c.snapshot_id);
+            for(const {id} of versions){
+              const body=await readArchivedRecord(env.COLLECTOR_ARCHIVE,id,'product',c.product.product_id);
+              if(body){record=JSON.parse(body);break;}
+            }
+          }
           const fixture=original.contexts[c.product.product_id];
           const source=record?.marketing_source||(fixture?.snapshot_id===c.snapshot_id?original.marketing_sources?.[c.product.product_id]:null);
           if(!source)fault(404,'이 Context와 같은 스냅샷의 원자료가 없습니다. 입력 담당자가 제공한 고정 원자료를 넣어 주세요. 최신 자료로 대체하지 않습니다.');
@@ -440,13 +451,16 @@ export default {
       }
       const liveData=async record=>addTrackingContext(db,await addCustomerContext(db,captured,record,await addPatternContext(db,env,data,captured,record,planningContext(capturedData(original,record,active),await captureCatalog(db,captured,original,active),record.context.product.product_id))),record.context.product.product_id);
       if(path[0]==='content'){
+        const isKakaoDraft=method==='POST'&&url.hostname==='cmo-internal'&&url.pathname==='/content/pilot/generations';
+        const contentEnv=isKakaoDraft?{...env,CMO_LLM_PROVIDER:'openai',CMO_LLM_MODEL:'gpt-5-mini',
+          CMO_REVIEW_PROVIDER:'openai',CMO_REVIEW_MODEL:'gpt-6.1-sol',CMO_REVIEW_REASONING_EFFORT:'low'}:env;
         const resolveContent=async pid=>{
           if(!pid)fault(422,'홍보할 상품을 선택하세요');
           const source=captured?capturedData(original,await captureProduct(db,captured,pid),active):data;
           if(!source.contexts[pid])fault(404,'홍보할 상품 자료가 없습니다');
           return db.context(await makeContext(source,pid,{seller_conditions:{}},!!captured));
         };
-        return json(await contentRoute(db,{...data,content_schema:await asset(env,'content-schema.json')},env,path,method,body,resolveContent,await serviceProfile(db),await asset(env,'content-policy.json')));
+        return json(await contentRoute(db,{...data,content_schema:await asset(env,'content-schema.json')},contentEnv,path,method,body,resolveContent,await serviceProfile(db),await asset(env,'content-policy.json')));
       }
       if(path[0]==='collector' && (path[1]==='snapshots'||path[1]==='status')){const r=await syncRoute(db,path,method,body);if(r.status==='published')await enqueuePatterns(db,env,data,await currentCapture(db));return json(r);}
       const feedback = new Feedback(db);

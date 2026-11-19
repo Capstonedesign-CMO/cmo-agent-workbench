@@ -140,7 +140,11 @@ async function liveInit(){
   render();
   if(typeof location!=='undefined'&&location.hash==='#dashboard')await liveNavigate('dashboard');
   if(typeof location!=='undefined'&&location.hash==='#lab')await liveNavigate('lab');
-  if(typeof location!=='undefined'&&location.hash==='#content')await liveNavigate('content');
+  if(typeof location!=='undefined'&&location.hash==='#content'){
+   const params=new URLSearchParams(location.search);
+   if(params.get('from')==='kakao')CMOContent.startFromKakao(params);
+   await liveNavigate('content');
+  }
  }catch(e){
   $('#app').innerHTML=`<section class="container workflow"><h1>상품 자료를 불러오지 못했습니다.</h1><p>${esc(e.message)}</p><button class="btn" id="reload-catalog">다시 불러오기</button><a class="btn secondary" href="/workbench">개발 워크벤치 열기</a></section>`;
   $('#reload-catalog').onclick=liveInit;

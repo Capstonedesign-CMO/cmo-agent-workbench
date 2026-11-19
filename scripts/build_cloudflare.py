@@ -5,6 +5,7 @@ import os
 import shutil
 import zipfile
 from pathlib import Path, PurePosixPath
+from build_workbench_assets import build_workbench_assets
 
 ROOT = Path(__file__).resolve().parents[1]
 CLOUD = ROOT / 'deploy/cloudflare'
@@ -22,6 +23,7 @@ def build():
     shutil.copytree(ROOT / 'src/cmo_context/web', assets)
     shutil.copy2(assets / 'index.html', public / 'index.html')
     (assets / 'index.html').unlink()
+    build_workbench_assets(public)
     generated=CLOUD/'generated';generated.mkdir(exist_ok=True)
     (CLOUD/'marketing-spec.mjs').write_text('export const SPEC = '+json.dumps(json.loads((ROOT/'config/marketing.v1.json').read_text()),ensure_ascii=False,separators=(',',':'))+';\n')
     files = {str(p.relative_to(ROOT)): json.loads(p.read_text()) for directory in ['config','fixtures/demo']

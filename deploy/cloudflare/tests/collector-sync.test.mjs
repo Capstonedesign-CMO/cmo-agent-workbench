@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { webcrypto } from "node:crypto";
+import { archiveCollectorRecord } from '../collector-archive.mjs';
 import api from "../api.mjs";
 import { Store } from "../storage.mjs";
 globalThis.crypto ||= webcrypto;
@@ -20,7 +21,8 @@ class DB {
     return {
       sql,
       args,
-      bind: (...values) => db.stmt(sql, values),
+      bind: (...values) => db.stmt(sql, values.map(value=>value instanceof ArrayBuffer ? new Uint8Array(value) : value)),
+      first: async () => db.c.prepare(sql).get(...args) ?? null,
       all: async () => ({ results: db.c.prepare(sql).all(...args) }),
       run: async () => ({
         meta: { changes: Number(db.c.prepare(sql).run(...args).changes) },
@@ -137,6 +139,32 @@ test('collector rejects mixed snapshot/product IDs, invalid numerical input, sta
  await call('/collector/snapshots',older);await call(`/collector/snapshots/${older.id}/products/1001`,record);
  assert.equal((await call(`/collector/snapshots/${older.id}/commit`,{})).status,409);
  assert.equal((await call('/collector/status')).value.active.id,meta.id);
+});
+
+test('an existing Context fetches its own source after the collection is archived',async()=>{
+ const e=env(),call=client(e),{meta,record}=bundle();
+ e.COLLECTOR_ARCHIVE=new DB();
+ e.COLLECTOR_ARCHIVE.c.exec(fs.readFileSync('collector-archive.sql','utf8'));
+ await call('/collector/snapshots',meta);
+ await call(`/collector/snapshots/${meta.id}/products/1001`,record);
+ await call(`/collector/snapshots/${meta.id}/commit`,{});
+ const context=await call('/mvp/products/1001/context',{seller_conditions:{}});
+ assert.equal(context.status,200);
+ const query='/harness/source?context_id='+context.value.context_id;
+ const before=await call(query);
+ assert.equal(before.status,200);
+ for(let offset=1;offset<=2;offset++){
+   const id='sync_'+String(offset).repeat(24),snapshot_id='snap_'+String(offset).repeat(24);
+   const next={...meta,id,snapshot_id,collected_at:new Date(Date.parse(meta.collected_at)+offset*86400000).toISOString()};
+   const nextProduct=structuredClone(record);
+   nextProduct.context.snapshot_id=snapshot_id;nextProduct.observations.snapshot_id=snapshot_id;
+   assert.equal((await call('/collector/snapshots',next)).status,200);
+   assert.equal((await call(`/collector/snapshots/${id}/products/1001`,nextProduct)).status,200);
+   assert.equal((await call(`/collector/snapshots/${id}/commit`,{})).status,200);
+ }
+ assert.equal((await archiveCollectorRecord(e.DB,e.COLLECTOR_ARCHIVE)).status,'archived_product');
+ assert.deepEqual(await call(query),before);
+ assert.equal(e.DB.c.prepare('SELECT COUNT(*) n FROM collector_products').get().n,2);
 });
 
 test('automatic shopping links accept only bounded product identity metadata',async()=>{

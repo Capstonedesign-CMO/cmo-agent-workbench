@@ -23,13 +23,21 @@ export async function resolvedContentDestination(db,context,store,provided){
  if(roots.size!==1)return null;
  return contentDestination(context,{...store,store_url:[...roots][0]},null);
 }
+export function trackingOrigin(env){
+ const value=env.CMO_PUBLIC_ORIGIN;
+ if(!value)return null;
+ let url;try{url=new URL(value);}catch{fault(503,'추적 링크 주소 설정을 확인하세요');}
+ if(url.protocol!=='https:'||url.pathname!=='/'||url.search||url.hash||url.username||url.password)fault(503,'추적 링크 주소 설정을 확인하세요');
+ return url.origin;
+}
 export async function prepareTracking(db,env,generation){
- const destination=trackingDestination(generation.input.facts.landing_url),origin=env.CMO_PUBLIC_ORIGIN;
- if(!destination||!origin)return null;
- const u=new URL(origin);if(u.protocol!=='https:'||u.pathname!=='/'||u.search||u.username||u.password)fault(503,'추적 링크 주소 설정을 확인하세요');
+ const destination=trackingDestination(generation.input.facts.landing_url);
+ if(!destination)return null;
+ const origin=trackingOrigin(env);
+ if(!origin)return null;
  const link={link_id:crypto.randomUUID().replaceAll('-',''),generation_id:generation.id,store_id:generation.store_id,product_id:generation.product_id,channel:generation.input.brief.channel,destination_url:destination,created_at:now(),publication_id:null,status:'draft',measurement_version:TRACKING_VERSION};
  await db.run('INSERT INTO tracking_links(link_id,generation_id,store_id,product_id,channel,destination_url,created_at) VALUES (?,?,?,?,?,?,?)',link.link_id,link.generation_id,link.store_id,link.product_id,link.channel,link.destination_url,link.created_at);
- link.url=u.origin+'/r/'+link.link_id;generation.input.tracking=link;generation.input.facts.landing_url=link.url;generation.input.brief.landing_url=link.url;
+ link.url=origin+'/r/'+link.link_id;generation.input.tracking=link;generation.input.facts.landing_url=link.url;generation.input.brief.landing_url=link.url;
  return link;
 }
 export function redirectLocation(link){
