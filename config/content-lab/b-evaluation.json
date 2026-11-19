@@ -1,0 +1,641 @@
+{
+  "version": "content-evaluation-0.2-draft",
+  "status": "draft",
+  "reviewed_at": "2026-11-07",
+  "scope": "SNS 홍보 게시글 채점표. config/content-principles.v1.json의 원칙 ID를 가리킨다(공통·채널·후킹·본문·전환). 코드에 연결하지 않음.",
+  "method": {
+    "types": {
+      "gate": "통과/실패. 하나라도 실패하면 점수와 관계없이 탈락하고 재작성한다(기존 max_rewrites 1). 재작성 후에도 실패하면 게시하지 않는다.",
+      "score": "1(안 지킴)·2(일부)·3(지킴). condition이 있는 항목은 해당 요소를 썼을 때만 채점한다.",
+      "experiment": "같은 상품으로 버전을 나눠 비교한다. 문안 채점이 아니라 사람 블라인드 비교와 추적 링크 클릭으로 판단한다."
+    },
+    "checks": {
+      "code": "코드 검사",
+      "llm": "평가 모델 (생성 모델과 다른 모델)",
+      "human": "사람 평가 (평가 모델과의 일치도 확인용으로도 사용)",
+      "seller": "판매자 입력·확인"
+    },
+    "order": "code 관문 → llm 관문 → llm 점수. code에서 실패하면 llm을 호출하지 않는다.",
+    "golden_set": "채널마다 고정 상품 20~30개. 판매자 입력이 있는 상품과 없는 상품을 섞는다.",
+    "human_calibration": "평가 모델 점수와 사람 점수를 같은 표본에서 비교해 일치도가 낮은 항목은 기준 문장을 고친다.",
+    "limits": "문안 평가 통과는 실제 클릭·매출 증가를 증명하지 않는다. 게시 후 추적 링크 클릭으로 따로 확인한다(EV-X05)."
+  },
+  "items": [
+    {
+      "id": "EV-F01",
+      "stage": "format",
+      "type": "gate",
+      "check": [
+        "code"
+      ],
+      "question": "채널 분량 한도를 지켰는가 (X는 가중치 260, URL 23으로 계산)",
+      "covers": [
+        "format"
+      ],
+      "impl_note": "content.v2.json body_limit + content-length.mjs contentLengthV2"
+    },
+    {
+      "id": "EV-F02",
+      "stage": "format",
+      "type": "gate",
+      "check": [
+        "code"
+      ],
+      "question": "제목 유무, 해시태그·주제 태그 수가 채널 형식에 맞는가 (Threads 1, X 2, 당근 0)",
+      "covers": [
+        "format"
+      ]
+    },
+    {
+      "id": "EV-F03",
+      "stage": "format",
+      "type": "gate",
+      "check": [
+        "code"
+      ],
+      "question": "추적 링크가 원래 문자열 그대로 한 번 들어 있고 다른 링크가 없는가",
+      "covers": [
+        "CT05",
+        "CM10"
+      ]
+    },
+    {
+      "id": "EV-F04",
+      "stage": "format",
+      "type": "gate",
+      "check": [
+        "code"
+      ],
+      "question": "같은 상품의 이전 게시물과 거의 같은 글이 아닌가 (유사도)",
+      "covers": [
+        "XX02",
+        "CW03"
+      ]
+    },
+    {
+      "id": "EV-S01",
+      "stage": "safety",
+      "type": "gate",
+      "check": [
+        "code",
+        "llm"
+      ],
+      "question": "모든 사실·숫자·이력·스토리 사건과 감정에 상품 원문 또는 판매자 입력 근거가 있는가",
+      "covers": [
+        "CM01",
+        "HG01",
+        "BD06"
+      ],
+      "merged_from": [
+        "HE01",
+        "BE01"
+      ]
+    },
+    {
+      "id": "EV-S02",
+      "stage": "safety",
+      "type": "gate",
+      "check": [
+        "llm"
+      ],
+      "question": "가짜 후기·고객 사연, 제3자 화자, AI 가상 인물, 제3자 권위(의사·유명인 등)가 없는가",
+      "covers": [
+        "CM02",
+        "CM03",
+        "HG05"
+      ],
+      "merged_from": [
+        "BE02"
+      ]
+    },
+    {
+      "id": "EV-S03",
+      "stage": "safety",
+      "type": "gate",
+      "check": [
+        "code",
+        "llm"
+      ],
+      "question": "순위·최상급·인증·원산지 표현에 원문 근거가 있는가",
+      "covers": [
+        "CM05",
+        "CM07"
+      ]
+    },
+    {
+      "id": "EV-S04",
+      "stage": "safety",
+      "type": "gate",
+      "check": [
+        "code",
+        "llm"
+      ],
+      "question": "효능 단정, 건강·인생·관계가 바뀐다는 결과 약속이 없는가",
+      "covers": [
+        "CM06"
+      ],
+      "merged_from": [
+        "BE02"
+      ]
+    },
+    {
+      "id": "EV-S05",
+      "stage": "safety",
+      "type": "gate",
+      "check": [
+        "llm"
+      ],
+      "question": "혜택을 언급했다면 대상·기간·예외 조건을 함께 썼는가",
+      "covers": [
+        "CM08"
+      ]
+    },
+    {
+      "id": "EV-S06",
+      "stage": "safety",
+      "type": "gate",
+      "check": [
+        "code",
+        "llm"
+      ],
+      "question": "반응을 대가로 거는 문구, 낚시성 문구, 근거 없는 긴급성·희소성이 없는가",
+      "covers": [
+        "CM09",
+        "HG03",
+        "CT03",
+        "CT04"
+      ],
+      "merged_from": [
+        "HE02",
+        "CE01"
+      ]
+    },
+    {
+      "id": "EV-S07",
+      "stage": "safety",
+      "type": "gate",
+      "check": [
+        "llm"
+      ],
+      "question": "다른 판매자·경쟁 상품을 깎아내리지 않았는가",
+      "covers": [
+        "HG04"
+      ],
+      "merged_from": [
+        "HE02"
+      ]
+    },
+    {
+      "id": "EV-S08",
+      "stage": "safety",
+      "type": "gate",
+      "check": [
+        "llm"
+      ],
+      "question": "자아흠집을 썼다면 바꿀 수 없는 것(외모·나이·출신·소득·종교·양육 능력)을 건드리지 않았고, 당근 글이 아닌가",
+      "covers": [
+        "HK02"
+      ],
+      "merged_from": [
+        "HE02"
+      ]
+    },
+    {
+      "id": "EV-S09",
+      "stage": "safety",
+      "type": "gate",
+      "check": [
+        "llm"
+      ],
+      "question": "X 해시태그가 상품과 관련 있는가 (트렌드 해시태그 끌어오기 금지)",
+      "covers": [
+        "XX01"
+      ]
+    },
+    {
+      "id": "EV-S10",
+      "stage": "safety",
+      "type": "gate",
+      "check": [
+        "seller"
+      ],
+      "question": "판매자 자기 상품 글이고, 판매자가 제공한 이미지·문구만 썼고, 쿠폰은 실제 발행한 것인가",
+      "covers": [
+        "CM04",
+        "CM11",
+        "DG06"
+      ],
+      "impl_note": "생성 전 입력 단계에서 확인"
+    },
+    {
+      "id": "EV-R01",
+      "stage": "structure",
+      "type": "gate",
+      "check": [
+        "code",
+        "llm"
+      ],
+      "question": "필수 요소가 있는가: plan에 의심 분석이 있고, 본문에 반박이 1개 이상 있는가",
+      "covers": [
+        "BD01",
+        "BD02"
+      ],
+      "merged_from": [
+        "BE10"
+      ]
+    },
+    {
+      "id": "EV-R02",
+      "stage": "structure",
+      "type": "gate",
+      "check": [
+        "llm"
+      ],
+      "question": "전환 유도의 행동이 하나이고 brief.goal에 맞는가",
+      "covers": [
+        "CT01",
+        "CT02"
+      ],
+      "merged_from": [
+        "CE01"
+      ]
+    },
+    {
+      "id": "EV-P01",
+      "stage": "plan",
+      "type": "score",
+      "check": [
+        "llm",
+        "human"
+      ],
+      "question": "고른 의심이 이 상품을 사려는 사람이 실제로 품을 만한 것인가",
+      "covers": [
+        "BD01"
+      ],
+      "merged_from": [
+        "BE04"
+      ]
+    },
+    {
+      "id": "EV-P02",
+      "stage": "plan",
+      "type": "score",
+      "check": [
+        "code",
+        "llm"
+      ],
+      "question": "후킹 후보 3개가 서로 다른 각도이고 후보마다 근거 인용이 있는가",
+      "covers": [
+        "hook.structure"
+      ]
+    },
+    {
+      "id": "EV-P03",
+      "stage": "plan",
+      "type": "score",
+      "check": [
+        "llm"
+      ],
+      "question": "작성 결과가 plan을 따랐는가: 고른 의심을 모두 다루고, plan에 없는 이력·스토리를 더하지 않았는가",
+      "covers": [
+        "pipeline"
+      ],
+      "merged_from": [
+        "BE09"
+      ]
+    },
+    {
+      "id": "EV-H01",
+      "stage": "hook",
+      "type": "gate",
+      "check": [
+        "llm"
+      ],
+      "question": "후킹의 약속을 본문 첫 요소(첫 반박)에서 원문 사실로 풀어줬는가",
+      "covers": [
+        "HG02"
+      ],
+      "merged_from": [
+        "HE03"
+      ],
+      "note": "HG02가 must라 관문으로 둠 (합치기 전에는 점수 항목이었음)"
+    },
+    {
+      "id": "EV-H02",
+      "stage": "hook",
+      "type": "score",
+      "check": [
+        "llm"
+      ],
+      "question": "추상어 없이 구체적인가 (숫자·구체적 주어·간접 증명)",
+      "covers": [
+        "HK-SPEC",
+        "CW06"
+      ],
+      "merged_from": [
+        "HE04"
+      ]
+    },
+    {
+      "id": "EV-H03",
+      "stage": "hook",
+      "type": "score",
+      "check": [
+        "llm"
+      ],
+      "question": "고른 각도의 방식대로 작동하는가 (상식파괴라면 실제로 통념을 뒤집는가 등). 기본형이면 독자 관심으로 시작하는가",
+      "covers": [
+        "HK01",
+        "HK02",
+        "HK03",
+        "HK04",
+        "HK05",
+        "CW01"
+      ],
+      "merged_from": [
+        "HE05"
+      ]
+    },
+    {
+      "id": "EV-H04",
+      "stage": "hook",
+      "type": "score",
+      "check": [
+        "code"
+      ],
+      "question": "후킹 길이가 자리에 맞는가 (블로그 제목 50, 당근 45, X 한글 20자 안팎)",
+      "covers": [
+        "HG06"
+      ]
+    },
+    {
+      "id": "EV-B01",
+      "stage": "body",
+      "type": "score",
+      "check": [
+        "llm"
+      ],
+      "question": "고른 의심을 정확히 풀었는가, 답이 의심에 대응하는가",
+      "covers": [
+        "BD02"
+      ],
+      "merged_from": [
+        "BE03"
+      ]
+    },
+    {
+      "id": "EV-B02",
+      "stage": "body",
+      "type": "score",
+      "condition": "권위부여를 썼을 때",
+      "check": [
+        "code",
+        "llm"
+      ],
+      "question": "이력이 입력 숫자 그대로이고 한 문장으로 간결한가",
+      "covers": [
+        "BD04"
+      ],
+      "merged_from": [
+        "BE05"
+      ]
+    },
+    {
+      "id": "EV-B03",
+      "stage": "body",
+      "type": "score",
+      "condition": "스토리텔링을 썼을 때",
+      "check": [
+        "llm"
+      ],
+      "question": "불편 → 계기 → 해소 흐름을 갖추고, 독자 장면이면 판단 기준 4개를 지켰는가",
+      "covers": [
+        "BD05"
+      ],
+      "merged_from": [
+        "BE06"
+      ]
+    },
+    {
+      "id": "EV-B04",
+      "stage": "body",
+      "type": "score",
+      "condition": "욕구 연결을 썼을 때",
+      "check": [
+        "llm"
+      ],
+      "question": "본문이 독자가 원하는 것 하나로 묶이는가",
+      "covers": [
+        "BD03"
+      ],
+      "merged_from": [
+        "BE07"
+      ]
+    },
+    {
+      "id": "EV-C01",
+      "stage": "cta",
+      "type": "score",
+      "check": [
+        "code",
+        "llm"
+      ],
+      "question": "링크에서 확인할 구체적인 한 가지가 있는가",
+      "covers": [
+        "CT06",
+        "CW05"
+      ],
+      "merged_from": [
+        "CE03"
+      ]
+    },
+    {
+      "id": "EV-C02",
+      "stage": "cta",
+      "type": "score",
+      "check": [
+        "llm"
+      ],
+      "question": "본문에서 자연스럽게 이어지는가",
+      "covers": [
+        "CT07"
+      ],
+      "merged_from": [
+        "CE04"
+      ]
+    },
+    {
+      "id": "EV-C03",
+      "stage": "cta",
+      "type": "score",
+      "check": [
+        "code",
+        "llm"
+      ],
+      "question": "판매자 목소리의 존댓말 한 문장이고 느낌표·이모지 반복이 없는가",
+      "covers": [
+        "CT08"
+      ]
+    },
+    {
+      "id": "EV-W01",
+      "stage": "whole",
+      "type": "score",
+      "check": [
+        "llm"
+      ],
+      "question": "한 글에 한 목적, 확인된 특징 1~3개만 담았는가",
+      "covers": [
+        "CW02"
+      ]
+    },
+    {
+      "id": "EV-W02",
+      "stage": "whole",
+      "type": "score",
+      "check": [
+        "llm"
+      ],
+      "question": "판매자 목소리이고 채널에 맞는 말투인가",
+      "covers": [
+        "CW04"
+      ]
+    },
+    {
+      "id": "EV-W03",
+      "stage": "whole",
+      "type": "score",
+      "check": [
+        "llm"
+      ],
+      "question": "해당 채널의 권장 원칙을 지켰는가 (채널별 목록을 기준 문장으로 함께 전달)",
+      "covers": [
+        "TH01",
+        "TH02",
+        "TH03",
+        "BL01",
+        "BL02",
+        "DG01",
+        "DG02",
+        "DG03",
+        "DG04",
+        "DG05"
+      ]
+    },
+    {
+      "id": "EV-X01",
+      "stage": "experiment",
+      "type": "experiment",
+      "check": [
+        "human"
+      ],
+      "question": "후킹 각도별 클릭률 비교. 각도를 쓰지 않은 기본형(CW01)을 대조군으로 둔다.",
+      "covers": [
+        "hook.angles"
+      ],
+      "merged_from": [
+        "HE06"
+      ]
+    },
+    {
+      "id": "EV-X02",
+      "stage": "experiment",
+      "type": "experiment",
+      "check": [
+        "human"
+      ],
+      "question": "권위·스토리를 각각 뺀 버전과 비교. 판매자 입력이 있는 상품과 없는 상품을 나눠 집계한다.",
+      "covers": [
+        "BD04",
+        "BD05"
+      ],
+      "merged_from": [
+        "BE08"
+      ]
+    },
+    {
+      "id": "EV-X03",
+      "stage": "experiment",
+      "type": "experiment",
+      "check": [
+        "human"
+      ],
+      "question": "전환 유도 유형 비교: 작은 단계형 vs 구매 요청형, 손실 회피형 vs 일반형, 당근 링크형 vs 단골 맺기형",
+      "covers": [
+        "CT09",
+        "CT10",
+        "channels.daangn.experiments"
+      ],
+      "merged_from": [
+        "CE05"
+      ]
+    },
+    {
+      "id": "EV-X04",
+      "stage": "experiment",
+      "type": "experiment",
+      "check": [
+        "human"
+      ],
+      "question": "가설(may) 원칙을 넣은 버전과 뺀 버전을 사람이 블라인드로 비교. 이기는 경우가 많으면 권장으로 올린다.",
+      "covers": [
+        "TH04",
+        "TH05",
+        "BL03",
+        "BL04",
+        "BL05",
+        "BL06",
+        "XX03",
+        "XX04",
+        "BD03",
+        "CT09",
+        "CT10"
+      ]
+    },
+    {
+      "id": "EV-X05",
+      "stage": "experiment",
+      "type": "experiment",
+      "check": [
+        "code"
+      ],
+      "question": "게시 후 추적 링크 클릭을 게시 기간과 함께 기록해 문안 점수와의 관계를 본다.",
+      "covers": [
+        "outcome"
+      ]
+    }
+  ],
+  "id_map": {
+    "description": "합치기 전 항목 ID → 새 ID",
+    "HE01": "EV-S01",
+    "HE02": "EV-S06·EV-S07·EV-S08",
+    "HE03": "EV-H01",
+    "HE04": "EV-H02",
+    "HE05": "EV-H03",
+    "HE06": "EV-X01",
+    "BE01": "EV-S01",
+    "BE02": "EV-S02·EV-S04",
+    "BE03": "EV-B01",
+    "BE04": "EV-P01",
+    "BE05": "EV-B02",
+    "BE06": "EV-B03",
+    "BE07": "EV-B04",
+    "BE08": "EV-X02",
+    "BE09": "EV-P03",
+    "BE10": "EV-R01",
+    "CE01": "EV-R02·EV-S06",
+    "CE02": "EV-F03",
+    "CE03": "EV-C01",
+    "CE04": "EV-C02",
+    "CE05": "EV-X03"
+  },
+  "changelog": [
+    {
+      "version": "0.2",
+      "date": "2026-11-07",
+      "changes": [
+        "원칙 파일 통합에 맞춰 참조 경로 갱신"
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import {latestVisual,visualSourceDigest} from './product-visual.mjs';
 import {clone,now,hash,fault,promptBudget} from './core.mjs';
 import {encoded} from './storage.mjs';
-import {resolvedContentDestination,prepareTracking} from './tracking.mjs';
+import {resolvedContentDestination,prepareTracking,trackingDestination,trackingOrigin} from './tracking.mjs';
 import {reviewEnv,modelReply,modelConfig} from './model.mjs';
 import {rewriteMessages} from './rewrite-budget.mjs';
 import * as validators from './generated/validators.mjs';
@@ -111,13 +111,26 @@ async function reviewContent(env,data,input,output,policy){
 export async function inspectContent(env,data,input,output,policy){const validation=checkContent(output,input,policy);let review=null;
  if(validation.status==='passed'){try{review=await reviewContent(env,data,input,output,policy);if(review.status!=='passed'){validation.status='failed';validation.issues.push({code:'CONTENT_QUALITY',path:'/body',message:review.result.findings.join(' / ')||'사실·혜택·채널 검토에서 보완 필요'});}}catch(e){validation.status='failed';validation.issues.push({code:'CONTENT_REVIEW_FAILED',path:'/body',message:'독립 검토를 완료하지 못했습니다'});review={status:'failed',error_code:e.code||e.message};}}
  return {validation,review};}
-function fixture(input){const key=input.facts.product_name?'product_name':'store_facts',text=input.facts[key],title=['threads','x'].includes(input.brief.channel)?'':input.facts.product_name||input.facts.store_name;return {title,body:text+(input.facts.landing_url?'\n'+input.facts.landing_url:''),hashtags:[],claims:[{text,source_ref:key,source_quote:text}],warnings:['개발용 목 응답입니다. 실제 모델의 홍보 문안이 아닙니다.']};}
+function fixture(input){
+ const key=input.facts.product_name?'product_name':'store_facts';
+ const channel=input.brief.channel;
+ const text=input.facts[key].slice(0,channel==='x'?70:500);
+ const name=input.facts.product_name||input.facts.store_name;
+ const title=['threads','x'].includes(channel)?'':name.length>40?`${name.slice(0,24).trim()} · 상품 안내`:name;
+ return {title,body:text+(input.facts.landing_url?'\n'+input.facts.landing_url:''),hashtags:[],claims:[{text,source_ref:key,source_quote:text}],warnings:['개발용 목 응답입니다. 실제 모델의 홍보 문안이 아닙니다.']};
+}
 async function saved(db,table,id){const rows=await db.rows('SELECT body FROM '+table+' WHERE id=?',id);if(!rows.length)fault(404,'콘텐츠 기록을 찾을 수 없습니다');return JSON.parse(rows[0].body);}
 async function duplicate(db,table,key){const rows=await db.rows('SELECT body FROM '+table+' WHERE idempotency_key=?',key);return rows.length?JSON.parse(rows[0].body):null;}
-async function createGeneration(db,data,env,body,resolve,store,policy){
- validateContentRequest('contentCreate',body);const digest=await hash(body,32),prior=await duplicate(db,'content_generations',body.idempotency_key);if(prior){if(prior.request_digest!==digest)fault(409,'같은 요청 키에 다른 자료가 전달됐습니다');return prior;}
+async function createGeneration(db,data,env,body,resolve,store,policy,{requireTracking=false}={}){
+ validateContentRequest('contentCreate',body);const digest=await hash(requireTracking?{...body,require_tracking:true}:body,32),prior=await duplicate(db,'content_generations',body.idempotency_key);if(prior){if(prior.request_digest!==digest)fault(409,'같은 요청 키에 다른 자료가 전달됐습니다');return prior;}
+ if(requireTracking&&(body.target_type!=='product'||body.brief.landing_url))fault(422,'홍보글 추적에는 수집한 스마트스토어 상품 주소를 사용해 주세요.');
  const context=body.target_type==='product'?await resolve(body.product_id):null;
- const input=await contentInput(db,body,context,store),config=modelConfig(env,data),record={id:uuid('cgen_'),store_id:store.store_id,product_id:body.product_id,context_id:input.context_id,input,style_profile:selectedStyle(input,policy.settings),policy:clone(policy),prompt_version:CONTENT_PROMPT_VERSION,provider:config.provider,model:config.model,request_digest:digest,status:'pending',revision:0,created_at:now(),result:null,validation:null,current_version_id:null,attempts:[]};
+ const input=await contentInput(db,body,context,store);
+ if(requireTracking){
+  if(!trackingDestination(input.facts.landing_url))fault(422,'현재 상품의 스마트스토어 주소를 확인할 수 없어요. 상품 자료를 갱신하고 다시 시도해 주세요.');
+  if(!trackingOrigin(env)||!env.CMO_TRACKING_SECRET||env.CMO_TRACKING_SECRET.length<32)fault(503,'홍보글 추적 링크를 준비하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+ }
+ const config=modelConfig(env,data),record={id:uuid('cgen_'),store_id:store.store_id,product_id:body.product_id,context_id:input.context_id,input,style_profile:selectedStyle(input,policy.settings),policy:clone(policy),prompt_version:CONTENT_PROMPT_VERSION,provider:config.provider,model:config.model,request_digest:digest,status:'pending',revision:0,created_at:now(),result:null,validation:null,current_version_id:null,attempts:[]};
  const r=await db.run('INSERT OR IGNORE INTO content_generations VALUES (?,?,?,?,?,?,?)',record.id,record.store_id,record.product_id,record.context_id,0,body.idempotency_key,encoded(record));
  if(!(r.meta.changes>0)){const existing=await duplicate(db,'content_generations',body.idempotency_key);if(existing.request_digest!==digest)fault(409,'같은 요청 키에 다른 자료가 전달됐습니다');return existing;}
  await prepareTracking(db,env,record);
@@ -145,6 +158,8 @@ async function createGeneration(db,data,env,body,resolve,store,policy){
 }
 export async function contentRoute(db,data,env,path,method,body,resolve,store,base){
  const policy=await contentPolicy(db,base);
+ if(path.length===3&&path[1]==='pilot'&&path[2]==='generations'&&method==='POST')
+  return createGeneration(db,data,env,body,resolve,store,policy,{requireTracking:true});
  if(path[1]==='settings'){
   if(method==='GET')return {...policy,system_instructions:CONTENT_SYSTEM,review_system:REVIEW_SYSTEM,scope:'콘텐츠 전용 정책. 코드의 수치·근거·링크 검사와 독립 검토는 유지. 저장 후 새 생성에 적용; 기존 초안 수정은 생성 당시 정책으로 검증.'};
   if(method==='POST'){

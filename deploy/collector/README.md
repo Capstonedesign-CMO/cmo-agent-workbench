@@ -150,6 +150,16 @@ journalctl -u cmo-refresh.service -n 30 --no-pager
 
 이 방식에서는 같은 데이터 디렉터리를 사용하는 HTTP 수집 API 프로세스를 중지한다. 실행 래퍼는 쓰기 작업을 잠금으로 직렬화하고, 예약 서비스의 `--recover-interrupted`는 재부팅 등으로 중단된 이전 작업을 실패 처리한 후 재수집한다. 수집 서버의 8088 포트를 인터넷에 공개하지 않는다.
 
+### Cloudflare 무료 D1 수집본 보관
+
+운영 DB `cmo-workbench`는 현재 게시본, 그 직전 게시본, 현재 조건을 통과할 수 있는 새 업로드를 유지한다. 별도 D1 `cmo-collector-archive`로 이전하는 작업은 `cmo-collector-archive` Worker가 분당 상품 한 건 또는 고객 구매 배치 한 건씩 실행한다. 대상은 활성 수집본보다 오래됐고 직전 게시본도 아닌 수집본이다. 압축 데이터의 재조회와 SHA-256 및 원본 내용 대조가 모두 성공한 뒤에만 운영 DB의 해당 복사본을 제거한다. 원본 메타데이터와 Context·생성·적용·클릭 기록은 보존하며, 작업 실패나 보관 DB 용량 부족 시 운영 DB 원본을 유지한다.
+
+초기 연결 순서는 보관 DB에 `deploy/cloudflare/collector-archive.sql` 적용 → 내부 API에 `COLLECTOR_ARCHIVE` D1 바인딩 추가 후 배포 → `wrangler.collector-archive.example.jsonc`를 실제 두 D1 식별값으로 복사해 보관 Worker 배포다. 보관 Worker에는 공개 URL이 없다. 기존 Context의 `/harness/source`는 해당 수집본의 운영 자료가 옮겨진 경우 보관 DB에서 같은 자료를 읽는다. 새 수집본의 업로드와 완전성 검사는 지금과 같은 수집 API를 사용하므로 수집 서버 배치를 바꾸지 않아도 된다.
+
+용량 복구 뒤에는 `GET /collector/status`의 `active.end`가 전날까지 갱신되고 예상 상품 수를 포함하는지 확인한다. 수집기는 마지막 정상본을 유지하므로 `active.end`가 늦으면 `journalctl -u cmo-refresh.service`에서 수집·업로드·게시 중 어디까지 끝났는지 확인한다. 보관 Worker의 트리거 실패와 두 D1 용량도 함께 확인한다. R2 구독 또는 Workers Paid 전환은 필요 없다.
+
+완전히 이전한 과거 수집본을 파일로 복구하려면 보관 D1의 `collector_archive` 테이블만 SQL로 내보내고, 격리한 로컬 SQLite에 불러온다. `node scripts/restore_collector_archive.mjs <archive.sqlite> <sync_id> <새 출력 폴더>`로 복구한다. 매니페스트의 상품과 고객 배치 전부를 SHA-256과 대조한 뒤 기존 수집기 내보내기 형식으로 저장한다. 일부 자료만 있는 수집본은 검증에서 실패하며, 이 명령은 운영 수집본을 교체하지 않는다.
+
 ## 공식 API 근거와 범위
 
 - [커머스 인증](https://apicenter.commerce.naver.com/docs/auth): bcrypt 서명, OAuth 토큰, `401/GW.AUTHN` 재발급.

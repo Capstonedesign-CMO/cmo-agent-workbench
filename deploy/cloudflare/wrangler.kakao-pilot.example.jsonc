@@ -1,0 +1,25 @@
+{
+ "name": "your-cmo-kakao-pilot",
+ "main": "kakao-pilot-worker.mjs",
+ "compatibility_date": "2026-10-05",
+ "workers_dev": true,
+ "preview_urls": false,
+ "observability": {"enabled": false},
+ "assets": {"directory":"./kakao-assets","binding":"KAKAO_GUIDE_ASSETS"},
+ "services": [{"binding":"CONTENT_API","service":"YOUR_PRIVATE_CMO_API_WORKER"}],
+ "queues": {
+   "producers":[{"binding":"KAKAO_CONTENT_QUEUE","queue":"cmo-kakao-content"}],
+   "consumers":[{"queue":"cmo-kakao-content","max_batch_size":1,"max_batch_timeout":1,"max_retries":2}]
+ },
+ "d1_databases": [
+   {"binding":"DB","database_name":"YOUR_CAPTURE_DATABASE","database_id":"YOUR_CAPTURE_DATABASE_ID"},
+   {"binding":"PILOT_DB","database_name":"YOUR_PILOT_DATABASE","database_id":"YOUR_PILOT_DATABASE_ID"}
+ ],
+ "vars": {"KAKAO_OWNER_MVP":"1","CMO_PUBLIC_ORIGIN":"https://YOUR_WORKBENCH_DOMAIN"}
+ // Secrets: KAKAO_SKILL_TOKEN, KAKAO_BOT_ID, KAKAO_PILOT_USER_HASH.
+ // Optional teammate account: KAKAO_PILOT_TEST_USER_HASH.
+ // The private CONTENT_API Worker owns OPENAI_API_KEY and CMO_TRACKING_SECRET.
+ // Skill URL: https://YOUR_WORKER_DOMAIN/kakao/skill
+ // Configure X-CMO-Kakao-Token header in both Skill URL and Test URL settings.
+ // Enable Callback in the responding block and publish the bot.
+}

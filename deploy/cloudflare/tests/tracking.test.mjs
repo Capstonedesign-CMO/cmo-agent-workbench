@@ -1,4 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';import {webcrypto} from 'node:crypto';
+import {contentBody} from '../kakao-content.mjs';
 import api from '../api.mjs';import gateway from '../gateway.mjs';import {Store,sameContext} from '../storage.mjs';import {publicRedirect,trackingSummary,addTrackingContext,saveTrackingReview,trackingDestination,contentDestination,resolvedContentDestination} from '../tracking.mjs';import {checkContent} from '../content.mjs';import {makeContext,messages,referenceCatalog} from '../core.mjs';
 globalThis.crypto ||= webcrypto;
 test('old archived Context accepts absent optional tracking analysis without ignoring actual observations',()=>{const old={analysis:{orders:{}},created_at:'old'},fresh={analysis:{orders:{},channel_response:null},created_at:'new'};assert.equal(sameContext(old,fresh),true);fresh.analysis.channel_response={items:[{metric:{recent:'2'}}]};assert.equal(sameContext(old,fresh),false);});
@@ -9,6 +10,47 @@ function setup(){const c=new DatabaseSync(':memory:');c.exec('PRAGMA foreign_key
  const call=async(p,b)=>{const r=await api.fetch(new Request('https://test.example'+p,b===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}),env);return {status:r.status,value:await r.json()};};return {c,db:new Store(binding),env,call};}
 const ua='Mozilla/5.0 Safari/605.1.15';
 const request=(id,headers={},method='GET')=>new Request('https://test.example/r/'+id,{method,headers:{'User-Agent':ua,'CF-Connecting-IP':'192.0.2.1',...headers}});
+test('Kakao evidence relay fixes the model and response budget and stays off the public API',async()=>{
+ const f=setup();
+ let forwarded=0;
+ const env={...f.env,OPENAI_API_KEY:'mock',MODEL_FETCH:async(url,options)=>{
+  forwarded++;
+  assert.equal(url,'https://api.openai.com/v1/responses');
+  const requestBody=JSON.parse(options.body);
+  assert.equal(requestBody.store,false);
+  assert.equal(requestBody.max_output_tokens,300);
+  assert.deepEqual(requestBody.text.format.schema.properties.evidence_ids.items.enum,[1]);
+  return Response.json({status:'completed'});
+ }};
+ const path='/internal/kakao/evidence',body=JSON.stringify({input:'테스트 근거',ids:[1],max_output_tokens:100000});
+ const requestTo=host=>new Request('https://'+host+path,{method:'POST',body});
+ assert.equal((await api.fetch(requestTo('cmo-internal'),env)).status,200);
+ assert.equal((await api.fetch(requestTo('test.example'),env)).status,404);
+ assert.equal(forwarded,1);
+});
+test('Kakao drafts keep the writer and send independent review to GPT-6.1 Sol',async()=>{
+ const f=setup(),models=[];
+ f.c.prepare("UPDATE stores SET store_url=? WHERE store_id='imwood'").run('https://smartstore.naver.com/imwood');
+ const env={...f.env,CMO_LLM_PROVIDER:'openai',CMO_LLM_MODEL:'gpt-5-mini',OPENAI_API_KEY:'mock',
+  CMO_REVIEW_PROVIDER:'gemini',CMO_REVIEW_MODEL:'gemini-3.1-flash-lite',CMO_REVIEW_MAX_OUTPUT_TOKENS:'4096',
+  MODEL_FETCH:async(url,request)=>{
+   assert.equal(url,'https://api.openai.com/v1/responses');
+   const payload=JSON.parse(request.body),input=JSON.parse(payload.input.at(-1).content);
+   models.push(payload.model);
+   const {product_name,landing_url}=input.facts;
+   const draft={title:product_name,body:product_name+'\n'+landing_url,hashtags:[],claims:[{text:product_name,source_ref:'product_name',source_quote:product_name}],warnings:[]};
+   const reviewed=Object.fromEntries(Object.keys(payload.text.format.schema.properties).map(key=>[key,key==='findings'?[]:true]));
+   const result=payload.model==='gpt-6.1-sol'?reviewed:draft;
+   return Response.json({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(result)}]}]});
+  }};
+ const r=await api.fetch(new Request('https://cmo-internal/content/pilot/generations',{
+  method:'POST',body:JSON.stringify(contentBody({id:'sol-review',product_id:'1001',channel:'blog'})),
+ }),env);
+ assert.equal(r.status,200);
+ const draft=await r.json();
+ assert.equal(draft.status,'completed',JSON.stringify(draft.validation));
+ assert.deepEqual(models,['gpt-5-mini','gpt-6.1-sol']);
+});
 async function draft(f,key='track-draft-01',target='product'){const r=await f.call('/content/generations',{target_type:target,product_id:target==='product'?'1001':null,brief:{channel:'blog',goal:'introduce',store_facts:target==='store'?'원목 공방':'',landing_url:'https://smartstore.naver.com/imwood/products/2001?foo=bar'},idempotency_key:key});assert.equal(r.status,200,JSON.stringify(r.value));assert.equal(r.value.status,'completed',JSON.stringify(r.value));return r.value;}
 async function publish(f,g,key='track-publication-01',posted='2026-09-02T00:00:00+09:00'){const link=g.input.tracking;f.c.prepare('UPDATE tracking_links SET created_at=? WHERE link_id=?').run('2026-09-01T00:00:00+09:00',link.link_id);const r=await f.call('/content/generations/'+g.id+'/publications',{version_id:g.current_version_id,url:'https://blog.naver.com/example/1',posted_at:posted,confirmed:true,idempotency_key:key});assert.equal(r.status,200,JSON.stringify(r.value));return r.value;}
 
@@ -25,6 +67,34 @@ test('generation link is idempotent and mandatory; drafts do not create publicat
  const f=setup(),g=await draft(f),id=g.input.tracking.link_id,again=await draft(f);assert.equal(again.id,g.id);assert.equal(f.c.prepare('SELECT count(*) n FROM tracking_links').get().n,1);assert.ok(g.result.body.includes(g.input.tracking.url));
  const noLink=checkContent({...g.result,body:g.result.body.replace(g.input.tracking.url,'')},g.input,g.policy.settings);assert.ok(noLink.issues.some(i=>i.code==='TRACKING_LINK_REQUIRED'));
  const r=await publicRedirect(f.db,f.env,request(id),id);assert.equal(r.status,302);const target=new URL(r.headers.get('Location'));assert.equal(target.searchParams.get('foo'),'bar');assert.equal(target.searchParams.get('utm_source'),'blog');assert.equal(target.searchParams.get('utm_content'),id);assert.equal(f.c.prepare('SELECT sum(qualified_clicks) n FROM tracking_daily').get().n,0);assert.equal(f.c.prepare('SELECT count(*) n FROM publications').get().n,0);assert.equal((await trackingSummary(f.db)).items.length,0);
+});
+
+test('Kakao content uses the selected channel and collected product link before proceeding to publication and clicks',async()=>{
+ const f=setup();
+ f.c.prepare("UPDATE stores SET store_url=? WHERE store_id='imwood'").run('https://smartstore.naver.com/imwood');
+ const pid='1001';
+ const body=contentBody({id:'pilot-track-canonical',product_id:pid,channel:'blog'});
+ const path='/content/pilot/generations';
+ assert.equal((await f.call(path,{...body,brief:{...body.brief,landing_url:'https://smartstore.naver.com/other/products/123'}})).status,422);
+ const secret=f.env.CMO_TRACKING_SECRET; delete f.env.CMO_TRACKING_SECRET;
+ assert.equal((await f.call(path,body)).status,503);
+ assert.equal(f.c.prepare('SELECT count(*) n FROM content_generations').get().n,0);
+ f.env.CMO_TRACKING_SECRET=secret;
+ const result=await f.call(path,body);
+ assert.equal(result.status,200,JSON.stringify(result.value));
+ const g=result.value,link=g.input.tracking;
+ assert.equal(g.status,'completed');
+ assert.equal(link.product_id,pid);
+ assert.equal(link.channel,'blog');
+ assert.match(link.destination_url,/^https:\/\/smartstore\.naver\.com\/imwood\/products\/\d+$/);
+ assert.ok(g.result.body.includes(link.url));
+ assert.equal((await f.call(path,body)).value.id,g.id);
+ const second=await f.call(path,{...body,idempotency_key:'pilot-track-second-post'});
+ assert.notEqual(second.value.input.tracking.link_id,link.link_id);
+ await publish(f,g,'pilot-track-publication');
+ const click=await publicRedirect(f.db,f.env,request(link.link_id),link.link_id,'2026-09-03T01:00:00Z');
+ assert.equal(click.status,302);
+ assert.equal((await trackingSummary(f.db,'imwood',pid,'2026-09-04T00:00:00Z')).items[0].clicks,1);
 });
 
 test('atomic publication lineage, bots, HEAD, prefetch and fixed-window duplicates; original identifiers never stored',async()=>{

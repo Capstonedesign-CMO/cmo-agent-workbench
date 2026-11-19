@@ -2,12 +2,42 @@
 
 상품·주문·검색광고 자료를 같은 상품과 기간으로 정리하고, **먼저 확인할 상품과 실행할 작업 후보를 근거·조건·다음 확인 지표와 함께 제공**하는 프로젝트입니다.
 
-현재는 두 경로를 함께 관리합니다.
+## 팀 개발 시작
 
-- **기존 MVP**: 상품 분석 → 제안·콘텐츠 생성 및 검사 → 판매자 선택 → 적용 기록 → 성과 관측 → 다음 입력에 사례 반영.
-- **MVP ver2**: 구조화된 자료 → 코드 기반 Case 판정 → Top3 → 카탈로그 기반 Action 최대 4개. 읽기 전용이며 모델 호출이나 실제 스토어 변경을 수행하지 않습니다.
+Python 3.11 이상과 Node.js 22 이상을 사용합니다. 저장소 루트에서 합성 데이터 기반 로컬 화면을 준비합니다.
 
-Jev·GPT 선택 비교와 Prophet 예측 비교는 독립 실험입니다. 현재 MVP ver2가 이 모델들을 실시간 호출한다고 표시하지 않습니다.
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[dev,collector]'
+npm ci --prefix deploy/cloudflare
+.venv/bin/python scripts/build_catalog_v05.py
+.venv/bin/python scripts/build_cloudflare.py
+node deploy/cloudflare/build-validators.mjs
+node scripts/prepare_demo_workbench.mjs
+```
+
+마지막 명령은 합성 자료를 로컬 미리보기 입력으로 저장합니다. 기존 `var/mvp-v2/catalog.json` 또는 `records.json`이 있으면 중단하므로, 수집본을 가진 개발자는 생략합니다.
+
+화면별 서버를 별도 터미널에서 실행합니다.
+
+| 화면 | 실행 명령 | 주소 |
+|---|---|---|
+| 기본 API·콘텐츠 지침 편집 | `.venv/bin/python -m uvicorn cmo_context.api:app --app-dir src --host 127.0.0.1 --port 8010 --reload` | `http://127.0.0.1:8010/content/lab`, API 명세 `/docs` |
+| 의사결정 MVP ver2 | `node scripts/preview_mvp_v2.mjs` | `http://127.0.0.1:8800/mvp-v2` |
+| 카카오 판매자 화면 미리보기 | `CMO_KAKAO_OWNER_MVP=1 CMO_CHAT_PORT=8813 node scripts/preview_chat_mvp.mjs` | `http://127.0.0.1:8813/kakao-mvp` |
+
+기본 API는 mock 모델, 채팅 미리보기의 홍보글은 테스트 문안을 사용합니다. 로컬 콘텐츠 지침 실험은 `OPENAI_API_KEY`를 환경변수에 넣고 화면에서 실행할 때 유료 호출합니다. 환경변수 이름은 [.env.example](.env.example)에 있으며 애플리케이션은 파일을 자동 로드하지 않습니다.
+
+운영 워크벤치는 gateway → 내부 API / MVP ver2 API, 카카오는 Skill Worker → Queue → 내부 콘텐츠 API → Kakao Callback으로 연결합니다. 운영 DB·배포 설정·키는 각 환경에 주입합니다. [Cloudflare 배포·DB 초기화](deploy/cloudflare/README.md), [네이버 수집 서버](deploy/collector/README.md).
+
+## 현재 기능
+
+- **의사결정** — 수집·정제·지표 계산 → Case 판정 → 코드 기반 Top3 → Action 후보와 적용 조건. Prophet 주간성 단순화 결과를 저장해 기대 판매량과 이상 징후를 함께 확인합니다. 같은 후보의 코드·Jev·GPT 결과를 비교하고 저장합니다.
+- **콘텐츠 생성·평가** — A·B·C·C+·D 지침 편집, 상품·채널별 문안 비교, 같은 페르소나를 이용한 게시글 열기·링크 클릭 의향 평가와 실행 기록을 제공합니다. C+는 출처가 있는 같은 채널 원문 발췌를 입력에 추가합니다.
+- **카카오 MVP** — 상품 이미지·추천 근거·작업 안내, 적용 여부·의견·날짜 기록, 상품·채널 선택 후 홍보글 작성과 완성본 자동 전달을 연결합니다. 운영 계정·팀 테스트 계정·개발 DB를 구분합니다.
+- **데이터 운영** — 최신·직전 정상본과 업로드 중 자료를 보호하고, 보관본의 내용 일치를 확인한 뒤 정리하는 수집본 보관·복원 경로를 제공합니다.
+
+Top3 선정은 코드가 담당합니다. Jev·GPT는 조건 검사를 통과한 Action 후보를 비교합니다. 예측은 수집본이 갱신될 때 별도 Python 배치에서 계산합니다.
 
 ## 전체 계층 흐름
 
@@ -18,21 +48,21 @@ flowchart TD
     P --> F[3 계산: 주문·광고 지표 · 기간 비교 · 근거 참조]
     F --> C[DecisionInput: 사실 팩 · 자료 가용성 · 선택적 예측]
     C --> D[4 문제 탐지: 코드 규칙 · 게이트]
-    X[평균 · 전주 요일 · Prophet 비교 실험] -. 상품·수집본·기간이 맞는 결과만 .-> C
+    X[Prophet 배치 · 평균 비교] --> C
     D --> T[Top3 우선 검토 상품]
     T --> A[5 Action Catalog: Case 연결 · 적용/제외 조건]
     A --> G[코드로 후보 필터링]
-    G --> S[6 현재 MVP ver2: 코드 후보 정렬]
-    G -. 같은 선택 요청으로 비교 .-> M[GPT · Jev 실험 선택기]
+    G --> S[6 코드 후보 정렬]
+    G --> M[GPT · Jev 후보 비교 · 결과 저장]
     S --> V[7 최종 검사: ID · 상품 · 근거 · 조건 · 결과 규격]
-    M -. 실험 경로 .-> V
+    M --> V
     V --> U[8 화면: 작업 · 이유 · 위치 · 조건 · 다음 지표]
-    U -. 기존 MVP에서 관리 .-> L[선택 · 적용 · 반영 확인 · 성과 관측]
+    U --> L[카카오 · 기존 MVP의 적용·의견·성과 기록]
     L --> K[검토된 사례]
     K --> C
 ```
 
-실선은 구현된 데이터·코드 연결, 점선은 실험 연결 또는 기존 MVP와의 연결 경계입니다. 예측 오차를 판매 감소 원인이나 개선 효과로 바꾸지 않습니다.
+의사결정 입력과 후보·결과 규격을 공유하며, 선택기·예측기를 같은 경계에서 교체합니다. 단계별 구현과 평가 범위는 아래 표에 정리했습니다.
 
 ## 계층별 개발 내용과 설계 이유
 
@@ -41,9 +71,9 @@ flowchart TD
 | 1. 수집 | 요청 실패·페이지 누락을 판매 0으로 오해 | 원형 응답과 manifest, 요청 단계·상태·수집 시각 보존. 고객 식별값 제외. 추가 자료는 API 권한·수집 상태에 따라 구분 | `collector/capture.py`, `collector/extended.py`, `collector/clients.py` · `test_collector.py` |
 | 2. 정제·연결 | 다른 상품·광고·기간의 값 혼입 | 원상품·채널상품 ID 대응, 주문 변경·중복 처리, 광고 연결의 검증 상태와 유효 기간 확인, 상세 HTML 텍스트 추출 | `adapters.py`, `html_content.py` · `test_adapters.py`, `test_ad_mapping.py` |
 | 3. 지표·입력 | 원형 필드 의미 오해, 과도한 입력, 분모 혼동 | 기간 합계로 CTR·CPC·CVR·ROAS 계산. 최초·잔여 주문 구분. Decimal·단위·기간·출처·누락 상태를 포함하는 Context와 DecisionInput | `metrics.py`, `service.py`, `source_details.py`, `source_enrichment.py`, `decision_input.py` · `test_source_details.py`, `test_context.py` |
-| 4. 문제·상품 선정 | 작은 표본·큰 주문 1건·등록 재고를 과해석 | 게이트와 수집 조건을 먼저 확인. MVP ver2는 지원하는 Case의 확인 가능한 조건과 임시 코드 우선순위 사용. 예측은 별도 비교 | `deploy/cloudflare/mvp-v2.mjs`, `scripts/compare_forecast_top3.py` · `mvp-v2.test.mjs`, `test_forecast_top3.py` |
+| 4. 문제·상품 선정 | 작은 표본·큰 주문 1건·등록 재고를 과해석 | 게이트와 수집 조건을 먼저 확인. MVP ver2는 지원하는 Case의 확인 가능한 조건과 임시 코드 우선순위 사용. Prophet 주간성 단순화의 일별 예측 구간 이탈(H01/H02)을 보조 점검 신호로 연결 | `deploy/cloudflare/mvp-v2.mjs`, `scripts/compare_forecast_top3.py` · `mvp-v2.test.mjs`, `test_forecast_top3.py` |
 | 5. 작업 정의·조립 | 자유형 문장에서 행동을 다시 추출, 부적절한 실행 조건 | Case와 Action ID·연결·대상·후속 지표를 버전 관리. 공통 결과 아래 설정·운영·콘텐츠·관찰 등 서로 다른 작업 내용을 표현 | `config/decision-v2/`, `decision_pipeline.py`, `web/action-lab/engine.mjs` · `test_decision_pipeline.py`, `action-composition.test.mjs` |
-| 6. 후보 선택 | 명확한 조건 판정과 맥락 선택이 한 모델에 혼재 | 조건이 미확인/거짓인 후보는 코드로 제외. 후보 0개는 보류, 1개는 코드 처리. 여러 후보의 비교만 선택기 교체. ver2는 코드, GPT·Jev는 합성 사례 실험 | `decision_pipeline.py`, `experiments/decision_workflow/` · `test_live_action_protocol.py` |
+| 6. 후보 선택 | 명확한 조건 판정과 맥락 선택이 한 모델에 혼재 | 조건 검사는 코드, 여러 후보의 비교는 교체 가능한 선택기가 담당. ver2의 코드 정렬과 GPT·Jev 비교 결과를 같은 화면에서 확인 | `decision_pipeline.py`, `mvp-v2-compare.mjs`, `experiments/decision_workflow/` · 선택기 계약·게이트 테스트 |
 | 7. 최종 검증 | 없는 Action·다른 상품 근거·범위 밖 결과 수락 | ID·중복·출처·필수 조건·최대 선택 수·결과 구조 검증. 생성 경로는 출력 하네스와 별도 검토·재작성·호출 실패 기록 | `decision_pipeline.py`, `output_harness.py`, `deploy/cloudflare/harness.mjs` · 관련 Python/JS 테스트 |
 | 8. 화면·기억 | 단발 답변 뒤 실행과 후속 확인 단절 | MVP ver2의 Top3·작업 카드. 기존 MVP의 선택·적용·반영 확인·게시·클릭·성과·검토 사례 저장 | `web/mvp-v2/`, `execution.py`, `deploy/cloudflare/tracking.mjs`, `service-data.mjs` · 실행/성과/추적 테스트 |
 
@@ -63,11 +93,11 @@ flowchart TD
 |---|---|---|
 | 수집·정제·Context | 코드와 합성 회귀 테스트, 저장 스냅샷 경로 구현 | 확장 API별 권한·응답·기간·실제 수집 완료 확인 |
 | 확장 판단 입력 | 19개 자료 영역의 가용성·한계·출처와 선택적 예측 계약 | 자료가 추가돼도 해당 영역 전체가 수집됐다고 가정하지 않음 |
-| MVP ver2 | 지원 Case 부분 판정 → 코드 Top3 → Action 최대 4개 → 읽기 전용 UI | 미지원 Case 전체 구현·순위의 판매자 평가 |
+| MVP ver2 | 지원 Case 판정 → 코드 Top3 → Action 후보 → 코드·Jev·GPT 비교 UI | 미지원 Case와 순위·추천 작업의 판매자 평가 |
 | Case / Action | Case v0.5: 51개 / Action v0.3 계승: 50개, CT03 안내 로컬 보완 | 정식 새 Action 수신본 통합·임계값 검증 |
-| 예측 | 평균·전주 같은 요일·Prophet을 시간 순서로 비교하는 실험 | 자동 학습·상품별 모델 등록·운영 탐지 연결 |
-| 선택기 | 공통 Context/Candidate/Selector/검사 경계, GPT·Jev 비교 코드 | 복잡한 실제 사례·독립 평가·운영 호출 연결 |
-| 실행 이력·콘텐츠 | 기존 MVP의 선택·실행 기록·게시 기록·추적 링크·성과 확인 | 자동 외부 게시·실제 스토어 변경은 미연결 |
+| 예측 | Prophet 주간성 단순화 배치·저장·H01/H02 연결, 평균 기준 표시 | 업종·기간 확장과 장기 시즌 평가 |
+| 선택기 | 공통 Context/Candidate/Selector/검사 경계, 같은 후보의 GPT·Jev 실제 비교·저장 | 복잡한 실제 사례와 독립 평가 |
+| 실행 이력·콘텐츠 | 카카오 적용·의견 기록, 콘텐츠 지침·페르소나 평가, 초안 자동 전달·추적 링크 | 판매자 시범 사용과 실제 작업·게시물 성과 검증 |
 
 ### Case v0.5와 SEO 점검
 
@@ -112,7 +142,7 @@ Python 3.11 이상, Cloudflare 코드·독립 UI 확인에는 Node.js 22 이상�
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.lock.txt
+.venv/bin/python -m pip install -e '.[dev,collector]'
 .venv/bin/python -m uvicorn cmo_context.api:app --app-dir src --host 127.0.0.1 --port 8010 --reload
 ```
 
@@ -156,6 +186,8 @@ cd deploy/cloudflare
 node build-validators.mjs
 npm test
 ```
+
+Prophet 학습은 선택 의존성입니다. 필요한 개발자는 `.venv/bin/python -m pip install -e '.[forecast]'` 후 `CMO_FORECAST_PYTHON`을 해당 Python 경로로 지정합니다. 기본 테스트에서는 Prophet 미설치 시 실제 학습 테스트 1개를 건너뛰며, 설치된 환경에서는 함께 실행합니다. 작업 안내 이미지 재생성은 assets extra와 한글 폰트가 필요합니다.
 
 Cloudflare 전체 테스트는 빌드 단계에서 생성한 스키마/fixture 모듈을 사용합니다. 빌드에서는 로컬 입력 경로에 실제 자료를 두었는지 먼저 확인하세요. 모델 호출·배포는 수행하지 않습니다. 생성 파일은 Git에서 제외합니다.
 
@@ -214,3 +246,23 @@ Action Lab은 목표·관측·선행 조건에서 하위 작업을 조립하고 
 - PR: 변경 이유·관련 계층·검증 결과·미연결 범위를 작성하고 검토 후 `main`에 병합합니다.
 - 카탈로그·입력·평가 정책 변경은 버전을 남깁니다. 기존 평가 정답을 결과를 본 뒤 수정하지 않습니다.
 - 메시지를 검토받은 뒤 커밋하며 키·자료·발표물이 staged 파일에 섞이지 않았는지 확인합니다.
+
+## 사장님 채팅 MVP
+
+`node scripts/preview_chat_mvp.mjs` → `http://127.0.0.1:8801/chat-mvp`
+
+합성 자료 또는 저장 수집본의 Top3·Action 후보를 카카오톡 스타일 웹 화면에서 확인하고, 적용·보류·판매자 메모를 기록합니다. 로컬 미리보기 기록은 `var/chat-pilot/`에 저장됩니다. 화면별 흐름과 기록 API는 [채팅 파일럿 문서](docs/chat-pilot.md)를 참고하세요.
+
+카카오 Skill 응답 미리보기는 같은 서버의 `/kakao-mvp`입니다. 판매자 모드는 `CMO_KAKAO_OWNER_MVP=1`로 실행합니다. 운영 채널은 별도 HTTPS Skill Worker와 Queue·Callback을 사용합니다. [카카오 연결·DB 초기화](docs/kakao-pilot.md)에 계정 구분, 카드 응답과 초안 자동 전달 설정을 정리했습니다.
+
+## 기능별 개발 위치
+
+| 개발 영역 | 주요 파일 | 함께 확인할 내용 |
+|---|---|---|
+| 지표·Case·Top3·Action | `mvp-v2.mjs`, `mvp-v2-context.mjs`, `config/decision-v2/` | 숫자·기간·자료 가용성·적용 조건 |
+| Jev·GPT 후보 비교 | `mvp-v2-compare.mjs` | 같은 입력·후보·점수 척도, 수집본별 캐시 |
+| 홍보 지침·평가 | `config/content-lab/`, `content-lab*.mjs`, `web/content-lab/` | 편집 지침 반영, 발췌 출처, 문안·페르소나·호출 기록 |
+| 챗봇·성과 기록 | `kakao-pilot*.mjs`, `kakao-content.mjs`, `chat-pilot.mjs` | Skill 응답·콜백·적용일·의견·중복 처리 |
+| 수집·예측·보관 | `collector-sync.mjs`, `collector-archive.mjs`, `scripts/*forecast*` | 수집본 일치·학습 기간·보관본 검증 |
+
+Worker 파일은 `deploy/cloudflare/`, 화면은 `src/cmo_context/` 기준입니다. 운영 자격 증명과 로컬 개발 환경은 각자 관리합니다. API 필드나 Action 규격을 바꿀 때는 사용하는 코드·화면·검증·문서를 같은 PR에 반영합니다.

@@ -21,6 +21,11 @@
       "database_name": "cmo-workbench",
       "database_id": "YOUR_D1_DATABASE_ID",
       "migrations_dir": "migrations"
+    },
+    {
+      "binding": "COLLECTOR_ARCHIVE",
+      "database_name": "cmo-collector-archive",
+      "database_id": "YOUR_ARCHIVE_D1_DATABASE_ID"
     }
   ],
   "vars": {

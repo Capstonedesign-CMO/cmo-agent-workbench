@@ -15,6 +15,15 @@
       "binding": "DB",
       "database_name": "YOUR_DATABASE_NAME",
       "database_id": "YOUR_D1_DATABASE_ID"
+    },
+    {
+      "binding": "WORKBENCH_RUNS",
+      "database_name": "YOUR_WORKBENCH_RUNS_DATABASE_NAME",
+      "database_id": "YOUR_WORKBENCH_RUNS_D1_DATABASE_ID"
     }
   ]
+  // Secrets: MVP_V2_SERVICE_KEY, OPENAI_API_KEY, OPENCODE_API_KEY.
+  // Use the same MVP_V2_SERVICE_KEY on the gateway.
+  // Apply content-lab.sql, content-lab-persona.sql and mvp-v2-compare.sql to WORKBENCH_RUNS.
+  // Apply mvp-v2-forecast.sql and chat-pilot.sql to DB.
 }
