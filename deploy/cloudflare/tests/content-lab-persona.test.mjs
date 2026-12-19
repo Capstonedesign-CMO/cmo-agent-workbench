@@ -73,6 +73,8 @@ test('persona compares saved copies with matched readers and persists both judgm
  assert.equal(result.valid,80);
  assert.deepEqual(result.scores[a],{opening:{yes:20,n:20},link:{yes:20,n:20}});
  assert.deepEqual(result.scores[b],result.scores[a]);
+ assert.deepEqual(result.evaluation_vectors[a].values,[1,1]);
+ assert.deepEqual((await request('tests/'+inputs.id)).data.evaluation_vectors[a],result.evaluation_vectors[a]);
  assert.equal(calls[0].messages[0].content.split('\n\n')[0],calls[1].messages[0].content.split('\n\n')[0]);
  assert.match(calls[0].messages[0].content,/A 제목$/);
  assert.doesNotMatch(calls[0].messages[0].content,/링크 방문|작성|A의 문안/);

@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const sandbox=vm.createContext({window:{}});
+vm.runInContext(fs.readFileSync('../../src/cmo_context/web/mvp/dashboard-periods.js','utf8'),sandbox);
+const {compare,defaults}=sandbox.window.CMODashboardPeriods;
+const rows=[{date:'2026-11-28',quantity:0,amount:0},{date:'2026-11-29',quantity:2,amount:200},{date:'2026-11-30',quantity:1,amount:100},{date:'2026-12-01',quantity:3,amount:300},{date:'2026-12-02',quantity:2,amount:200},{date:'2026-12-03',quantity:4,amount:400}];
+const dates={before_start:'2026-11-28',before_end:'2026-11-30',after_start:'2026-12-01',after_end:'2026-12-03'};
+test('compares inclusive equal-length windows across a month boundary',()=>{const c=compare(rows,dates);assert.equal(c.before.total,3);assert.equal(c.after.total,9);assert.equal(c.difference,6);assert.equal(c.change_percent,200);assert.equal(c.before.days,3);assert.equal(compare(rows,dates,'amount').after.total,900);});
+test('rejects overlapping, unequal, invalid and inverted date windows',()=>{assert.match(compare(rows,{...dates,before_end:'2026-12-01'}).error,/겹치/);assert.match(compare(rows,{...dates,after_end:'2026-12-02'}).error,/일수/);assert.match(compare(rows,{...dates,before_start:'2026-02-30'}).error,/날짜/);assert.match(compare(rows,{...dates,before_start:'2026-12-02'}).error,/시작일/);});
+test('missing, null or duplicate dates never become zero or an increased complete result',()=>{for(const changed of [rows.slice(1),rows.map(r=>r.date==='2026-11-29'?{...r,quantity:null}:r),[...rows,rows[1]]]){const c=compare(changed,dates);assert.equal(c.before.total,null);assert.equal(c.difference,null);assert.equal(c.change_percent,null);assert.equal(c.complete,false);}});
+test('real zero is retained without dividing by a zero baseline',()=>{const c=compare(rows.map(r=>r.date<'2026-12-01'?{...r,quantity:0}:r),dates);assert.equal(c.before.total,0);assert.equal(c.after.total,9);assert.equal(c.difference,9);assert.equal(c.change_percent,null);});
+test('default periods are adjacent seven-day windows; unavailable rows produce no defaults',()=>{const d=defaults(rows);assert.equal(d.before_start,'2026-11-20');assert.equal(d.before_end,'2026-11-26');assert.equal(d.after_start,'2026-11-27');assert.equal(d.after_end,'2026-12-03');assert.equal(defaults([]),null);});
+test('dashboard tolerates unavailable daily rows even when date query parameters exist',async()=>{
+ const {dashboardFacts}=await import('../store-dashboard.mjs');
+ const catalog={items:[],previous:{start:'2026-11-01',end:'2026-11-07'},recent:{start:'2026-11-08',end:'2026-11-14'}};
+ const d={status:'ready',...dashboardFacts(catalog),daily:[]},ctx=vm.createContext({window:{},location:{search:'?dash_before_start=2026-11-28'},state:{screen:'dashboard'},render:()=>{},liveApi:async p=>p==='/tracking'?{channels:[]}:d,storeLoading:()=>''});
+ vm.runInContext(fs.readFileSync('../../src/cmo_context/web/mvp/dashboard-periods.js','utf8'),ctx);
+ vm.runInContext(fs.readFileSync('../../src/cmo_context/web/mvp/dashboard.js','utf8'),ctx);
+ await ctx.window.CMODashboard.load();assert.doesNotThrow(()=>ctx.window.CMODashboard.render());assert.doesNotMatch(ctx.window.CMODashboard.render(),/id="dash-period-form"/);
+});

@@ -8,6 +8,7 @@ from typing import Protocol
 import httpx
 
 from .decision_contract import Usage
+from .openai_runtime import OPENAI_MODEL, OPENAI_REASONING_EFFORT
 from .prompts import strict_schema
 from .gemini_contract import DEFAULT_GEMINI_MODEL, gemini_request
 
@@ -228,7 +229,7 @@ def model_from_environment() -> DecisionModel:
     if provider == "mock":
         return MockDecisionModel()
     if provider == "openai":
-        return OpenAIResponsesModel(model=os.getenv("CMO_LLM_MODEL", ""), api_key=os.getenv("OPENAI_API_KEY", ""))
+        return OpenAIResponsesModel(model=os.getenv("CMO_LLM_MODEL") or os.getenv("CMO_OPENAI_MODEL") or OPENAI_MODEL, api_key=os.getenv("OPENAI_API_KEY", ""), reasoning_effort=OPENAI_REASONING_EFFORT)
     if provider == "gemini":
         return GeminiGenerateContentModel(model=os.getenv("CMO_LLM_MODEL", "") or DEFAULT_GEMINI_MODEL,
                                           api_key=os.getenv("GEMINI_API_KEY", ""))

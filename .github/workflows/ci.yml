@@ -1,0 +1,46 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: deploy/cloudflare/package-lock.json
+      - name: Install Python dependencies
+        run: python -m pip install -e '.[dev,collector]'
+      - name: Install Worker dependencies
+        run: npm ci --prefix deploy/cloudflare
+      - name: Build synthetic catalog and Worker modules
+        run: |
+          python scripts/build_catalog_v05.py
+          python scripts/build_cloudflare.py
+          node deploy/cloudflare/build-validators.mjs
+          node scripts/build_pilot_admin_page.mjs --check
+      - name: Test Python
+        run: python -m pytest -q
+      - name: Test Workers
+        run: npm test --prefix deploy/cloudflare
+      - name: Prepare synthetic local preview
+        run: node scripts/prepare_demo_workbench.mjs

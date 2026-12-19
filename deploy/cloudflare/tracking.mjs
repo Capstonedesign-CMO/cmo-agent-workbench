@@ -1,3 +1,5 @@
+import {humanBaselineRedirect} from './human-baseline.mjs';
+import {recordComparisonRequest} from './ad-comparison.mjs';
 import {compareChannels} from './channel-planning.mjs';
 import {fault,now,hash} from './core.mjs';
 import {encoded} from './storage.mjs';
@@ -61,8 +63,10 @@ async function dedupToken(request,link,secret,time){
 const redirectReply=(location,status=302)=>new Response(location?'':'링크를 찾을 수 없습니다.',{status,headers:{...(location?{Location:location}:{}),'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'}});
 export async function publicRedirect(db,env,request,id,time=now()){
  if(!/^[a-f0-9]{32}$/.test(id)||!['GET','HEAD'].includes(request.method))return redirectReply(null,404);
+ await recordComparisonRequest(db,env,request,id,time,{requestClass,dedupToken});
  const link=(await db.rows('SELECT l.*,p.published_at FROM tracking_links l LEFT JOIN publications p ON p.publication_id=l.publication_id WHERE l.link_id=?',id))[0];
- if(!link||link.status==='disabled')return redirectReply(null,404);
+ if(!link)return humanBaselineRedirect(db,env,request,id,time,{requestClass,dedupToken,redirectReply,redirectLocation});
+ if(link.status==='disabled')return redirectReply(null,404);
  const location=redirectLocation(link);if(!location)return redirectReply(null,404);
  // Recording failures never prevent a visitor reaching the registered shop.
  try{

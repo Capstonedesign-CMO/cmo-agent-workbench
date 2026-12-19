@@ -2,6 +2,8 @@ import {ACTION_CATALOG as CATALOG} from './generated/action-catalog-v05.mjs';
 import {reviewSeo} from './seo-review.mjs';
 import {decisionContext,qualifyAction} from './mvp-v2-context.mjs';
 import {validatedForecast,FORECAST_METHOD} from './mvp-v2-forecast.mjs';
+import {contentPricing} from './content-pricing.mjs';
+import {withFeedbackMemory} from './action-feedback.mjs';
 const DAY=86400000;
 const shift=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*DAY).toISOString().slice(0,10);
 const n=x=>x===null||x===undefined||x===''?null:Number.isFinite(Number(x))?Number(x):null;
@@ -147,7 +149,7 @@ export function buildMvpV2(catalog,records,options={}){
   if(options.includeQaProducts){
    qaProducts.push({
     product_id:item.product_id,name:item.name,image_url:item.image_url,sale_status:item.sale_status,
-    price:n(record.product.price??item.price),registered_stock:n(record.product.stock_quantity),
+    price:n(record.product.price??item.price),pricing:contentPricing(record.product),registered_stock:n(record.product.stock_quantity),
     metrics:{paid_quantity:{previous:orders.before,recent:orders.recent}},ad_period:d.advertising,
    });
   }
@@ -176,14 +178,14 @@ export function buildMvpV2(catalog,records,options={}){
   const context=decisionContext(record,d,catalog),actions=actionCandidates(record,d,context),primary=d.cases.find(x=>x.id!=='I06');
   if(!primary||!actions.items.length)return null;
   const delta=Math.abs((item.metrics.paid_quantity?.recent||0)-(item.metrics.paid_quantity?.previous||0));
-  return {product_id:item.product_id,product_ref:item.product_ref,name:item.name,price:item.price,image_url:item.image_url,sale_status:item.sale_status,metrics:item.metrics,primary,cases:d.cases,actions:actions.items,comparison_candidates:actions.candidates,blocked_actions:actions.blocked,comparison_context:context,candidate_count:actions.candidate_count,weekly:d.weekly,baseline:d.baseline,forecast:d.forecast,ad_period:d.advertising,
-   catalog_version:CATALOG.version,action_catalog_version:CATALOG.action_catalog_version,seo_review:d.seo,priority:primary.priority,impact:{ad_cost:d.advertising.recent?.cost||0,unit_change:delta},source:{snapshot_id:catalog.snapshot_id,product_collected_at:record.product.collected_at},selector:{method:'code_priority',label:'Case 근거·적용 조건 기반 후보 정렬',model_called:false}};
+  return withFeedbackMemory({product_id:item.product_id,product_ref:item.product_ref,name:item.name,price:item.price,image_url:item.image_url,sale_status:item.sale_status,metrics:item.metrics,primary,cases:d.cases,actions:actions.items,comparison_candidates:actions.candidates,blocked_actions:actions.blocked,comparison_context:context,candidate_count:actions.candidate_count,weekly:d.weekly,baseline:d.baseline,forecast:d.forecast,ad_period:d.advertising,
+   catalog_version:CATALOG.version,action_catalog_version:CATALOG.action_catalog_version,seo_review:d.seo,priority:primary.priority,impact:{ad_cost:d.advertising.recent?.cost||0,unit_change:delta},source:{snapshot_id:catalog.snapshot_id,product_collected_at:record.product.collected_at,data_end:catalog.sales_period_end},selector:{method:'code_priority',label:'Case 근거·적용 조건 기반 후보 정렬',model_called:false}},options.pastCases||[],{storeId:catalog.store_id,asOf:options.today});
  }).filter(Boolean).sort((a,b)=>a.priority-b.priority||b.impact.ad_cost-a.impact.ad_cost||b.impact.unit_change-a.impact.unit_change||a.product_id.localeCompare(b.product_id));
  const orderChange={
   lost_orders:lostOrders,gained_orders:gainedOrders,declining_products:orderDeclines.length,
   biggest_declines:orderDeclines.sort((a,b)=>b.loss-a.loss||a.name.localeCompare(b.name)).slice(0,3),
  };
- return {version:'mvp-v2.prophet.1',catalog_version:CATALOG.version,action_catalog_version:CATALOG.action_catalog_version,store:{id:catalog.store_id,name:catalog.name},snapshot:{id:catalog.snapshot_id,collected_at:catalog.product_snapshot_at,start:catalog.collection_start,end:catalog.sales_period_end},periods:{previous:catalog.previous,recent:catalog.recent},store_summary:{orders_28d:storeOrders,biggest_gain:biggestGain,order_change:orderChange},compared_products:catalog.items.length,qualified_products:all.length,top3:all.slice(0,3).map((p,i)=>({...p,rank:i+1})),...(options.includeQaProducts?{qa_products:qaProducts}:{}),
+ return {version:'mvp-v2.prophet.1',catalog_version:CATALOG.version,action_catalog_version:CATALOG.action_catalog_version,store:{id:catalog.store_id,name:catalog.name},snapshot:{id:catalog.snapshot_id,collected_at:catalog.product_snapshot_at,start:catalog.collection_start,end:catalog.sales_period_end},periods:{previous:catalog.previous,recent:catalog.recent},store_summary:{orders_28d:storeOrders,biggest_gain:biggestGain,order_change:orderChange},compared_products:catalog.items.length,qualified_products:all.length,top3:all.slice(0,3).map((p,i)=>({...p,rank:i+1})),...(options.includeQaProducts?{qa_products:qaProducts}:{}),...(options.includeDailyCandidates?{daily_candidates:all}:{}),
   ...(options.includePilotObservations?{pilot_observations:Object.fromEntries(records.map(r=>[r.product.product_id,{orders:r.order_daily,advertising:r.advertising}]))}:{}),
   calculation:{supported_cases:SUPPORTED,total_cases:51,total_actions:50,forecast:{method:FORECAST_METHOD,ready_products:forecastReady,ranking_role:'H01/H02는 광고·운영·확인된 판매 변화 다음의 보조 점검 신호',fallback:'스냅샷·상품·기간·주문값이 일치하는 예측이 없으면 최근 평균만 표시'},ranking:'최근 주문·검증 광고비가 없는 판매중지 상품 제외 → 운영 상태 → 광고 변화 → 표본을 충족한 판매 변화 → Prophet 예측 구간 이탈 → 등록 정보 점검 → 관찰. 같은 단계는 광고비·수량 변화 순.',threshold_status:'Case v0.5 수신본 / Action v0.3 계승·태그 안내 보완. 수치 기준은 검증 전 가설이며, 수집 근거로 확인 가능한 조건만 계산.',not_connected:['Jev의 운영 기본 선택기 적용','연간 시즌 H03/H04 (1년 이상 자료 필요)','미수집 검색어·반품 사유·고객군 기반 Case','태그 의미 관련성·제한 태그 API 실시간 조회'],read_only:true},selection_policy:'후보 0개는 추가 확인, 단일 후보는 코드 처리. 최대 4개는 비교·검토 후보이며 모두 실행할 작업을 뜻하지 않습니다.'};
 }

@@ -2,7 +2,7 @@
   "version": "content-evaluation-0.2-draft",
   "status": "draft",
   "reviewed_at": "2026-11-07",
-  "scope": "SNS 홍보 게시글 채점표. config/content-principles.v1.json의 원칙 ID를 가리킨다(공통·채널·후킹·본문·전환). 코드에 연결하지 않음.",
+  "scope": "SNS 홍보 게시글 채점표 초안. config/content-lab/b-principles.json의 원칙 ID를 가리킨다(공통·채널·후킹·본문·전환). content-lab-b의 검사·모델 검토 및 평가 벡터에서 참조한다. 전체 항목이 모든 저장 실험에서 평가된 것은 아니며, 실제 수행 범위는 각 실행의 code/items와 관측 마스크로 확인한다.",
   "method": {
     "types": {
       "gate": "통과/실패. 하나라도 실패하면 점수와 관계없이 탈락하고 재작성한다(기존 max_rewrites 1). 재작성 후에도 실패하면 게시하지 않는다.",

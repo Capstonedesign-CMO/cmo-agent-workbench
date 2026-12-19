@@ -1,6 +1,6 @@
 {
   "name": "your-cmo-mvp-v2-api",
-  "main": "mvp-v2-worker.mjs",
+  "main": "mvp-v2-service.mjs",
   "compatibility_date": "2026-10-05",
   "workers_dev": false,
   "preview_urls": false,

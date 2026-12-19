@@ -1,12 +1,12 @@
 {
  "name": "your-cmo-kakao-pilot",
- "main": "kakao-pilot-worker.mjs",
+ "main": "kakao-pilot-service.mjs",
  "compatibility_date": "2026-10-05",
  "workers_dev": true,
  "preview_urls": false,
  "observability": {"enabled": false},
  "assets": {"directory":"./kakao-assets","binding":"KAKAO_GUIDE_ASSETS"},
- "services": [{"binding":"CONTENT_API","service":"YOUR_PRIVATE_CMO_API_WORKER"}],
+ "services": [{"binding":"CONTENT_API","service":"YOUR_PRIVATE_CMO_API_WORKER"},{"binding":"DECISION_API","service":"YOUR_MVP_V2_WORKER","entrypoint":"KakaoDecision"}],
  "queues": {
    "producers":[{"binding":"KAKAO_CONTENT_QUEUE","queue":"cmo-kakao-content"}],
    "consumers":[{"queue":"cmo-kakao-content","max_batch_size":1,"max_batch_timeout":1,"max_retries":2}]

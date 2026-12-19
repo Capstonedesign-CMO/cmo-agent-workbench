@@ -6,13 +6,25 @@ const MAX_CONCURRENT_REQUESTS = 3;
 const PENDING_MS = 35000;
 const MAX_QUESTION_CHARS = 1200;
 const FAST_REPLY_MS = 2200;
-const ANSWER_VERSION = 4;
+const ANSWER_VERSION = 6; // Current-price evidence; do not reuse base-price answers.
 const STATUS = '답변 확인';
 const todayButton = {label: '오늘의 제안', action: 'message', messageText: '오늘의 제안'};
 const cut = (value, length) => [...String(value ?? '')].slice(0, length).join('');
 const quantity = value => value == null ? '미확인' : Number(value).toLocaleString('ko-KR');
 const compact = text => text.normalize('NFKC').replace(/[\s?!.,。！？]/g, '');
 const qaProducts = overview => overview.qa_products || overview.top3;
+function priceDescription(product) {
+  const pricing=product?.pricing;
+  if (pricing) {
+    if (pricing.status!=='available'||!Number.isFinite(Date.parse(pricing.valid_until))||Date.now()>Date.parse(pricing.valid_until))
+      return '현재 할인 적용 가격을 확인하지 못했어요. 상품 페이지에서 확인해 주세요.';
+    return `확인된 상품 가격 ${quantity(pricing.current_price)}원`+
+      (pricing.discounted?` · 할인 전 기본가 ${quantity(pricing.base_price)}원`:'')+
+      `\n가격 확인 시각 ${pricing.observed_at}`;
+  }
+  return product?.price==null?'가격 정보가 아직 수집되지 않았어요.':
+    `등록 기본가 ${quantity(product.price)}원 · 현재 할인 적용 가격은 별도 확인이 필요해요.`;
+}
 const productById = (overview,id) => overview.top3.find(p=>p.product_id===id)||qaProducts(overview).find(p=>p.product_id===id);
 const namedProduct = (query, overview) => {
   const matches = qaProducts(overview).filter(p=>p.name&&query.includes(compact(p.name)));
@@ -182,7 +194,7 @@ function factsFor(overview, selected) {
     const q = p.metrics?.paid_quantity;
     const registered=qaProducts(overview).find(item=>item.product_id===p.product_id);
     const productFields=[`등록 상품명 ${p.name}`];
-    if ((registered?.price??p.price)!=null) productFields.push(`등록 판매가 ${quantity(registered?.price??p.price)}원`);
+    productFields.push(priceDescription(registered??p));
     if (registered?.registered_stock!=null) productFields.push(`등록 재고 ${quantity(registered.registered_stock)}개`);
     add('product',productFields.join(' · '));
     if (q?.previous != null && q?.recent != null) add('metric', '최근 28일 주문 ' + quantity(q.recent) + '개 · 직전 28일 ' + quantity(q.previous) + '개');
@@ -233,10 +245,9 @@ export function answerKakaoLookup(question, overview, selected) {
   if (/^(가격|판매가|재고)/.test(metric)) {
     if (days) return qaResponse('현재 등록 가격과 재고만 바로 확인할 수 있어요. 과거 값은 변경 이력을 확인해 주세요.');
     const registered=qaProducts(overview).find(p=>p.product_id===product.product_id);
-    const stock=metric.startsWith('재고'), value=stock?registered?.registered_stock:(registered?.price??product.price);
-    const label=stock?'등록 재고':'등록 판매가';
-    const line=value==null?`${label} 정보가 아직 수집되지 않았어요.`:`${label} ${quantity(value)}${stock?'개':'원'}`;
-    return qaResponse(`${product.name}\n${line}\n자료 기준일 ${overview.snapshot.end}`);
+    const stock=metric.startsWith('재고'), value=registered?.registered_stock;
+    const line=stock?(value==null?'등록 재고 정보가 아직 수집되지 않았어요.':`등록 재고 ${quantity(value)}개`):priceDescription(registered??product);
+    return qaResponse(`${product.name}\n${line}`+(stock?`\n자료 기준일 ${overview.snapshot.end}`:''));
   }
   const isOrder = metric.startsWith('주문');
   const window = isOrder ? 28 : 14;

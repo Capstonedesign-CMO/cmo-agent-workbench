@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';import {readFileSync} from 'node:fs';
 import {kakaoDraftReply,kakaoTurn,validateKakaoResponse} from '../kakao-pilot.mjs';
-import {kakaoDraftCallback} from '../kakao-content.mjs';
+import {kakaoDraftCallback,deliverDraftCallback,postDraftCallback} from '../kakao-content.mjs';
 import {ownerPilotResults,pilotDayOffset} from '../chat-pilot.mjs';
 import worker,{authorizeKakao,kakaoActorHash,saveKakaoTurn} from '../kakao-pilot-worker.mjs';
 const now=new Date('2026-11-03T03:00:00Z');
@@ -39,8 +39,7 @@ const firstText=template=>template.outputs[0].simpleText?.text||template.outputs
 async function tap(h,item){return h.say(item.messageText,item.extra);}
 async function firstOwnerAction(h){
  const top=await h.say('오늘의 제안');
- const actions=await tap(h,top.outputs[0].listCard.items[0]);
- return tap(h,actions.outputs[1].listCard.items[0]);
+ return tap(h,top.outputs[0].listCard.items[0]);
 }
 test('owner pilot shows three products, counts an opened action once and keeps a check separate from application',async()=>{
  const three={...overview,top3:['P1','P2','P3'].map((product_id,i)=>({...overview.top3[0],product_id,name:`상품 ${i+1}`}))};
@@ -48,17 +47,16 @@ test('owner pilot shows three products, counts an opened action once and keeps a
  const top=await selection.say('오늘의 제안');
  assert.deepEqual(top.outputs[0].listCard.items.map(row=>row.extra.product_id),['P1','P2','P3']);
  assert.equal(selection.events.length,0);
- const actions=await tap(selection,top.outputs[0].listCard.items[1]);
- const option=actions.outputs[1].listCard.items[0];
- assert.equal(option.extra.product_id,'P2');
+ const option=top.outputs[0].listCard.items[1];
  await tap(selection,option);
  assert.equal(selection.events[0].product_id,'P2');
  await tap(selection,option);
  assert.equal(selection.events.length,1);
  const h=ownerHarness(overview);
- assert.deepEqual(cardButtons(await h.say('시작')).map(b=>b.label),['오늘의 제안','홍보글 만들기','기록·결과']);
+ assert.deepEqual(cardButtons(await h.say('시작')).map(b=>b.label),['가게 현황·추천 작업','홍보글 만들기','작업 기록·성과 확인','피드백 남기기']);
  const card=await firstOwnerAction(h);
- assert.equal(card.outputs.length,2);
+ assert.equal(card.outputs.length,3);
+ assert.match(JSON.stringify(card),/적용 여부를 따로 입력하지/);
  assert.equal(card.quickReplies,undefined);
  assert.ok(!cardButtons(card).some(b=>b.label==='적용했어요'));
  const steps=await h.say('작업 방법');
@@ -79,7 +77,8 @@ test('owner pilot links review and application to the same offer and observes di
  const change={...action,task_kind:'action_review'};
  const h=ownerHarness({...overview,top3:[{...overview.top3[0],actions:[change],comparison_candidates:[change]}]});
  const card=await firstOwnerAction(h);
- const apply=cardButtons(card).find(b=>b.label==='적용했어요');
+ // Existing explicit recording commands remain compatible; the new UI does not ask for them.
+ const apply={messageText:'적용했어요',extra:{cm_cmd:'owner_applied',offer_id:h.events[0].id}};
  await h.say('확인했어요');
  await h.say('광고 설정 확인');
  // A recommendation remains identifiable even after a new snapshot changes the Top3.
@@ -130,14 +129,13 @@ test('owner searches the full catalog and reads a long draft with its link insid
  const o={...overview,qa_products:[...overview.top3,extraProduct]};
  const h=ownerHarness(o,drafts);
  const start=await h.say('홍보글 만들기');
- await tap(h,cardButtons(start)[0]);
+ await tap(h,cardButtons(start).find(b=>b.label==='상품명으로 찾기'));
  const results=await h.say('보관함');
  const select=results.outputs[0].listCard.items[0];
  assert.equal(select.extra.product_id,'P9');
  const channels=await tap(h,select);
  assert.deepEqual(channels.outputs[0].listCard.items.map(b=>b.extra.channel),['blog','threads','x','daangn']);
- const confirm=await tap(h,channels.outputs[0].listCard.items[0]);
- const queued=await tap(h,cardButtons(confirm)[0]);
+ const queued=await tap(h,channels.outputs[0].listCard.items[0]);
  assert.equal(job.product_id,'P9');
  assert.equal(job.channel,'blog');
  assert.equal(queued.useCallback,true);
@@ -178,7 +176,35 @@ test('an unpaired production skill gives a registration code only for the chat u
  assert.ok(message.endsWith(await kakaoActorHash('BOT','SELLER')));
  assert.doesNotMatch(message,/SELLER/);
  assert.equal((await worker.fetch(request('판매자 연결 확인','accountId'),env)).status,403);
- assert.equal((await worker.fetch(request('판매자 연결 확인'),{...env,KAKAO_PILOT_USER_HASH:'a'.repeat(64)})).status,403);
+ const restricted=await worker.fetch(request('판매자 연결 확인'),{...env,KAKAO_PILOT_USER_HASH:'a'.repeat(64)});
+ assert.equal(restricted.status,200);
+ assert.match((await restricted.json()).template.outputs[0].simpleText.text,/승인된 테스트 계정만/);
+});
+test('unregistered chat users get a valid restriction message without store, session or model access',async()=>{
+ const token='test-secret-with-at-least-32-characters';
+ const forbidden={prepare(){assert.fail('Unregistered user accessed a database');}};
+ const env={KAKAO_SKILL_TOKEN:token,KAKAO_BOT_ID:'BOT',KAKAO_OWNER_MVP:'1',
+  KAKAO_PILOT_USER_HASH:await kakaoActorHash('BOT','SELLER'),KAKAO_PILOT_TEST_USER_HASH:await kakaoActorHash('BOT','TESTER'),KAKAO_PILOT_TEST_USER_HASH_2:await kakaoActorHash('BOT','TESTER2'),
+  DB:forbidden,PILOT_DB:forbidden,CONTENT_API:{fetch(){assert.fail('Unregistered user called a model');}},
+  DECISION_API:{selectActions(){assert.fail('Unregistered user called Jev');}}};
+ const request=(utterance,id='OTHER',type='botUserKey',bot='BOT',header=token)=>new Request('https://test/kakao/skill',{
+  method:'POST',headers:{'X-CMO-Kakao-Token':header},body:JSON.stringify({bot:{id:bot},userRequest:{utterance,user:{id,type}}}),
+ });
+ for(const utterance of ['판매자 연결 확인','테스트 연결 확인','메뉴','가게 현황','홍보글 만들기']){
+  const response=await worker.fetch(request(utterance),env);
+  assert.equal(response.status,200);
+  const answer=await response.json();validateKakaoResponse(answer);
+  assert.match(answer.template.outputs[0].simpleText.text,/추가 계정 연결은 크모 담당자/);
+  assert.doesNotMatch(JSON.stringify(answer),/[a-f0-9]{64}|SELLER|TESTER|OTHER/);
+ }
+ assert.equal((await worker.fetch(request('메뉴','OTHER','botUserKey','BOT','invalid-header'),env)).status,401);
+ assert.equal((await worker.fetch(request('메뉴','OTHER','botUserKey','WRONG'),env)).status,403);
+ assert.equal((await worker.fetch(request('메뉴','OTHER','accountId'),env)).status,403);
+ assert.equal((await worker.fetch(request('메뉴',''),env)).status,403);
+ for(const id of ['SELLER','TESTER']){
+  const p={bot:{id:'BOT'},userRequest:{user:{id,type:'botUserKey'}}};
+  assert.equal((await authorizeKakao(request('메뉴',id),p,env)).ok,true);
+ }
 });
 test('an explicitly approved tester can use the operating bot before and after seller registration',async()=>{
  const token='test-secret-with-at-least-32-characters';
@@ -194,7 +220,29 @@ test('an explicitly approved tester can use the operating bot before and after s
  const withSeller={...withTester,KAKAO_PILOT_USER_HASH:sellerHash};
  assert.equal((await authorizeKakao(request,tester,withSeller)).tester,true);
  assert.equal((await authorizeKakao(request,payload('SELLER'),withSeller)).tester,undefined);
- assert.equal((await authorizeKakao(request,payload('UNAPPROVED','테스트 연결 확인'),withSeller)).status,403);
+ const pending=await authorizeKakao(request,payload('UNAPPROVED','테스트 연결 확인'),withSeller);
+ assert.equal(pending.awaitingSeller,true);assert.equal(pending.registrationKind,'tester');
+ assert.equal(pending.actor,undefined);assert.equal(pending.tester,undefined);
+ const withSecond={...withSeller,KAKAO_PILOT_TEST_USER_HASH_2:pending.registration};
+ assert.equal((await authorizeKakao(request,payload('UNAPPROVED','메뉴'),withSecond)).testerSlot,2);
+ assert.equal((await authorizeKakao(request,payload('TESTER','메뉴'),withSecond)).tester,true);
+ assert.equal((await authorizeKakao(request,payload('SELLER','메뉴'),withSecond)).tester,undefined);
+ assert.equal((await authorizeKakao(request,payload('THIRD','테스트 연결 확인'),withSecond)).status,403);
+});
+test('a second tester can request a connection code without data access or automatic approval',async()=>{
+ const token='test-secret-with-at-least-32-characters';
+ const forbidden={prepare(){assert.fail('Pending tester accessed a database');}};
+ const env={KAKAO_SKILL_TOKEN:token,KAKAO_BOT_ID:'BOT',KAKAO_OWNER_MVP:'1',
+  KAKAO_PILOT_USER_HASH:await kakaoActorHash('BOT','SELLER'),KAKAO_PILOT_TEST_USER_HASH:await kakaoActorHash('BOT','TESTER'),
+  DB:forbidden,PILOT_DB:forbidden};
+ const request=utterance=>new Request('https://test/kakao/skill',{method:'POST',headers:{'X-CMO-Kakao-Token':token},
+  body:JSON.stringify({bot:{id:'BOT'},userRequest:{utterance,user:{id:'TESTER2',type:'botUserKey'}}})});
+ const pending=await worker.fetch(request('테스트 연결 확인'),env);assert.equal(pending.status,200);
+ const answer=await pending.json();validateKakaoResponse(answer);
+ assert.match(answer.template.outputs[0].simpleText.text,/^테스트 연결 확인 코드예요/);
+ assert.ok(answer.template.outputs[0].simpleText.text.endsWith(await kakaoActorHash('BOT','TESTER2')));
+ const notApproved=await worker.fetch(request('메뉴'),env);
+ assert.match((await notApproved.json()).template.outputs[0].simpleText.text,/추가 계정 연결은/);
 });
 test('session compare-and-swap prevents a concurrent draft from inserting an orphan event',async()=>{const sql=new DatabaseSync(':memory:');for(const file of ['../chat-pilot.sql','../kakao-pilot.sql'])sql.exec(readFileSync(new URL(file,import.meta.url),'utf8'));sql.prepare('INSERT INTO kakao_pilot_sessions VALUES(?,?,?,?)').run('ACTOR',0,'{}',now.toISOString());const db={prepare(q){const st=sql.prepare(q);return {bind(...args){return {run:()=>({meta:{changes:st.run(...args).changes}})};}};},async batch(statements){sql.exec('BEGIN');try{const results=statements.map(s=>s.run());sql.exec('COMMIT');return results;}catch(e){sql.exec('ROLLBACK');throw e;}}};const event={id:'E1',store_id:'test',created_at:now.toISOString(),request_hash:'HASH',type:'note'};assert.equal(await saveKakaoTurn(db,'ACTOR',0,{session:{selected:'one'},event}),true);assert.equal(await saveKakaoTurn(db,'ACTOR',0,{session:{selected:'two'},event:{...event,id:'E2'}}),false);assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM cmo_chat_events').get().n,1);assert.equal(JSON.parse(sql.prepare('SELECT body FROM kakao_pilot_sessions').get().body).selected,'one');sql.close();});
 
@@ -238,7 +286,7 @@ test('development webhook separates seller records and returns GPT-selected evid
       assert.equal(request.redirect, 'manual');
       const parameters = JSON.parse(request.body);
       assert.equal(parameters.store, false);
-      assert.equal(parameters.max_output_tokens, 300);
+      assert.equal(parameters.max_output_tokens, 1024);
       assert.ok(Buffer.byteLength(request.body) <= 16 * 1024);
       const input = JSON.parse(parameters.input);
       assert.equal(input.products.length, 3);
@@ -361,19 +409,20 @@ test('development webhook separates seller records and returns GPT-selected evid
   };
   const callbackUrl='https://bot-api.kakao.com/v1/bots/BOT/callback/test';
   const callbacks=[];
+  let callbackFailure=false;
   t.mock.method(globalThis,'fetch',async (url, options)=>{
     assert.equal(url,callbackUrl);
     assert.equal(options.method,'POST');
-    assert.equal(options.redirect,'error');
+    assert.equal(options.redirect,'manual');
     callbacks.push(JSON.parse(options.body));
+    if(callbackFailure){callbackFailure=false;throw Error('temporary network failure');}
     return Response.json({status:'SUCCESS'});
   });
   const say=(utterance,extra={},user='seller-dev',callback=callbackUrl)=>turn(utterance,extra,user,contentEnv,callback);
   const tapContent=entry=>say(entry.messageText,entry.extra);
   const products=await say('홍보글 만들기');
   const channels=await tapContent(products.outputs[0].listCard.items[0]);
-  const confirmDraft=await tapContent(channels.outputs[0].listCard.items[0]);
-  const write=cardButtons(confirmDraft)[0];
+  const write=channels.outputs[0].listCard.items[0];
   const unavailable=await say(write.messageText,write.extra,'seller-dev',null);
   assert.match(firstText(unavailable),/자동 답변을 보낼 수 없/);
   assert.equal(queued.length,0);
@@ -392,6 +441,17 @@ test('development webhook separates seller records and returns GPT-selected evid
   assert.match(firstText(result),/개발용 예시 · 네이버 블로그/);
   assert.match(firstText(result),/테스트 원목 받침대/);
   assert.equal(result.quickReplies,undefined);
+  // A failed transport retries only the callback, not the paid generation.
+  sql.prepare("UPDATE kakao_content_jobs SET output=json_set(output,'$.delivery.status','failed') WHERE id=?").run(queued[0].body.id);
+  callbackFailure=true;
+  const retries=[];
+  await worker.queue({messages:[{...queued[0],attempts:1,retry:options=>retries.push(options)}]},contentEnv);
+  assert.deepEqual(retries,[{delaySeconds:3}]);
+  assert.equal(contentCalls,1);
+  await worker.queue({messages:[{...queued[0],attempts:2}]},contentEnv);
+  assert.equal(contentCalls,1);
+  assert.equal(callbacks.length,3);
+  assert.equal(JSON.parse(sql.prepare('SELECT output FROM kakao_content_jobs WHERE id=?').get(queued[0].body.id).output).delivery.status,'sent');
   assert.match(firstText(await say('초안 확인',{id:queued[0].body.id},'another-seller')),/아직 작성한 초안이 없/);
   sql.close();
 });
@@ -408,4 +468,36 @@ test('draft callbacks accept only allowlisted Kakao URLs for the authenticated b
   'https://bot-api.kakao.com.example.org/v1/bots/BOT/callback/123',
  ])assert.equal(get(url),null);
  assert.equal(get('https://bot-api.kakao.com/v1/bots/BOT/callback/123',{surface:'BuilderBotTest'}),null);
+});
+
+test('callback delivery distinguishes completion from rejection without retaining callback credentials',async()=>{
+ const callback={url:'https://bot-api.kakao.com/v1/bots/BOT/callback/SECRET',expiresAt:Date.now()+300000};
+ const payload={version:'2.0',template:{outputs:[{simpleText:{text:'완성글'}}]}};
+ const rejected=await deliverDraftCallback(callback,'BOT',payload,async()=>Response.json({status:'FAIL',message:'Invalid json response from bot-skill.'},{status:400}));
+ assert.equal(rejected.status,'failed');
+ assert.equal(rejected.http_status,400);
+ assert.equal(rejected.reason,'Invalid json response from bot-skill.');
+ assert.equal(rejected.retryable,false);
+ assert.doesNotMatch(JSON.stringify(rejected),/SECRET|bot-api/);
+ const unknown=await deliverDraftCallback(callback,'BOT',payload,async()=>Response.json({status:'FAIL',message:callback.url},{status:400}));
+ assert.equal(unknown.reason,undefined);
+ assert.equal(await postDraftCallback(callback,'BOT',payload,async()=>Response.json({status:'SUCCESS'})),true);
+ const redirect=await deliverDraftCallback(callback,'BOT',payload,async(url,options)=>{
+  assert.equal(options.redirect,'manual');
+  return new Response(null,{status:302,headers:{Location:'https://untrusted.example/'}});
+ });
+ assert.equal(redirect.status,'failed');
+ assert.equal(redirect.http_status,302);
+ assert.equal(redirect.retryable,false);
+});
+
+test('expired or network-failed callback does not masquerade as delivery',async()=>{
+ const callback={url:'https://bot-api.kakao.com/v1/bots/BOT/callback/test',expiresAt:0};
+ let sent=0;
+ assert.equal((await deliverDraftCallback(callback,'BOT',{},async()=>{sent++;})).error_code,'INVALID_OR_EXPIRED_CALLBACK');
+ assert.equal(sent,0);
+ const result=await deliverDraftCallback({...callback,expiresAt:Date.now()+300000},'BOT',{},async()=>{throw Error('secret credentials');});
+ assert.equal(result.error_code,'CALLBACK_NETWORK_ERROR');
+ assert.equal(result.retryable,true);
+ assert.doesNotMatch(JSON.stringify(result),/secret credentials/);
 });

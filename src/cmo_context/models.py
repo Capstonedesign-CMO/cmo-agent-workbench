@@ -45,6 +45,7 @@ class Product(Contract):
     # Validators must not inject new nulls into archived, content-addressed Contexts.
     customer_benefits: dict[str, Any] | None = Field(default=None, json_schema_extra=lambda s: s.pop('default', None))
     delivery_info: dict[str, Any] | None = Field(default=None, json_schema_extra=lambda s: s.pop('default', None))
+    price_snapshot: dict[str, Any] | None = Field(default=None, json_schema_extra=lambda s: s.pop('default', None), description="상품 목록의 기본가·할인가와 각 조회 시각. 현재 결제금액·개인 쿠폰과 구분")
     collected_at: AwareDatetime
     evidence_refs: list[str]
 

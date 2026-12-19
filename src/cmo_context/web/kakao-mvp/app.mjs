@@ -33,7 +33,7 @@ try{
   $('.intro .eyebrow').textContent='아임우드 파일럿';
   $('.intro h1').textContent='아임우드 운영과 홍보';
   $('.intro > p').textContent='오늘 점검할 상품과 추천 작업을 확인하고, 홍보할 상품의 채널별 초안도 준비해 보세요.';
-  $('.intro .steps').innerHTML='<b>오늘의 제안 → 작업 선택 → 적용·의견 기록</b><b>홍보글 만들기 → 상품·채널 선택 → 채팅에서 초안 확인</b>';
+  $('.intro .steps').innerHTML='<b>가게 현황 → 추천 작업 확인 · 추천은 자동 보관</b><b>홍보글 만들기 → 상품·채널 선택 → 채팅에서 초안 확인</b>';
   $('.intro .scope').textContent='현재 화면의 기록은 미리보기용입니다.';
   $('.chat-top small').textContent='아임우드 파일럿';
  }else $('#source').textContent+='\n카카오 채널 미연결 · 로컬 스킬 서버';

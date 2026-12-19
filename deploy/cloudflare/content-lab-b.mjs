@@ -1,8 +1,10 @@
+import {OPENAI_MODEL} from './openai-runtime.mjs';
 import principles from '../../config/content-lab/b-principles.json' with {type:'json'};
 import evaluation from '../../config/content-lab/b-evaluation.json' with {type:'json'};
+import {rubricVector} from './content-evaluation-vector.mjs';
 
 export const RUBRIC_VERSION=evaluation.version;
-export const REVIEWER='gpt-4.1-2025-04-14';
+export const REVIEWER=OPENAI_MODEL;
 
 const string={type:'string'};
 const strings={type:'array',items:string};
@@ -78,6 +80,7 @@ export function bReviewResult(code,results=null){
   return {id:i.id,question:i.question,...row};
  }):[];
  const failed=code.some(x=>x.verdict==='fail')||scored.some(x=>x.verdict==='fail');
- return {rubric_version:RUBRIC_VERSION,model:results?REVIEWER:null,
+ const review={rubric_version:RUBRIC_VERSION,model:results?REVIEWER:null,
   status:failed?'failed':results?'reviewed':'not_reviewed',code,items:scored,manual};
+ return {...review,evaluation_vector:rubricVector(review)};
 }

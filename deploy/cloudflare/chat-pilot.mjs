@@ -1,5 +1,7 @@
 // Seller-confirmed pilot records. Does not mutate Commerce/Ad APIs or invoke models.
 import {adLinksCover,adStats,windowTotal} from './mvp-v2.mjs';
+import {ACTION_CATALOG} from './generated/action-catalog-v05.mjs';
+import {stateVector,reviewedFeedbackCase} from './action-feedback.mjs';
 
 const TYPES=new Set(['note','applied','deferred','rejected','reviewed','content_brief']);
 export class ChatError extends Error{constructor(message,status=400){super(message);this.status=status;}}
@@ -10,11 +12,16 @@ const text=(value,max)=>typeof value==='string'&&value.trim().length<=max?value.
 const orderCheck='적용 전후 상품 주문 수량을 비교해요.';
 const adCheck='연결이 확인된 상품의 광고비·클릭·광고 구매를 함께 비교해요.';
 export function ownerMeasurement(actionId){
- if(['CT01','CT02','CT03','CT07'].includes(actionId))return {detail:'바꾼 검색어를 남기고 같은 검색 조건에서 상품의 자연검색 노출 여부와 순위를 확인해요.',manual:true};
- if(['AD05','AD06','AD07'].includes(actionId))return {detail:'대상 검색어·키워드를 남기고 광고주센터에서 해당 항목의 클릭·비용과 전체 광고 구매를 비교해요.',manual:true,ad:true};
- if(['AD11','AD12'].includes(actionId))return {detail:'광고 클릭률 변화를 보고, 노출과 광고 구매도 함께 비교해요.',ad:true,ctr:true};
- if(actionId.startsWith('AD'))return {detail:adCheck,ad:true};
- if(actionId==='CH07')return {detail:'홍보글의 전용 상품 링크를 사용하고 게시 후 유효 클릭을 확인해요. 조회수가 있어야 클릭률을 계산할 수 있어요.',manual:true};
+ if(['CT01','CT03','CT07'].includes(actionId))return {detail:'바꾼 검색어를 남기고 같은 검색 조건에서 상품의 자연검색 노출 여부와 순위를 확인해요. 검색어별 방문 수는 현재 자동 수집하지 않아요.',manual:true};
+ if(actionId==='CT02')return {detail:'상품명 변경 후 광고 클릭률과 노출·구매를 비교해요. 자연검색 노출·순위는 같은 검색 조건으로 직접 확인해 주세요.',manual:true,ad:true,ctr:true};
+ if(['AD05','AD06','AD07','AD08'].includes(actionId))return {detail:'대상 검색어·키워드를 남기고 광고주센터에서 해당 항목의 클릭·비용을 확인해요. 자동 집계는 상품 전체 광고비·구매·ROAS를 비교해요.',manual:true,ad:true,roas:true};
+ if(['AD09','AD10'].includes(actionId))return {detail:'바꾼 기기·요일·시간대의 ROAS를 광고주센터에서 확인해요. 자동 집계는 상품 전체 광고비·구매·ROAS를 비교해요.',manual:true,ad:true,roas:true};
+ if(['AD11','AD12','CT06'].includes(actionId))return {detail:'상품과 연결된 광고의 클릭률·노출·클릭·구매가 어떻게 달라졌는지 비교해요.',ad:true,ctr:true,cvr:true};
+ if(['AD03','AD04'].includes(actionId))return {detail:'클릭당 광고비(CPC)·노출·광고 구매·ROAS를 비교해요. 검색 순위는 관리자 화면에서 직접 확인해 주세요.',ad:true,cpc:true,roas:true};
+ if(actionId.startsWith('AD'))return {detail:adCheck+' 광고비 대비 전환매출(ROAS)도 확인해요.',ad:true,roas:true};
+ if(actionId==='CH07')return {detail:'홍보글의 전용 상품 링크로 유효 클릭을 확인해요. 조회수가 있어야 클릭률을 계산할 수 있어요.',manual:true};
+ if(['CT04','CT05','CT08','CT09','CT10','CH02','CH05','CH06','PR04','PR05','PR06','PR08','OP01','OP02','OP03','OP04','OP05','OP06'].includes(actionId))return {detail:`상품 주문 수량은 자동 비교해요. ${ACTION_CATALOG.actions.find(a=>a.id===actionId)?.follow_up_description||'작업별 세부 결과'}는 관리자 화면에서 확인한 내용을 함께 남겨 주세요.`,manual:true};
+ if(actionId.startsWith('OB'))return {detail:'자료 확인 결과와 연결·누락 상태를 기록해요. 설정을 바꾼 성과로 집계하지 않아요.',manual:true};
  return {detail:orderCheck};
 }
 export async function prepareChatEvent(input,overview,events=[],now=new Date(),{ownerPilot=false}={}){
@@ -52,10 +59,18 @@ export async function prepareChatEvent(input,overview,events=[],now=new Date(),{
  if(existing){if(existing.request_hash!==hash)fail('같은 요청 번호에 다른 내용이 들어왔습니다.',409);return existing;}
  if(input.type==='reviewed'&&events.some(e=>e.type==='reviewed'&&e.parent_id===parent.id))fail('이미 결과 확인 메모가 저장된 적용 기록입니다.',409);
  if(input.type==='reviewed'&&!chatFollowups(events,overview,today).some(f=>f.event.id===parent.id&&f.ready))fail('결과 확인일과 적용 후 새 수집 자료를 먼저 확인해 주세요.',409);
- return {schema:'chat-pilot.event.v1',id:input.request_id,store_id:overview.store.id,created_at:now.toISOString(),request_hash:hash,...canonical,
+ const event={schema:'chat-pilot.event.v1',id:input.request_id,store_id:overview.store.id,created_at:now.toISOString(),request_hash:hash,...canonical,
   product_name:offer?.product_name||product?.name||parent.product_name,action: offer?.action||(candidate?{id:candidate.id,name:candidate.name,task_kind:candidate.task_kind,steps:candidate.steps,conditions:candidate.conditions,follow_up:candidate.follow_up,evidence_refs:candidate.evidence_refs}:parent?.action||null),
-  source:offer?.source||{snapshot:overview.snapshot,periods:overview.periods,metrics:product?.metrics||null,ad_period:product?.ad_period||null},
+  source:offer?.source||{snapshot:overview.snapshot,periods:overview.periods,metrics:product?.metrics||null,ad_period:product?.ad_period||null,feedback_state:stateVector(product)},
   origin:input.type==='offered'?'system_offer':'seller_confirmed',store_write:false};
+ if(input.type==='reviewed'){
+  const before={start:pilotDayOffset(parent.applied_on,-7),end:pilotDayOffset(parent.applied_on,-1)},after={start:pilotDayOffset(parent.applied_on,1),end:pilotDayOffset(parent.applied_on,7)};
+  const daily=overview.pilot_observations?.[parent.product_id]?.orders;
+  const previous=windowTotal(daily,before.end,7,r=>r?.initial_quantity),recent=windowTotal(daily,after.end,7,r=>r?.initial_quantity);
+  const memory=reviewedFeedbackCase({applied:parent,review:event,before,after,previous,recent,snapshot_id:overview.snapshot.id});
+  if(memory)event.feedback_case=memory;
+ }
+ return event;
 }
 export function chatFollowups(events,overview,today=koreaDay()){
  const reviews=new Set(events.filter(e=>e.type==='reviewed').map(e=>e.parent_id));

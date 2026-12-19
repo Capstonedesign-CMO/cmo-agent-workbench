@@ -14,6 +14,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from .llm_provider import OpenAIResponsesModel, ProviderError
+from .openai_runtime import OPENAI_MODEL, OPENAI_REASONING_EFFORT
 from .content_lab_b import BCopy, BPreset
 
 VARIANTS = {
@@ -132,14 +133,14 @@ def source_reference(root, variant):
 
 def content_lab_router(root: Path, web: Path, materials, *, model=None):
     router = APIRouter(prefix="/content/lab", tags=["content-lab"])
-    model_id = os.getenv("CMO_CONTENT_LAB_MODEL", "gpt-5-mini")
+    model_id = os.getenv("CMO_CONTENT_LAB_MODEL", OPENAI_MODEL)
     api_key = os.getenv("OPENAI_API_KEY", "").strip()
     writer = model or OpenAIResponsesModel(
         model_id, api_key, max_output_tokens=2200,
-        reasoning_effort="minimal" if model_id.startswith("gpt-5-mini") else None,
+        reasoning_effort=OPENAI_REASONING_EFFORT,
     )
     b_writer = model or OpenAIResponsesModel(model_id, api_key, max_output_tokens=4000,
-                                            reasoning_effort="minimal" if model_id.startswith("gpt-5-mini") else None)
+                                            reasoning_effort=OPENAI_REASONING_EFFORT)
     b_preset = BPreset(root / "config/content-lab", api_key)
     reference_file = root / "config/content-lab/c-plus-references.json"
     references = load_json(reference_file) if reference_file.is_file() else {}
