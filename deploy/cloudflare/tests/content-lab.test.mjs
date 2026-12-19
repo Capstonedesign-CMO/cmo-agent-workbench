@@ -110,7 +110,9 @@ test('restored B uses the full attached principles, a separate rubric reviewer a
  const env={DB,WORKBENCH_RUNS:d1(storage),OPENAI_API_KEY:'mock-key',CONTENT_LAB_FETCH:async(url,options)=>{
   const body=JSON.parse(options.body);calls.push(body);
   const fields=body.text.format.schema.properties;
-  const output=body.model==='gpt-4.1-2025-04-14'?
+  assert.equal(body.model,'gpt-6.1-sol');
+  assert.equal(body.reasoning.effort,'low');
+  const output=!Object.hasOwn(fields,'title')?
    Object.fromEntries(Object.entries(fields).map(([id,p])=>[id,{verdict:p.properties.verdict.enum[0],reason:'근거'}])):copy;
   return Response.json({status:'completed',usage:{input_tokens:100,output_tokens:50},
     output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(output)}]}]});

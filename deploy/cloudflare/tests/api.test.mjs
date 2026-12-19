@@ -125,11 +125,24 @@ test("cloud routes generate, reject altered claims, persist and inspect DB", asy
     (await call("/output/preview", { context: collision })).status,
     409,
   );
-  assert.equal(
-    (await call("/output/database-schema")).value.databases.flatMap(
-      (d) => d.tables,
-    ).length,
-    60,
+  const schemaResponse = await call("/output/database-schema");
+  assert.equal(schemaResponse.status, 200);
+  const schemaTables = schemaResponse.value.databases.flatMap((d) => d.tables);
+  const expectedTables = e.DB.c.prepare(
+    "SELECT name FROM sqlite_master WHERE type='table' AND name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*' AND name != 'd1_migrations' ORDER BY name",
+  ).all().map((row) => row.name);
+  assert.deepEqual(schemaTables.map((table) => table.name).sort(), expectedTables);
+  for (const name of ["contexts", "human_baseline_links", "ad_comparisons", "ad_comparison_variants"]) {
+    const table = schemaTables.find((item) => item.name === name);
+    assert.ok(table, `Missing migrated table: ${name}`);
+    assert.deepEqual(
+      table.columns.map((column) => column.name),
+      e.DB.c.prepare(`PRAGMA table_info("${name}")`).all().map((column) => column.name),
+    );
+  }
+  assert.ok(
+    schemaTables.find((table) => table.name === "ad_comparison_variants")
+      .foreign_keys.some((key) => key.target_table === "ad_comparisons"),
   );
   assert.equal(
     (await call("/products/1001/observations?from=2026-09-01&to=2026-09-07"))

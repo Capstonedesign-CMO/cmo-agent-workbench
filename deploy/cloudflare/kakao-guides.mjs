@@ -1,4 +1,5 @@
 // Each illustration is an example. Seller-specific values stay on the evidence card.
+import {ACTION_CATALOG} from './generated/action-catalog-v05.mjs';
 export const actionGuides = {
   AD05: [
     {image:'ad05-report', title:'검색어 보고서 열기', description:'광고주센터의 다차원보고서에서 해당 쇼핑검색 캠페인과 광고그룹을 고르세요. 크모가 제안에 사용한 기간과 맞춰 확인해 주세요.', link:['광고주센터 열기','https://ads.naver.com/']},
@@ -47,7 +48,7 @@ export const actionGuides = {
   ],
 };
 
-const guideImages = new Set(Object.values(actionGuides).flatMap(steps => steps.map(step => step.image)));
+const guideImages = new Set([...Object.values(actionGuides).flatMap(steps => steps.map(step => step.image)),'record-checked','record-applied','record-checked-ob02-sales',...ACTION_CATALOG.actions.flatMap(a=>['record-checked-'+a.id.toLowerCase(),'record-applied-'+a.id.toLowerCase()])]);
 export function isGuideImage(url) {
   if (typeof url !== 'string') return false;
   const match = url.match(/^(?:https:\/\/[^/?#]+|http:\/\/127\.0\.0\.1:\d+)\/kakao-guide\/([a-z0-9-]+)\.png$/);

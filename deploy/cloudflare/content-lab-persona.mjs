@@ -1,7 +1,9 @@
+import {OPENAI_MODEL,OPENAI_REASONING_EFFORT} from './openai-runtime.mjs';
 import panel from '../../config/content-lab/persona-panel.json' with {type:'json'};
 import {trackingDestination} from './tracking.mjs';
+import {personaVector} from './content-evaluation-vector.mjs';
 
-const model='gpt-6.1-sol';
+const model=OPENAI_MODEL;
 const protocol='sol-persona-v1';
 const batchSize=6;
 const maxTokens=192;
@@ -86,7 +88,7 @@ export function prompt(spec,index) {
   : `${channel}에서 이 게시글을 봤어. 상품 링크를 클릭할 것 같아?`;
  const choices=(linkOnly?personIndex:personIndex+slot)%2===0?['click','skip']:['skip','click'];
  const request={model:spec.model,messages:[{role:'user',content:`너는 ${person.age}세 ${person.role}이야. ${question}\n\n${exposure}`}],
-  reasoning_effort:'low',service_tier:'default',store:false,max_completion_tokens:maxTokens,
+  reasoning_effort:OPENAI_REASONING_EFFORT,service_tier:'default',store:false,max_completion_tokens:maxTokens,
   response_format:{type:'json_schema',json_schema:{name:'click_answer',strict:true,schema:{type:'object',
    properties:{decision:{type:'string',enum:choices}},required:['decision'],additionalProperties:false}}}};
  const payload=JSON.stringify(request);
@@ -155,6 +157,7 @@ async function testResult(db,row) {
   if(pair.test_link!==pair.actual_link)comparison[pair.actual_link==='click'?'actual_only':'test_only']++;
  }
  return {...metadata(spec),id:row.id,started_at:row.started_at,scores,valid,processed,status,
+  ...(spec.mode!=='link_only'?{evaluation_vectors:Object.fromEntries(Object.entries(scores).map(([id,value])=>[id,personaVector(value)]))}:{}),
   ...(spec.mode==='link_only'?{comparison}:{}),
   failed:processed-valid,accounted_micro:row.accounted_micro+(inFlight?0:row.reserved_micro)};
 }

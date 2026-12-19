@@ -188,6 +188,16 @@ def normalize(snapshot: RawSnapshot, max_detail_chars: int) -> Normalized:
                 seo=attributes.get("seoInfo"),
                 customer_benefits=origin.get("customerBenefit"),
                 delivery_info=origin.get("deliveryInfo"),
+                price_snapshot={
+                    "base_price": str(number(channel.get("salePrice", origin.get("salePrice")), "salePrice")) if channel.get("salePrice", origin.get("salePrice")) is not None else None,
+                    "discounted_price": str(number(channel["discountedPrice"], "salePrice")) if channel.get("discountedPrice") is not None else None,
+                    "discounted_price_present": channel.get("discountedPrice") is not None,
+                    "benefits_present": isinstance(origin.get("customerBenefit"), dict),
+                    "observed_at": instant(entry.get("collected_at", manifest["collected_at"])).isoformat(),
+                    "benefits_observed_at": detail_collected_at.get(pid, instant(entry.get("collected_at", manifest["collected_at"]))).isoformat(),
+                    "channel_product_id": channel_ids[0],
+                    "source": "commerce.products.channelProducts.salePrice/discountedPrice + commerce.detail.customerBenefit",
+                },
                 collected_at=detail_collected_at.get(pid, instant(entry.get("collected_at", manifest["collected_at"]))),
                 evidence_refs=["E_PRODUCT_" + pid],
             )

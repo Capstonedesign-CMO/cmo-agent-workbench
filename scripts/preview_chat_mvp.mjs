@@ -17,7 +17,7 @@ import {answerKakaoDirect} from '../deploy/cloudflare/kakao-qa.mjs';
 import {contentBody} from '../deploy/cloudflare/kakao-content.mjs';
 const ownerPilot=process.env.CMO_KAKAO_OWNER_MVP==='1';
 const R=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),W=path.join(R,'src/cmo_context/web'),port=Number(process.env.CMO_CHAT_PORT||8801),folder=path.resolve(process.env.CMO_CHAT_DATA_DIR||path.join(R,ownerPilot?'var/chat-owner-preview':'var/chat-pilot'));
-await fs.mkdir(folder,{recursive:true});const eventFile=path.join(folder,'events.json'),kakaoFile=path.join(folder,'kakao-session.json');
+await fs.mkdir(folder,{recursive:true});const eventFile=path.join(folder,'events.json'),kakaoFile=path.join(folder,'kakao-session.json'),feedbackFile=path.join(folder,'seller-feedback.json');
 const previewOrigin='https://cmo-preview.invalid';
 const cloud=path.join(R,'deploy/cloudflare');
 const read=async f=>JSON.parse(await fs.readFile(path.join(R,'var/mvp-v2',f+'.json'),'utf8'));
@@ -55,7 +55,14 @@ async function draftPreview(route,method,input){
  };
  return contentRoute(db,data,env,parts,method,input,resolve,previewStore,policy);
 }
-async function overview(options={}){const catalog=await read('catalog'),records=await read('records');try{const bundle=JSON.parse(await fs.readFile(path.join(R,'var/mvp-v2/forecast/bundle.json'),'utf8'));if(bundle.snapshot_id===catalog.snapshot_id)for(const r of records)r.prophet_forecast=bundle.records.find(x=>x.product_id===r.product.product_id);}catch(e){if(e.code!=='ENOENT')throw e;}return buildMvpV2(catalog,records,options);}
+async function overview(options={}){
+ if(process.env.CMO_CHAT_OVERVIEW_FILE){
+  const v=JSON.parse(await fs.readFile(path.resolve(process.env.CMO_CHAT_OVERVIEW_FILE),'utf8'));
+  if(!v.snapshot?.id||!v.store?.id||!Array.isArray(v.top3))throw Error('INVALID_PREVIEW_OVERVIEW');
+  return {...v,recommendation_request_id:'local_preview_'+v.snapshot.id,qa_products:v.qa_products||v.top3};
+ }
+ const catalog=await read('catalog'),records=await read('records');try{const bundle=JSON.parse(await fs.readFile(path.join(R,'var/mvp-v2/forecast/bundle.json'),'utf8'));if(bundle.snapshot_id===catalog.snapshot_id)for(const r of records)r.prophet_forecast=bundle.records.find(x=>x.product_id===r.product.product_id);}catch(e){if(e.code!=='ENOENT')throw e;}return buildMvpV2(catalog,records,options);
+}
 async function events(){try{return JSON.parse(await fs.readFile(eventFile,'utf8'));}catch(e){if(e.code==='ENOENT')return [];throw e;}}
 const draftJobs=new Map();
 const drafts={
@@ -88,7 +95,7 @@ const server=http.createServer(async(req,res)=>{
     if(input.bot?.id!=='local-kakao-pilot'||input.userRequest?.user?.id!=='local-pilot-owner')return send(403,{detail:'미리보기용 봇·사용자만 허용합니다.'});
     const work=queue.then(async()=>{
      const o=await overview({includeQaProducts:true,includePilotObservations:ownerPilot}),all=await events();let session={};try{session=JSON.parse(await fs.readFile(kakaoFile,'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;}
-     if(!session.draft&&!session.owner_draft&&!(session.content_search_until>Date.now())&&!kakaoCommand(input,ownerPilot)&&typeof input.userRequest?.utterance==='string'){
+     if(!session.draft&&!session.owner_draft&&!session.seller_feedback&&!(session.content_search_until>Date.now())&&!kakaoCommand(input,ownerPilot)&&typeof input.userRequest?.utterance==='string'){
       const direct=answerKakaoDirect(input.userRequest.utterance,o,session);
       if(direct.response){
        if(direct.remember){
@@ -100,6 +107,7 @@ const server=http.createServer(async(req,res)=>{
       }
      }
      const turn=await kakaoTurn({payload:input,session,overview:o,events:all.filter(e=>e.store_id===o.store.id),guideOrigin:host,ownerPilot,publicOrigin:ownerPilot?previewOrigin:undefined,drafts:ownerPilot?drafts:undefined});
+     if(turn.feedback){let entries=[];try{entries=JSON.parse(await fs.readFile(feedbackFile,'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;}if(!entries.some(e=>e.id===turn.feedback.id)){entries.push({...turn.feedback,store_id:o.store.id,audience:'development'});await fs.writeFile(feedbackFile+'.tmp',JSON.stringify(entries,null,2),{mode:0o600});await fs.rename(feedbackFile+'.tmp',feedbackFile);}}
      if(turn.event&&!all.some(e=>e.id===turn.event.id)){all.push({...turn.event,transport:'kakao_skill_preview'});await fs.writeFile(eventFile+'.tmp',JSON.stringify(all,null,2),{mode:0o600});await fs.rename(eventFile+'.tmp',eventFile);}
      await fs.writeFile(kakaoFile+'.tmp',JSON.stringify(turn.session,null,2),{mode:0o600});await fs.rename(kakaoFile+'.tmp',kakaoFile);return turn.response;
     });queue=work.catch(()=>{});return send(200,await work);

@@ -60,3 +60,8 @@ id_rsa*
 /deploy/cloudflare/wrangler.mvp-v2.jsonc
 /deploy/cloudflare/wrangler.kakao-pilot.jsonc
 /deploy/cloudflare/wrangler.collector-archive.jsonc
+
+# Local video/PDF authoring; runtime assets are shared separately.
+/scripts/build_imwood_kakao_guide.py
+/scripts/build_kakao_screen_tutorial.py
+/scripts/preview_kakao_seller_guide.mjs

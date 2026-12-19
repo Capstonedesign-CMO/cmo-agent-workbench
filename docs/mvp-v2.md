@@ -1,10 +1,10 @@
 # MVP ver2
 
-`/workbench`의 의사결정 화면에서 `/mvp-v2`로 이동한다. 새 개발 환경은 [README의 합성 데이터 준비](../README.md#팀-개발-시작) 후 `node scripts/preview_mvp_v2.mjs`로 실행한다.
+`/mvp-v2`에 직접 접속하면 MVP ver2 전용 코드 입력 화면이 열린다. 기존 워크벤치와 같은 접속 코드를 사용하지만 로그인 세션은 분리한다. MVP 세션은 MVP 화면·조회·비교·채팅 기록 경로만 허용하며 워크벤치·관리자는 별도 로그인이 필요하다. 새 개발 환경은 [README의 합성 데이터 준비](../README.md#팀-개발-시작) 후 `node scripts/preview_mvp_v2.mjs`로 실행한다.
 
 ## 연결 흐름
 
-워크벤치 세션 → gateway → 별도 60초 HMAC 내부 티켓 → `cmo-mvp-v2-api` Service Binding → 현재 게시된 collector 스냅샷 SELECT → 상품별 Case 계산 → Top3 → Case v0.5 + Action v0.3 계승 최대 4개 → 조건·작업 위치·다음 지표.
+MVP 전용 세션(기존 워크벤치 API 세션도 지원) → gateway → 별도 60초 HMAC 내부 티켓 → `cmo-mvp-v2-api` Service Binding → 현재 게시된 collector 스냅샷 SELECT → 상품별 Case 계산 → Top3 → Case v0.5 + Action v0.3 계승 최대 4개 → 조건·작업 위치·다음 지표.
 
 - 공통 정의: `config/decision-v2/catalog.v05.json` (수신 Case v0.5 원문 SHA 포함; Action은 v0.3 계승, CT03 로컬 안내 보완), 51 Case / 50 Action.
 - 현재 평가 함수: A01~A06, C06, E01~E05/E08, G02/G03/G05, H01/H02, I01/I03~I07. 24개 Case의 수집 자료로 확인 가능한 조건을 지원한다.

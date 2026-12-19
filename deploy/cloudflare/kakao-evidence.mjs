@@ -1,3 +1,4 @@
+import {OPENAI_REASONING_EFFORT} from './openai-runtime.mjs';
 import {MODELS} from './mvp-v2-compare.mjs';
 
 export const MAX_REQUEST_BYTES = 16 * 1024;
@@ -15,7 +16,7 @@ export async function requestKakaoEvidence(body, env) {
   return send('https://api.openai.com/v1/responses', {
     method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(23000),
     headers: {Authorization: 'Bearer ' + env.OPENAI_API_KEY, 'Content-Type': 'application/json'},
-    body: JSON.stringify({model:MODELS.gpt,store:false,reasoning:{effort:'minimal'},max_output_tokens:300,
+    body: JSON.stringify({model:MODELS.gpt,store:false,reasoning:{effort:OPENAI_REASONING_EFFORT},max_output_tokens:1024,
       instructions:instruction,input:request.input,text:{format:{type:'json_schema',name:'evidence_selection',strict:true,
         schema:{type:'object',additionalProperties:false,required:['evidence_ids'],
           properties:{evidence_ids:{type:'array',items:{type:'integer',enum:ids}}}}}}}),

@@ -1,10 +1,12 @@
+import {OPENAI_MODEL,OPENAI_REASONING_EFFORT} from './openai-runtime.mjs';
+import {feedbackScoreResult} from './action-feedback.mjs';
 // The same finite candidates and observed facts go to both providers.
 // Model scores order catalog previews; no generated actions or store writes.
 export const COMPARISON_VERSION='mvp-v2-evidence.1';
 export const SCORE_VERSION='continuous-0-3.v1';
 // Jev probabilities are retained: re-rank cached responses without another call.
-const REQUEST_VERSION={gpt:'mvp-v2-score.5-evidence',jev:'mvp-v2-score.4-evidence'};
-export const MODELS={jev:'jev-1.13',gpt:'gpt-5-mini-2025-08-07'};
+const REQUEST_VERSION={gpt:'mvp-v2-score.6-sol',jev:'mvp-v2-score.4-evidence'};
+export const MODELS={jev:'jev-1.13',gpt:OPENAI_MODEL};
 export const LEVELS=[
  '관측과 관계가 없거나 상품의 상태·제약과 충돌하는 후보',
  '같은 분야지만 이 작업·자료 확인이 지금 필요한 근거가 약한 후보',
@@ -25,6 +27,7 @@ export function comparisonInput(p){
   order_metrics:p.metrics,weekly_quantities:p.weekly,mean_reference:p.baseline??null,forecast_reference:p.forecast??null,
   detected_cases:p.cases.map(c=>({id:c.id,name:c.name,observation:c.reason,evidence_refs:c.evidence_refs})),
   limitations:context.limitations||[],
+  ...(context.feedback_memory?{past_cases:context.past_cases,feedback_memory:{version:context.feedback_memory.version,state:context.feedback_memory.state,adjustments:context.feedback_memory.adjustments,interpretation:context.feedback_memory.interpretation}}:{}),
   missing_information:context.facts?requiredIds.map(id=>context.facts[id]).filter(f=>f&&f.status!=='observed').map(f=>({id:f.id,label:f.label,status:f.status,check_at:f.check_at})):[],
   candidates:[...p.comparison_candidates].filter(a=>a.readiness?.status!=='blocked').sort((a,b)=>a.id.localeCompare(b.id)).map(a=>({id:a.id,name:a.name,task_kind:a.task_kind||'action_review',what:a.task_kind==='data_check'?'필수 자료를 먼저 확인하고 조건 충족 시 변경 검토':a.what,conditional_action:a.conditional_action??null,not_for:a.not_for,case_ids:a.case_ids,readiness:a.readiness??null,conditions_to_check:a.conditions,steps:a.steps??[],target:a.execution_target_description,follow_up:a.follow_up})),
  };
@@ -33,7 +36,7 @@ export function modelRequest(provider,input){
  if(provider==='jev')return {model:MODELS.jev,state:input,questions:Object.fromEntries(input.candidates.map(a=>[a.id,{type:'score',instructions:INSTRUCTIONS+' 평가할 후보: '+JSON.stringify(a),criteria:LEVELS}]))};
  if(provider!=='gpt')throw Error('INVALID_PROVIDER');
  const properties=Object.fromEntries(input.candidates.map(a=>[a.id,{type:'number',minimum:0,maximum:3}]));
- return {model:MODELS.gpt,store:false,reasoning:{effort:'low'},max_output_tokens:2048,
+ return {model:MODELS.gpt,store:false,reasoning:{effort:OPENAI_REASONING_EFFORT},max_output_tokens:2048,
   input:[{role:'system',content:INSTRUCTIONS+' 평가 척도: '+JSON.stringify(LEVELS)+' 기준점 0·1·2·3 사이의 연속 적합도를 0.00~3.00 범위에서 소수점 두 자리까지 평가하세요. 기준점 사이의 근거 차이를 반영하되 차이가 없으면 동점을 허용하세요. 차이를 만들기 위한 임의 점수는 주지 마세요.'},{role:'user',content:JSON.stringify(input)}],
   text:{format:{type:'json_schema',name:'candidate_scores',strict:true,schema:{type:'object',additionalProperties:false,properties:{scores:{type:'object',additionalProperties:false,properties,required:Object.keys(properties)}},required:['scores']}}}};
 }
@@ -70,7 +73,7 @@ export function scoreResult(result){
  const ids=Object.keys(scores),action_ids=rankScores(scores,ids);
  const groups=[...new Set(Object.values(scores))].sort((a,b)=>b-a).map(score=>({score,action_ids:ids.filter(id=>scores[id]===score).sort()})).filter(g=>g.action_ids.length>1);
  const {grading_version,...original}=result;
- return {...original,scores,action_ids,scoring_version:SCORE_VERSION,scale:'continuous_0_3',score_method:result.provider_scores?'jev_probability_weighted_mean':'gpt_direct_rating',tie_policy:'action_id_ascending',tied_groups:groups,levels:LEVELS};
+ return feedbackScoreResult({...original,scores,action_ids,scoring_version:SCORE_VERSION,scale:'continuous_0_3',score_method:result.provider_scores?'jev_probability_weighted_mean':'gpt_direct_rating',tie_policy:'action_id_ascending',tied_groups:groups,levels:LEVELS});
 }
 export async function fingerprint(p,provider){
  const body=JSON.stringify({version:REQUEST_VERSION[provider],provider,model:MODELS[provider],catalog:p.catalog_version,action_catalog:p.action_catalog_version,snapshot:p.source.snapshot_id,input:comparisonInput(p)});
@@ -90,7 +93,7 @@ export async function scoreProduct(p,provider,env){
  const raw=JSON.parse(text),scores=parseScores(provider,raw,ids);
  const action_ids=rankScores(scores,ids);
  const u=raw.usage||{};
- return scoreResult({status:'completed',model_called:true,model:raw.model,seconds:(performance.now()-start)/1000,scores,action_ids,provider_scores:provider==='jev'?Object.fromEntries(ids.map(id=>[id,{expected_score:raw.answers[id].score,probabilities:raw.answers[id].probabilities}])):null,route:'model_score',usage:{input_tokens:u.input_tokens??null,output_tokens:u.output_tokens??null},evaluated_candidates:ids.length});
+ return scoreResult({status:'completed',model_called:true,model:raw.model,seconds:(performance.now()-start)/1000,scores,action_ids,...(input.feedback_memory?{feedback_adjustments:input.feedback_memory.adjustments}:{}),provider_scores:provider==='jev'?Object.fromEntries(ids.map(id=>[id,{expected_score:raw.answers[id].score,probabilities:raw.answers[id].probabilities}])):null,route:'model_score',usage:{input_tokens:u.input_tokens??null,output_tokens:u.output_tokens??null},evaluated_candidates:ids.length});
 }
 export async function comparisonStatus(db,key){
  const row=await db.prepare('SELECT status,result,created_at FROM mvp_v2_comparisons WHERE cache_key=?').bind(key).first();

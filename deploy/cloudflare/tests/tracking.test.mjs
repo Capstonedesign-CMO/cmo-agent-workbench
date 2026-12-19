@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';import {webcrypto} from 'node:crypto';
 import {contentBody} from '../kakao-content.mjs';
+import {KAKAO_CONTENT_PROFILE} from '../content-kakao-policy.mjs';
 import api from '../api.mjs';import gateway from '../gateway.mjs';import {Store,sameContext} from '../storage.mjs';import {publicRedirect,trackingSummary,addTrackingContext,saveTrackingReview,trackingDestination,contentDestination,resolvedContentDestination} from '../tracking.mjs';import {checkContent} from '../content.mjs';import {makeContext,messages,referenceCatalog} from '../core.mjs';
 globalThis.crypto ||= webcrypto;
 test('old archived Context accepts absent optional tracking analysis without ignoring actual observations',()=>{const old={analysis:{orders:{}},created_at:'old'},fresh={analysis:{orders:{},channel_response:null},created_at:'new'};assert.equal(sameContext(old,fresh),true);fresh.analysis.channel_response={items:[{metric:{recent:'2'}}]};assert.equal(sameContext(old,fresh),false);});
@@ -18,7 +19,7 @@ test('Kakao evidence relay fixes the model and response budget and stays off the
   assert.equal(url,'https://api.openai.com/v1/responses');
   const requestBody=JSON.parse(options.body);
   assert.equal(requestBody.store,false);
-  assert.equal(requestBody.max_output_tokens,300);
+  assert.equal(requestBody.max_output_tokens,1024);
   assert.deepEqual(requestBody.text.format.schema.properties.evidence_ids.items.enum,[1]);
   return Response.json({status:'completed'});
  }};
@@ -28,7 +29,7 @@ test('Kakao evidence relay fixes the model and response budget and stays off the
  assert.equal((await api.fetch(requestTo('test.example'),env)).status,404);
  assert.equal(forwarded,1);
 });
-test('Kakao drafts keep the writer and send independent review to GPT-6.1 Sol',async()=>{
+test('Kakao writing and independent review both use Sol even with old deployment variables',async()=>{
  const f=setup(),models=[];
  f.c.prepare("UPDATE stores SET store_url=? WHERE store_id='imwood'").run('https://smartstore.naver.com/imwood');
  const env={...f.env,CMO_LLM_PROVIDER:'openai',CMO_LLM_MODEL:'gpt-5-mini',OPENAI_API_KEY:'mock',
@@ -36,11 +37,18 @@ test('Kakao drafts keep the writer and send independent review to GPT-6.1 Sol',a
   MODEL_FETCH:async(url,request)=>{
    assert.equal(url,'https://api.openai.com/v1/responses');
    const payload=JSON.parse(request.body),input=JSON.parse(payload.input.at(-1).content);
+   if(Object.hasOwn(payload.text.format.schema.properties,'title')){
+    assert.ok(payload.input[0].content.includes('# D · 파소나 상세페이지 문안'));
+    assert.ok(payload.input[0].content.includes('[제작가이드] 칼선이 뭐죠?!'));
+    assert.equal(input.style_profile,null);
+   }
    models.push(payload.model);
    const {product_name,landing_url}=input.facts;
    const draft={title:product_name,body:product_name+'\n'+landing_url,hashtags:[],claims:[{text:product_name,source_ref:'product_name',source_quote:product_name}],warnings:[]};
    const reviewed=Object.fromEntries(Object.keys(payload.text.format.schema.properties).map(key=>[key,key==='findings'?[]:true]));
-   const result=payload.model==='gpt-6.1-sol'?reviewed:draft;
+   const result=Object.hasOwn(payload.text.format.schema.properties,'title')?draft:reviewed;
+   assert.equal(payload.model,'gpt-6.1-sol');
+   assert.equal(payload.reasoning.effort,'low');
    return Response.json({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(result)}]}]});
   }};
  const r=await api.fetch(new Request('https://cmo-internal/content/pilot/generations',{
@@ -49,7 +57,22 @@ test('Kakao drafts keep the writer and send independent review to GPT-6.1 Sol',a
  assert.equal(r.status,200);
  const draft=await r.json();
  assert.equal(draft.status,'completed',JSON.stringify(draft.validation));
- assert.deepEqual(models,['gpt-5-mini','gpt-6.1-sol']);
+ assert.equal(draft.policy.profile_id,KAKAO_CONTENT_PROFILE);
+ assert.equal(draft.policy.settings.version,KAKAO_CONTENT_PROFILE);
+ const shared=(await f.call('/content/settings')).value;
+ assert.notEqual(shared.settings.version,KAKAO_CONTENT_PROFILE);
+ assert.ok(shared.settings.style_playbook);
+ const preview=(await f.call('/content/pilot/preview',contentBody({id:'kakao-preview',product_id:'1001',channel:'x'}))).value;
+ assert.equal(preview.policy.profile_id,KAKAO_CONTENT_PROFILE);
+ assert.ok(preview.messages[0].content.includes('Issue V: CONTRA TEMPS'));
+ assert.ok(!preview.messages[0].content.includes('[제작가이드] 칼선이 뭐죠?!'));
+ const external=await api.fetch(new Request('https://test.example/content/pilot/generations',{
+  method:'POST',body:JSON.stringify(contentBody({id:'sol-public-pilot',product_id:'1001',channel:'blog'})),
+ }),env);
+ const externalDraft=await external.json();
+ assert.equal(externalDraft.status,'completed');
+ assert.equal(externalDraft.policy.profile_id,preview.policy.profile_id);
+ assert.deepEqual(models,['gpt-6.1-sol','gpt-6.1-sol','gpt-6.1-sol','gpt-6.1-sol']);
 });
 async function draft(f,key='track-draft-01',target='product'){const r=await f.call('/content/generations',{target_type:target,product_id:target==='product'?'1001':null,brief:{channel:'blog',goal:'introduce',store_facts:target==='store'?'원목 공방':'',landing_url:'https://smartstore.naver.com/imwood/products/2001?foo=bar'},idempotency_key:key});assert.equal(r.status,200,JSON.stringify(r.value));assert.equal(r.value.status,'completed',JSON.stringify(r.value));return r.value;}
 async function publish(f,g,key='track-publication-01',posted='2026-09-02T00:00:00+09:00'){const link=g.input.tracking;f.c.prepare('UPDATE tracking_links SET created_at=? WHERE link_id=?').run('2026-09-01T00:00:00+09:00',link.link_id);const r=await f.call('/content/generations/'+g.id+'/publications',{version_id:g.current_version_id,url:'https://blog.naver.com/example/1',posted_at:posted,confirmed:true,idempotency_key:key});assert.equal(r.status,200,JSON.stringify(r.value));return r.value;}
@@ -71,6 +94,18 @@ test('generation link is idempotent and mandatory; drafts do not create publicat
 
 test('Kakao content uses the selected channel and collected product link before proceeding to publication and clicks',async()=>{
  const f=setup();
+ f.env.OPENAI_API_KEY='mock';
+ f.env.MODEL_FETCH=async(url,request)=>{
+  assert.equal(url,'https://api.openai.com/v1/responses');
+  const payload=JSON.parse(request.body),input=JSON.parse(payload.input.at(-1).content);
+  assert.equal(payload.model,'gpt-6.1-sol');
+  const properties=payload.text.format.schema.properties;
+  const name=input.facts.product_name;
+  const result=Object.hasOwn(properties,'title')?
+   {title:name,body:name+'\n'+input.facts.landing_url,hashtags:[],claims:[{text:name,source_ref:'product_name',source_quote:name}],warnings:[]}:
+   Object.fromEntries(Object.keys(properties).map(k=>[k,k==='findings'?[]:true]));
+  return Response.json({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(result)}]}]});
+ };
  f.c.prepare("UPDATE stores SET store_url=? WHERE store_id='imwood'").run('https://smartstore.naver.com/imwood');
  const pid='1001';
  const body=contentBody({id:'pilot-track-canonical',product_id:pid,channel:'blog'});
@@ -127,3 +162,15 @@ test('late publication and no secret cannot fabricate history or human clicks; r
 test('store-wide content observations can be reviewed without a fabricated product Context',async()=>{const f=setup(),g=await draft(f,'store-track-test','store'),p=await publish(f,g,'store-publish-track');const r=await saveTrackingReview(f.db,p.id,{note:'가게 소개 링크의 두 기간을 확인했습니다',idempotency_key:'store-review-track'});assert.equal(r.case.case.product_id,null);assert.deepEqual(f.c.prepare('PRAGMA foreign_key_check').all(),[]);});
 
  test('missing store URL resolves only a single actual captured shop root, never ambiguous or main roots',async()=>{const f=setup(),store={store_id:'imwood',store_url:null},ctx={product:{channel_product_ids:['2001']}},meta={ad_inventory:[{landing_urls:['https://smartstore.naver.com/imwood']},{landing_urls:['https://smartstore.naver.com/main/products/2001']}]};f.c.prepare("INSERT INTO collector_snapshots VALUES (?,'published',?)").run('capture-url',JSON.stringify(meta));f.c.prepare('INSERT INTO collector_active VALUES (?,?)').run('imwood','capture-url');assert.equal(await resolvedContentDestination(f.db,ctx,store,null),'https://smartstore.naver.com/imwood/products/2001');meta.ad_inventory.push({landing_urls:['https://smartstore.naver.com/another']});f.c.prepare('UPDATE collector_snapshots SET body=? WHERE id=?').run(JSON.stringify(meta),'capture-url');assert.equal(await resolvedContentDestination(f.db,ctx,store,null),null);assert.equal(await resolvedContentDestination(f.db,{product:{channel_product_ids:[]}},store,null),null);});
+
+test('Kakao seller confirmation activates its own tracking link without requiring a post URL',async()=>{
+ const f=setup(),jobId='44444444-4444-4444-8444-444444444444';
+ const generated=await draft(f,'kakao-content-'+jobId);
+ const input={operation:'publish',job_id:jobId,product_id:'1001',url:'',posted_at:'2026-09-02T00:00:00+09:00'};
+ const request=()=>new Request('https://cmo-internal/internal/kakao/content-record',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});
+ const a=await api.fetch(request(),f.env),first=await a.json();assert.equal(a.status,200,JSON.stringify(first));assert.equal(first.publication.url_available,false);
+ assert.equal(f.c.prepare('SELECT status FROM tracking_links WHERE generation_id=?').get(generated.id).status,'active');
+ const b=await api.fetch(request(),f.env);assert.equal((await b.json()).publication.id,first.publication.id);
+ assert.equal(f.c.prepare('SELECT COUNT(*) n FROM content_publications').get().n,1);
+ const denied=await api.fetch(new Request('https://test.example/internal/kakao/content-record',{method:'POST',body:JSON.stringify(input)}),f.env);assert.equal(denied.status,404);
+});

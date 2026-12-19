@@ -28,17 +28,18 @@
       "database_id": "YOUR_ARCHIVE_D1_DATABASE_ID"
     }
   ],
+  "services": [{"binding":"KAKAO_ADMIN","service":"YOUR_KAKAO_WORKER","entrypoint":"KakaoPilotAdmin"}],
   "vars": {
     "CMO_LLM_PROVIDER": "openai",
-    "CMO_LLM_MODEL": "gpt-5-mini",
+    "CMO_LLM_MODEL": "gpt-6.1-sol",
     "CMO_PATTERN_BATCH_ENABLED": "true",
     "CMO_VISUAL_BATCH_ENABLED": "true",
     "CMO_VISUAL_MODEL": "gemini-3.1-flash-lite",
     "CMO_PUBLIC_ORIGIN": "https://your-workbench.example",
-    "CMO_OPENAI_REASONING_EFFORT": "medium",
+    "CMO_OPENAI_REASONING_EFFORT": "low",
     "CMO_AD_REASONING_EFFORT": "low",
     "CMO_AD_REVIEW_PROVIDER": "openai",
-    "CMO_AD_REVIEW_MODEL": "gpt-5-mini",
+    "CMO_AD_REVIEW_MODEL": "gpt-6.1-sol",
     "CMO_AD_REVIEW_REASONING_EFFORT": "low",
     "CMO_PATTERN_PROVIDER": "gemini",
     "CMO_PATTERN_MODEL": "gemini-3.5-flash-lite",
@@ -49,8 +50,8 @@
     "CMO_VISUAL_MAX_OUTPUT_TOKENS": "4096",
     "CMO_REVIEW_REASONING_EFFORT": "low",
     "CMO_REVIEW_MAX_OUTPUT_TOKENS": "4096",
-    "CMO_REVIEW_PROVIDER": "gemini",
-    "CMO_REVIEW_MODEL": "gemini-3.1-flash-lite"
+    "CMO_REVIEW_PROVIDER": "openai",
+    "CMO_REVIEW_MODEL": "gpt-6.1-sol"
   },
   "triggers": {
     "crons": [

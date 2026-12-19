@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>크모 사용설명 · 1.5배속</title>
+  <link rel="stylesheet" href="/guide/style.css">
+  <script type="module" src="/guide/player.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a class="brand" href="/">CMO</a>
+      <div><h1>크모 사용설명</h1><p>1.5배속 · 2분 27초</p></div>
+      <button id="fullscreen" type="button">전체화면</button>
+    </header>
+    <div class="screen">
+      <video id="guide" controls playsinline preload="metadata" poster="/guide/cover.jpg">
+        <source src="/guide/owner-guide-1.5x.mp4" type="video/mp4">
+      </video>
+      <button id="play" type="button"><span aria-hidden="true">▶</span> 영상 재생</button>
+    </div>
+    <footer><a href="/guide/owner-guide-1.5x.mp4">영상 파일 열기 ↗</a><span id="status" role="status"></span></footer>
+  </main>
+</body>
+</html>

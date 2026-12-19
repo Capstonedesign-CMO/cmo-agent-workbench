@@ -6,8 +6,9 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict
 
 from .llm_provider import OpenAIResponsesModel, ProviderError
+from .openai_runtime import OPENAI_MODEL, OPENAI_REASONING_EFFORT
 
-REVIEWER = "gpt-4.1-2025-04-14"
+REVIEWER = OPENAI_MODEL
 VERDICTS = {"gate": ("pass", "fail", "not_applicable"),
             "score": ("1", "2", "3", "not_applicable")}
 
@@ -43,7 +44,7 @@ class BCopy(BaseModel):
 class BPreset:
     def __init__(self, config: Path, api_key: str):
         self.config = config
-        self.reviewer = OpenAIResponsesModel(REVIEWER, api_key, max_output_tokens=2200)
+        self.reviewer = OpenAIResponsesModel(REVIEWER, api_key, max_output_tokens=2200, reasoning_effort=OPENAI_REASONING_EFFORT)
 
     @property
     def principles(self):

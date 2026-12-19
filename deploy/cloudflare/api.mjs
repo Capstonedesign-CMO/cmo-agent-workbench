@@ -1,3 +1,4 @@
+import {openAIRuntime} from './openai-runtime.mjs';
 import {CMO_REVIEW_GUIDANCE,CMO_REVIEW_SYSTEM,isCmo} from './cmo-strategy.mjs';
 import {generationStream} from './generation-stream.mjs';
 import {revalidateStoredIdentity} from './product-identity.mjs';
@@ -6,6 +7,9 @@ import {analyzeVisual,savedVisual} from './product-visual.mjs';
 import {serviceRoute,SERVICE_NAMES,SERVICE_GROUPS,serviceProfile} from './service-data.mjs';
 import {publicRedirect,trackingRoute,addTrackingContext} from './tracking.mjs';
 import {contentRoute} from './content.mjs';
+import {kakaoContentPolicy} from './content-kakao-policy.mjs';
+import {kakaoContentRecord} from './kakao-content-record.mjs';
+import {pilotAdminRoute} from './pilot-admin.mjs';
 import {requestKakaoEvidence} from './kakao-evidence.mjs';
 import {runExperiment,developmentRequests} from './harness-lab.mjs';
 import {rewriteMessages} from './rewrite-budget.mjs';
@@ -374,6 +378,9 @@ export default {
         method = request.method;
       if(url.pathname==='/internal/kakao/evidence'&&url.hostname==='cmo-internal'&&method==='POST')
         return await requestKakaoEvidence(await request.text(),env);
+      if(url.pathname==='/internal/kakao/content-record'&&url.hostname==='cmo-internal'&&method==='POST')
+        return json(await kakaoContentRecord(db,env,await request.json(),await asset(env,'content-policy.json')));
+      if(url.pathname.startsWith('/mvp/admin'))return pilotAdminRoute(request,env);
       if(path[0]==='r'&&path.length===2)return publicRedirect(db,env,request,path[1]);
       if(path[0]==='tracking')return json(await trackingRoute(db,path,method,method==='POST'?await request.json():null));
       const body = method === "POST" ? await request.json() : null;
@@ -451,16 +458,15 @@ export default {
       }
       const liveData=async record=>addTrackingContext(db,await addCustomerContext(db,captured,record,await addPatternContext(db,env,data,captured,record,planningContext(capturedData(original,record,active),await captureCatalog(db,captured,original,active),record.context.product.product_id))),record.context.product.product_id);
       if(path[0]==='content'){
-        const isKakaoDraft=method==='POST'&&url.hostname==='cmo-internal'&&url.pathname==='/content/pilot/generations';
-        const contentEnv=isKakaoDraft?{...env,CMO_LLM_PROVIDER:'openai',CMO_LLM_MODEL:'gpt-5-mini',
-          CMO_REVIEW_PROVIDER:'openai',CMO_REVIEW_MODEL:'gpt-6.1-sol',CMO_REVIEW_REASONING_EFFORT:'low'}:env;
+        const isKakaoContent=method==='POST'&&['/content/pilot/preview','/content/pilot/generations'].includes(url.pathname);
+        const contentEnv=isKakaoContent?openAIRuntime(env):env;
         const resolveContent=async pid=>{
           if(!pid)fault(422,'홍보할 상품을 선택하세요');
           const source=captured?capturedData(original,await captureProduct(db,captured,pid),active):data;
           if(!source.contexts[pid])fault(404,'홍보할 상품 자료가 없습니다');
           return db.context(await makeContext(source,pid,{seller_conditions:{}},!!captured));
         };
-        return json(await contentRoute(db,{...data,content_schema:await asset(env,'content-schema.json')},contentEnv,path,method,body,resolveContent,await serviceProfile(db),await asset(env,'content-policy.json')));
+        return json(await contentRoute(db,{...data,content_schema:await asset(env,'content-schema.json')},contentEnv,path,method,body,resolveContent,await serviceProfile(db),await asset(env,'content-policy.json'),isKakaoContent?{policyTransform:kakaoContentPolicy}:{}));
       }
       if(path[0]==='collector' && (path[1]==='snapshots'||path[1]==='status')){const r=await syncRoute(db,path,method,body);if(r.status==='published')await enqueuePatterns(db,env,data,await currentCapture(db));return json(r);}
       const feedback = new Feedback(db);

@@ -6,7 +6,7 @@
 - 공개 Worker: `cmo-agent-workbench`
 - 내부 API Worker: `cmo-agent-workbench-api` (JavaScript)
 - DB: `cmo-workbench` (D1)
-- 대화형 모델: OpenAI `gpt-5-mini`. 의사결정·콘텐츠 생성은 내부 API Worker에서 호출합니다. 독립 검토는 Gemini 3.1 Flash-Lite를 유지하고, 기존 출력 검증 후 D1에 저장합니다. 자동 상품 패턴·이미지 분석은 명시적으로 지정한 Gemini 모델을 유지합니다.
+- OpenAI 모델: `gpt-6.1-sol`. 글 작성·독립 검토·질문 근거 선택·Action 비교·페르소나 평가에 같은 모델을 사용합니다. 공통 기본값은 `config/openai-runtime.v1.json`에서 관리하며, 기존 출력 검증 후 D1에 저장합니다. 자동 상품 패턴·이미지 분석은 명시적으로 지정한 Gemini 모델을 유지합니다.
 - OCR: Tesseract.js 한국어·영어. 접속한 브라우저에서 처리하고 D1에 결과 저장.
 
 `/workbench`에서 최신 수집본의 Top3·Case·Action 후보와 Jev·GPT 비교 결과를 조회합니다. `/content/lab`은 A·B·C·C+·D 지침 편집·문안 생성·페르소나 평가·실행 이력을 제공합니다. `/workbench/content-experiments`의 이전 실험 보고서는 로컬 자료가 있는 빌드에서 포함됩니다. 게이트웨이의 접속 코드가 화면과 API에 적용됩니다.
@@ -102,7 +102,7 @@ D1에는 입력 Context, 생성 결과, 호출 시도, 상품 전처리 작업, 
 
 네이버 수집 서버가 게시한 스냅샷에서 상품·주문·검증 광고 지표를 읽습니다. 판매자 적용·의견은 카카오 전용 DB, 콘텐츠 게시·추적 링크·클릭은 내부 API의 저장 경로에서 관리합니다. 새 환경에서는 합성 자료로 시작하고 실데이터 수집·배포는 환경별로 연결합니다.
 
-접속 코드로 8시간 세션을 발급하며 화면·API·상품 이미지 모두 인증 뒤 접근합니다. Cookie는 Secure·HttpOnly·SameSiteStrict로 설정합니다. 외부 원본 페이지로 이미지 요청을 보내지 않고 배포한 이미지 파일을 사용합니다.
+접속 코드로 8시간 세션을 발급하며 화면·API·상품 이미지 모두 인증 뒤 접근합니다. `/mvp-v2`는 같은 코드를 받는 전용 로그인 화면과 MVP 범위의 별도 세션을 사용합니다. MVP 세션으로 워크벤치·관리자에 접근할 수 없습니다. Cookie는 Secure·HttpOnly·SameSiteStrict로 설정합니다. 외부 원본 페이지로 이미지 요청을 보내지 않고 배포한 이미지 파일을 사용합니다.
 
 ## 무료 한도
 
@@ -204,7 +204,7 @@ MVP의 **크모 실험실**(`/mvp#lab`)은 실행 기록에서 실제 적용일�
 
 ## GPT 전환 검증 (2026-10-14)
 
-`OPENAI_API_KEY`는 내부 API Worker의 Secret으로 관리합니다. 키 값은 저장소·정적 자산·브라우저 응답에 포함하지 않습니다. `CMO_LLM_PROVIDER=openai`, `CMO_LLM_MODEL=gpt-5-mini`를 명시하고 Responses API의 `store:false`와 Structured Outputs를 사용합니다. HTTP 인증·한도 오류는 자동 재전송하지 않습니다.
+`OPENAI_API_KEY`는 내부 API Worker의 Secret으로 관리합니다. 키 값은 저장소·정적 자산·브라우저 응답에 포함하지 않습니다. `CMO_LLM_PROVIDER=openai`, `CMO_LLM_MODEL=gpt-6.1-sol`를 명시하고 Responses API의 `store:false`와 Structured Outputs를 사용합니다. HTTP 인증·한도 오류는 자동 재전송하지 않습니다.
 
 OpenAI 전송용 스키마는 객체의 모든 필드를 required로 만들고 선택 필드는 nullable로 변환합니다. 정규식 제약은 전송 스키마에서 제외합니다. 실제 상품 실험에서 정규식이 포함된 규격은 0토큰·max_output_tokens 중단이 반복됐고, 정규식 제외 후 응답을 수신했습니다. 원래 Ajv 스키마·근거·수치·상품 정체성·문구·독립 품질 검토는 그대로 적용하며, 전송 형식 통과를 품질 통과로 취급하지 않습니다.
 

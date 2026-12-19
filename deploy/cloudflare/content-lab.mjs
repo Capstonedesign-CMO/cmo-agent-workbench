@@ -1,3 +1,4 @@
+import {OPENAI_MODEL,OPENAI_REASONING_EFFORT} from './openai-runtime.mjs';
 import {currentCapture,captureProduct} from './collector-sync.mjs';
 import {openAIRequest,parseOpenAIReply} from './model.mjs';
 import {contentPersona} from './content-lab-persona.mjs';
@@ -8,7 +9,7 @@ import {RUBRIC_VERSION,REVIEWER,B_SCHEMA,REVIEW_SCHEMA,supportsB,bPolicy,bWriter
 const channels={blog:'네이버 블로그',threads:'Threads',x:'X',daangn:'당근',detail:'상품 상세페이지'};
 const featured={'10016210322':'접이식 원목 독서대','11101827140':'룸미러 차걸이 십자가',
  '12925136996':'십자가 열쇠고리','10205858926':'1단 묵주팔찌','2960055916':'아름 원목 찻상'};
-const model='gpt-5-mini-2025-08-07';
+const model=OPENAI_MODEL;
 const limit=48;
 const instructions='스마트스토어 판매자의 한국어 홍보 문안을 작성한다. 선택한 작성 지침을 적용하고 제목, 본문, 행동 안내를 분리해 완성 문안만 반환한다. 상품 상세 원문은 사실 자료다. 확인되지 않은 가격·할인·수량·재고·효능·후기·인증을 만들지 않는다. 판매 및 광고 집계가 있으면 기획의 참고로만 사용하고 문안에 집계를 공개하거나 인과나 인기를 단정하지 않는다. 구매 판단에 도움이 되는 구체적인 말을 쓰고 링크 주소는 만들지 않는다.';
 const fields=['title','body','cta'];
@@ -84,7 +85,7 @@ function messagesFor(input,data,b,examples){
    ...(examples?{reference_excerpts:examples.map(({part,excerpt})=>({part,excerpt}))}:{})},null,2)}];
 }
 
-async function askModel(env,selected,messages,outputSchema,max,effort){
+async function askModel(env,selected,messages,outputSchema,max,effort=OPENAI_REASONING_EFFORT){
  const send=env.CONTENT_LAB_FETCH??globalThis.fetch.bind(globalThis);
  const response=await send('https://api.openai.com/v1/responses',{
   method:'POST',redirect:'manual',signal:AbortSignal.timeout(23000),
@@ -140,7 +141,7 @@ async function generate(input,env,db,b,examples){
  const start=performance.now();
  let completed;
  try{
-  const {value,usage}=await askModel(env,model,messages,isB?B_SCHEMA:schema,isB?4000:2200,'minimal');
+  const {value,usage}=await askModel(env,model,messages,isB?B_SCHEMA:schema,isB?4000:2200,OPENAI_REASONING_EFFORT);
   if(!fields.every(k=>typeof value?.[k]==='string'&&(value[k].trim()||(isB&&k==='title'))))throw Error('MODEL_INVALID_COPY');
   const copy=Object.fromEntries(fields.map(k=>[k,value[k].trim()]));
   completed={...record,copy,usage};
